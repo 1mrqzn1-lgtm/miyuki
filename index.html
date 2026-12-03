@@ -50,74 +50,95 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
 </style>
 </head>
 <body>
-<header><h1>Boncuk Şablon</h1><div class="muted">Resim seç, Miyuki Delica şablonu çıksın</div></header>
+<header class="row" style="justify-content:space-between"><div><h1 data-i18n="title">Boncuk Şablon</h1><div class="muted" data-i18n="sub">Resim seç, Miyuki Delica şablonu çıksın</div></div><select id="lang" aria-label="Dil / Language" style="font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)"></select></header>
 <main>
   <section class="card">
-    <label class="btn primary" for="file" style="margin:0">Resim seç</label>
+    <label class="btn primary" for="file" style="margin:0" data-i18n="pick">Resim seç</label>
     <input id="file" type="file" accept="image/*" hidden>
   </section>
 
   <section class="card" id="cutCard" hidden>
-    <h2>Karaktere dokun</h2>
-    <p id="segMsg" class="muted">Fotoğrafta şablona girecek karaktere bir kez dokun. Arka plan kendiliğinden silinir.</p>
+    <h2 data-i18n="tapH">Karaktere dokun</h2>
+    <p id="segMsg" class="muted" data-i18n="tapP">Fotoğrafta şablona girecek karaktere bir kez dokun. Arka plan kendiliğinden silinir.</p>
     <canvas id="lasso" style="touch-action:none;max-width:100%;border-radius:8px"></canvas>
-    <div class="row" style="margin-top:8px"><button id="lassoAll">Tüm resmi kullan</button></div>
+    <div class="row" style="margin-top:8px"><button id="lassoAll" data-i18n="useAll">Tüm resmi kullan</button></div>
   </section>
 
   <div id="app" hidden>
     <section class="card">
-      <h2>Boyut</h2>
+      <h2 data-i18n="size">Boyut</h2>
       <div class="row seg" id="size">
-        <button data-v="30" aria-pressed="false">Küçük</button>
-        <button data-v="50" aria-pressed="true">Orta</button>
-        <button data-v="70" aria-pressed="false">Büyük</button>
+        <button data-v="30" aria-pressed="false" data-i18n="small">Küçük</button>
+        <button data-v="50" aria-pressed="true" data-i18n="medium">Orta</button>
+        <button data-v="70" aria-pressed="false" data-i18n="large">Büyük</button>
       </div>
-      <details style="margin-top:12px"><summary class="muted">Diğer ayarlar</summary>
+      <details style="margin-top:12px"><summary class="muted" data-i18n="more">Diğer ayarlar</summary>
         <div class="row seg" id="stitch" style="margin-top:10px">
           <button data-v="brick" aria-pressed="true">Brick</button>
           <button data-v="peyote" aria-pressed="false">Peyote</button>
         </div>
-        <label for="k">Renk sayısı: <b id="kV"></b></label>
+        <label for="k"><span data-i18n="colors">Renk sayısı:</span> <b id="kV"></b></label>
         <input id="k" type="range" min="2" max="30" value="12">
-        <label for="zoom">Yakınlaştır</label>
+        <label for="zoom" data-i18n="zoom">Yakınlaştır</label>
         <input id="zoom" type="range" min="2" max="30" value="10">
-        <label class="inline"><input id="outline" type="checkbox" checked> Kenara siyah çerçeve</label>
-        <label class="inline"><input id="bg" type="checkbox" checked> Düz arka planı sil</label>
-        <label class="inline"><input id="nums" type="checkbox"> Boncuklarda numara göster</label>
-        <p class="muted">Ayar değişince şablon yeniden çıkar, elle yapılan düzeltmeler silinir.</p>
+        <label class="inline"><input id="outline" type="checkbox" checked> <span data-i18n="outline">Kenara siyah çerçeve</span></label>
+        <label class="inline"><input id="bg" type="checkbox" checked> <span data-i18n="bg">Düz arka planı sil</span></label>
+        <label class="inline"><input id="nums" type="checkbox"> <span data-i18n="nums">Boncuklarda numara göster</span></label>
+        <p class="muted" data-i18n="reset">Ayar değişince şablon yeniden çıkar, elle yapılan düzeltmeler silinir.</p>
       </details>
     </section>
 
     <section class="card">
-      <h2>Şablon</h2>
+      <h2 data-i18n="pattern">Şablon</h2>
       <p id="info" class="muted"></p>
-      <p class="muted">Bir boncuğa dokun: aşağıda seçili renge boyanır.</p>
+      <p class="muted" data-i18n="tapBead">Bir boncuğa dokun: aşağıda seçili renge boyanır.</p>
       <div id="wrap"><canvas id="cv"></canvas></div>
     </section>
 
     <section class="card">
-      <h2>Renkler ve malzeme</h2>
+      <h2 data-i18n="palH">Renkler ve malzeme</h2>
       <div id="pal" class="pal"></div>
       <div class="row" style="margin-top:10px">
-        <label class="btn" style="margin:0">Seçili rengi değiştir <input id="recolor" type="color"></label>
-        <label class="btn" style="margin:0">+ Yeni renk <input id="addcol" type="color" value="#ff0000"></label>
+        <label class="btn" style="margin:0"><span data-i18n="recolor">Seçili rengi değiştir</span> <input id="recolor" type="color"></label>
+        <label class="btn" style="margin:0"><span data-i18n="addcol">+ Yeni renk</span> <input id="addcol" type="color" value="#ff0000"></label>
       </div>
       <p id="total" class="muted"></p>
     </section>
 
     <section class="card">
-      <details id="rowsBox"><summary><b>Sıra sıra okuma listesi</b></summary><div id="rows"></div></details>
+      <details id="rowsBox"><summary><b data-i18n="rowsH">Sıra sıra okuma listesi</b></summary><div id="rows"></div></details>
     </section>
 
     <section class="card">
-      <button id="save" class="primary">Şablonu galeriye kaydet</button>
-      <p id="outHint" class="muted" hidden>Açılan menüde "Resmi Kaydet"e dokun. Menü açılmazsa aşağıdaki resme basılı tutup "Fotoğraflara Ekle" de.</p>
+      <button id="save" class="primary" data-i18n="save">Şablonu galeriye kaydet</button>
+      <p id="outHint" class="muted" hidden data-i18n="saveHint">Açılan menüde "Resmi Kaydet"e dokun. Menü açılmazsa aşağıdaki resme basılı tutup "Fotoğraflara Ekle" de.</p>
       <img id="out" alt="Numaralı boncuk şablonu ve renk listesi" hidden>
     </section>
   </div>
 </main>
 <script>
 const $=id=>document.getElementById(id);
+// Diller: telefonun diline göre açılır, başlıktaki seçiciyle değişir. Eksik metin İngilizceye düşer.
+const I18N={
+tr:{name:'Türkçe',title:'Boncuk Şablon',sub:'Resim seç, Miyuki Delica şablonu çıksın',pick:'Resim seç',tapH:'Karaktere dokun',tapP:'Fotoğrafta şablona girecek karaktere bir kez dokun. Arka plan kendiliğinden silinir.',useAll:'Tüm resmi kullan',size:'Boyut',small:'Küçük',medium:'Orta',large:'Büyük',more:'Diğer ayarlar',colors:'Renk sayısı:',zoom:'Yakınlaştır',outline:'Kenara siyah çerçeve',bg:'Düz arka planı sil',nums:'Boncuklarda numara göster',reset:'Ayar değişince şablon yeniden çıkar, elle yapılan düzeltmeler silinir.',pattern:'Şablon',tapBead:'Bir boncuğa dokun: aşağıda seçili renge boyanır.',palH:'Renkler ve malzeme',recolor:'Seçili rengi değiştir',addcol:'+ Yeni renk',rowsH:'Sıra sıra okuma listesi',save:'Şablonu galeriye kaydet',saveHint:'Açılan menüde "Resmi Kaydet"e dokun. Menü açılmazsa aşağıdaki resme basılı tutup "Fotoğraflara Ekle" de.',total:(n,c)=>`Toplam ${n} boncuk, ${c} renk.`,info:(c,r,w,h)=>`${c} × ${r} boncuk, yaklaşık ${w} × ${h} cm`,row:'Sıra',col:'Sütun',empty:k=>`boş ${k}`,pcs:'adet',eraser:'Silgi',seg1:'Karakter ayrılıyor, ilk seferde biraz sürebilir...',seg2:'Oldu. Yanlış yer seçildiyse karakterin başka bir yerine dokun.',segErr:'Karakter ayrılamadı. Tüm resim kullanılıyor.',outAlt:'Boncuk şablonu ve renk listesi'},
+en:{name:'English',title:'Bead Pattern',sub:'Pick a picture, get a Miyuki Delica pattern',pick:'Choose picture',tapH:'Tap the character',tapP:'Tap once on the character you want in the pattern. The background is removed automatically.',useAll:'Use the whole picture',size:'Size',small:'Small',medium:'Medium',large:'Large',more:'More settings',colors:'Number of colors:',zoom:'Zoom',outline:'Black border around the edge',bg:'Remove plain background',nums:'Show numbers on beads',reset:'Changing a setting rebuilds the pattern and clears your manual edits.',pattern:'Pattern',tapBead:'Tap a bead to paint it with the color selected below.',palH:'Colors and materials',recolor:'Change selected color',addcol:'+ New color',rowsH:'Row-by-row reading list',save:'Save pattern to Photos',saveHint:'In the menu that opens, tap "Save Image". If no menu opens, press and hold the picture below and choose "Add to Photos".',total:(n,c)=>`Total ${n} beads, ${c} colors.`,info:(c,r,w,h)=>`${c} × ${r} beads, about ${w} × ${h} cm`,row:'Row',col:'Column',empty:k=>`empty ${k}`,pcs:'pcs',eraser:'Eraser',seg1:'Separating the character, the first time may take a moment...',seg2:'Done. If the wrong part was picked, tap another spot on the character.',segErr:'Could not separate the character. Using the whole picture.',outAlt:'Bead pattern and color list'},
+es:{name:'Español',title:'Patrón de cuentas',sub:'Elige una imagen y obtén un patrón Miyuki Delica',pick:'Elegir imagen',tapH:'Toca el personaje',tapP:'Toca una vez el personaje que quieres en el patrón. El fondo se elimina automáticamente.',useAll:'Usar toda la imagen',size:'Tamaño',small:'Pequeño',medium:'Mediano',large:'Grande',more:'Más ajustes',colors:'Número de colores:',zoom:'Zoom',outline:'Borde negro alrededor',bg:'Quitar fondo liso',nums:'Mostrar números en las cuentas',reset:'Al cambiar un ajuste el patrón se rehace y se borran tus cambios manuales.',pattern:'Patrón',tapBead:'Toca una cuenta para pintarla con el color seleccionado abajo.',palH:'Colores y materiales',recolor:'Cambiar color seleccionado',addcol:'+ Nuevo color',rowsH:'Lista de lectura fila por fila',save:'Guardar patrón en Fotos',saveHint:'En el menú que se abre, toca "Guardar imagen". Si no se abre, mantén pulsada la imagen de abajo y elige "Añadir a Fotos".',total:(n,c)=>`Total ${n} cuentas, ${c} colores.`,info:(c,r,w,h)=>`${c} × ${r} cuentas, aprox. ${w} × ${h} cm`,row:'Fila',col:'Columna',empty:k=>`vacío ${k}`,pcs:'uds.',eraser:'Borrador',seg1:'Separando el personaje, la primera vez puede tardar un poco...',seg2:'Listo. Si se eligió la parte equivocada, toca otro punto del personaje.',segErr:'No se pudo separar el personaje. Se usa toda la imagen.',outAlt:'Patrón de cuentas y lista de colores'},
+pt:{name:'Português',title:'Padrão de miçangas',sub:'Escolha uma imagem e receba um padrão Miyuki Delica',pick:'Escolher imagem',tapH:'Toque no personagem',tapP:'Toque uma vez no personagem que deve entrar no padrão. O fundo é removido automaticamente.',useAll:'Usar a imagem inteira',size:'Tamanho',small:'Pequeno',medium:'Médio',large:'Grande',more:'Mais ajustes',colors:'Número de cores:',zoom:'Zoom',outline:'Borda preta ao redor',bg:'Remover fundo liso',nums:'Mostrar números nas miçangas',reset:'Ao mudar um ajuste o padrão é refeito e suas edições manuais são apagadas.',pattern:'Padrão',tapBead:'Toque numa miçanga para pintá-la com a cor selecionada abaixo.',palH:'Cores e materiais',recolor:'Mudar cor selecionada',addcol:'+ Nova cor',rowsH:'Lista de leitura linha a linha',save:'Salvar padrão em Fotos',saveHint:'No menu que abrir, toque em "Salvar Imagem". Se o menu não abrir, mantenha pressionada a imagem abaixo e escolha "Adicionar a Fotos".',total:(n,c)=>`Total ${n} miçangas, ${c} cores.`,info:(c,r,w,h)=>`${c} × ${r} miçangas, cerca de ${w} × ${h} cm`,row:'Linha',col:'Coluna',empty:k=>`vazio ${k}`,pcs:'un.',eraser:'Borracha',seg1:'Separando o personagem, na primeira vez pode demorar um pouco...',seg2:'Pronto. Se a parte errada foi escolhida, toque em outro ponto do personagem.',segErr:'Não foi possível separar o personagem. Usando a imagem inteira.',outAlt:'Padrão de miçangas e lista de cores'},
+fr:{name:'Français',title:'Modèle de perles',sub:'Choisissez une image, obtenez un modèle Miyuki Delica',pick:'Choisir une image',tapH:'Touchez le personnage',tapP:'Touchez une fois le personnage à mettre dans le modèle. Le fond est supprimé automatiquement.',useAll:"Utiliser toute l'image",size:'Taille',small:'Petit',medium:'Moyen',large:'Grand',more:'Autres réglages',colors:'Nombre de couleurs :',zoom:'Zoom',outline:'Bordure noire autour',bg:'Supprimer le fond uni',nums:'Afficher les numéros sur les perles',reset:'Changer un réglage refait le modèle et efface vos retouches.',pattern:'Modèle',tapBead:'Touchez une perle pour la peindre avec la couleur choisie ci-dessous.',palH:'Couleurs et matériel',recolor:'Changer la couleur choisie',addcol:'+ Nouvelle couleur',rowsH:'Liste de lecture rang par rang',save:'Enregistrer le modèle dans Photos',saveHint:"Dans le menu qui s'ouvre, touchez « Enregistrer l'image ». Si aucun menu ne s'ouvre, appuyez longuement sur l'image ci-dessous et choisissez « Ajouter à Photos ».",total:(n,c)=>`Total ${n} perles, ${c} couleurs.`,info:(c,r,w,h)=>`${c} × ${r} perles, environ ${w} × ${h} cm`,row:'Rang',col:'Colonne',empty:k=>`vide ${k}`,pcs:'pcs',eraser:'Gomme',seg1:'Séparation du personnage, la première fois peut prendre un moment...',seg2:"C'est fait. Si la mauvaise partie est choisie, touchez un autre endroit du personnage.",segErr:"Impossible de séparer le personnage. Toute l'image est utilisée.",outAlt:'Modèle de perles et liste des couleurs'},
+de:{name:'Deutsch',title:'Perlenvorlage',sub:'Bild wählen, Miyuki-Delica-Vorlage erhalten',pick:'Bild wählen',tapH:'Figur antippen',tapP:'Tippe einmal auf die Figur, die in die Vorlage soll. Der Hintergrund wird automatisch entfernt.',useAll:'Ganzes Bild verwenden',size:'Größe',small:'Klein',medium:'Mittel',large:'Groß',more:'Weitere Einstellungen',colors:'Anzahl der Farben:',zoom:'Zoom',outline:'Schwarzer Rand außen',bg:'Einfarbigen Hintergrund entfernen',nums:'Nummern auf Perlen zeigen',reset:'Wenn du eine Einstellung änderst, wird die Vorlage neu erstellt und deine Korrekturen gehen verloren.',pattern:'Vorlage',tapBead:'Tippe auf eine Perle, um sie in der unten gewählten Farbe zu färben.',palH:'Farben und Material',recolor:'Gewählte Farbe ändern',addcol:'+ Neue Farbe',rowsH:'Leseliste Reihe für Reihe',save:'Vorlage in Fotos sichern',saveHint:'Tippe im Menü auf „Bild sichern“. Öffnet sich kein Menü, halte das Bild unten gedrückt und wähle „Zu Fotos hinzufügen“.',total:(n,c)=>`Insgesamt ${n} Perlen, ${c} Farben.`,info:(c,r,w,h)=>`${c} × ${r} Perlen, etwa ${w} × ${h} cm`,row:'Reihe',col:'Spalte',empty:k=>`leer ${k}`,pcs:'Stk.',eraser:'Radierer',seg1:'Figur wird freigestellt, beim ersten Mal dauert es etwas...',seg2:'Fertig. Falls der falsche Teil gewählt wurde, tippe auf eine andere Stelle der Figur.',segErr:'Figur konnte nicht freigestellt werden. Das ganze Bild wird verwendet.',outAlt:'Perlenvorlage und Farbliste'},
+it:{name:'Italiano',title:'Schema perline',sub:"Scegli un'immagine, ottieni uno schema Miyuki Delica",pick:'Scegli immagine',tapH:'Tocca il personaggio',tapP:'Tocca una volta il personaggio da mettere nello schema. Lo sfondo viene rimosso automaticamente.',useAll:"Usa tutta l'immagine",size:'Dimensione',small:'Piccolo',medium:'Medio',large:'Grande',more:'Altre impostazioni',colors:'Numero di colori:',zoom:'Zoom',outline:'Bordo nero intorno',bg:'Rimuovi sfondo uniforme',nums:'Mostra numeri sulle perline',reset:"Cambiando un'impostazione lo schema viene rifatto e le modifiche manuali si perdono.",pattern:'Schema',tapBead:'Tocca una perlina per colorarla con il colore scelto sotto.',palH:'Colori e materiali',recolor:'Cambia colore scelto',addcol:'+ Nuovo colore',rowsH:'Lista di lettura fila per fila',save:'Salva schema in Foto',saveHint:'Nel menu che si apre, tocca "Salva immagine". Se il menu non si apre, tieni premuta l\'immagine sotto e scegli "Aggiungi a Foto".',total:(n,c)=>`Totale ${n} perline, ${c} colori.`,info:(c,r,w,h)=>`${c} × ${r} perline, circa ${w} × ${h} cm`,row:'Fila',col:'Colonna',empty:k=>`vuoto ${k}`,pcs:'pz',eraser:'Gomma',seg1:'Separazione del personaggio, la prima volta può richiedere un momento...',seg2:'Fatto. Se è stata scelta la parte sbagliata, tocca un altro punto del personaggio.',segErr:"Impossibile separare il personaggio. Viene usata tutta l'immagine.",outAlt:'Schema di perline e lista colori'},
+ru:{name:'Русский',title:'Схема из бисера',sub:'Выберите картинку и получите схему Miyuki Delica',pick:'Выбрать картинку',tapH:'Коснитесь персонажа',tapP:'Коснитесь один раз персонажа, который должен попасть в схему. Фон удалится автоматически.',useAll:'Использовать всю картинку',size:'Размер',small:'Маленький',medium:'Средний',large:'Большой',more:'Другие настройки',colors:'Количество цветов:',zoom:'Масштаб',outline:'Чёрная обводка по краю',bg:'Удалить однотонный фон',nums:'Показывать номера на бисеринах',reset:'При изменении настройки схема создаётся заново, ручные правки удаляются.',pattern:'Схема',tapBead:'Коснитесь бисерины, чтобы закрасить её выбранным ниже цветом.',palH:'Цвета и материалы',recolor:'Изменить выбранный цвет',addcol:'+ Новый цвет',rowsH:'Список по рядам',save:'Сохранить схему в Фото',saveHint:'В открывшемся меню нажмите «Сохранить изображение». Если меню не открылось, нажмите и удерживайте картинку ниже и выберите «Добавить в Фото».',total:(n,c)=>`Всего бисерин: ${n}, цветов: ${c}.`,info:(c,r,w,h)=>`${c} × ${r} бисерин, примерно ${w} × ${h} см`,row:'Ряд',col:'Столбец',empty:k=>`пусто ${k}`,pcs:'шт.',eraser:'Ластик',seg1:'Отделяем персонажа, в первый раз это может занять время...',seg2:'Готово. Если выбрана не та часть, коснитесь другого места персонажа.',segErr:'Не удалось отделить персонажа. Используется вся картинка.',outAlt:'Схема из бисера и список цветов'},
+ar:{name:'العربية',title:'نموذج الخرز',sub:'اختر صورة واحصل على نموذج ميوكي ديليكا',pick:'اختر صورة',tapH:'المس الشخصية',tapP:'المس مرة واحدة الشخصية التي تريدها في النموذج. ستُزال الخلفية تلقائيًا.',useAll:'استخدم الصورة كاملة',size:'الحجم',small:'صغير',medium:'متوسط',large:'كبير',more:'إعدادات أخرى',colors:'عدد الألوان:',zoom:'تكبير',outline:'إطار أسود حول الحافة',bg:'إزالة الخلفية السادة',nums:'إظهار الأرقام على الخرز',reset:'عند تغيير أي إعداد يُعاد إنشاء النموذج وتُحذف تعديلاتك اليدوية.',pattern:'النموذج',tapBead:'المس خرزة لتلوينها باللون المختار في الأسفل.',palH:'الألوان والمواد',recolor:'غيّر اللون المختار',addcol:'+ لون جديد',rowsH:'قائمة القراءة صفًا بصف',save:'احفظ النموذج في الصور',saveHint:'في القائمة التي تظهر، المس "حفظ الصورة". إن لم تظهر القائمة، اضغط مطولًا على الصورة في الأسفل واختر "إضافة إلى الصور".',total:(n,c)=>`المجموع ${n} خرزة، ${c} ألوان.`,info:(c,r,w,h)=>`${c} × ${r} خرزة، حوالي ${w} × ${h} سم`,row:'صف',col:'عمود',empty:k=>`فارغ ${k}`,pcs:'قطعة',eraser:'ممحاة',seg1:'جارٍ فصل الشخصية، قد تستغرق المرة الأولى بعض الوقت...',seg2:'تم. إن اختير الجزء الخطأ، المس مكانًا آخر من الشخصية.',segErr:'تعذّر فصل الشخصية. تُستخدم الصورة كاملة.',outAlt:'نموذج الخرز وقائمة الألوان'}};
+let L='en';
+const T=(k,...a)=>{const v=I18N[L][k]??I18N.en[k];return typeof v==='function'?v(...a):v};
+function applyLang(l){L=I18N[l]?l:'en';const h=document.documentElement;h.lang=L;h.dir=L==='ar'?'rtl':'ltr';
+  document.querySelectorAll('[data-i18n]').forEach(e=>e.textContent=T(e.dataset.i18n));$('out').alt=T('outAlt');$('lang').value=L;
+  try{localStorage.setItem('lang',L)}catch(e){}
+  if(typeof grid!=='undefined'&&grid)renderAll()}
+function initLang(){let saved=null;try{saved=localStorage.getItem('lang')}catch(e){}
+  const dev=(navigator.languages||[navigator.language||'en']).map(x=>x.slice(0,2).toLowerCase()).find(x=>I18N[x]);
+  $('lang').innerHTML=Object.entries(I18N).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('');
+  $('lang').onchange=e=>applyLang(e.target.value);applyLang(saved||dev||'en')}
 // Delica 11/0 yaklaşık ölçü (mm). Brick'te boncuk yatık görünür, peyote'de dik.
 const BEAD={brick:{w:1.6,h:1.3},peyote:{w:1.3,h:1.6}};
 const st={stitch:'brick',cols:50,k:12,bg:true,outline:true,nums:false,zoom:10};
@@ -236,19 +257,19 @@ function renderPal(){
   const cnt=grid.pal.map(()=>0);grid.cells.forEach(p=>{if(p>=0)cnt[p]++});
   const box=$('pal');box.innerHTML='';
   const add=(j,html)=>{const b=document.createElement('button');b.className='sw';b.setAttribute('aria-pressed',sel===j);b.innerHTML=html;b.onclick=()=>{sel=j;renderPal()};box.append(b)};
-  grid.pal.forEach((c,j)=>add(j,`<span class="dot" style="background:${hex(c)}"></span>${j+1} · ${cnt[j]} adet`));
-  add(-1,'Silgi');
+  grid.pal.forEach((c,j)=>add(j,`<span class="dot" style="background:${hex(c)}"></span>${j+1} · ${cnt[j]} ${T('pcs')}`));
+  add(-1,T('eraser'));
   if(sel>=0)$('recolor').value=hex(grid.pal[sel]);
   const b=BEAD[grid.stitch],tot=cnt.reduce((a,v)=>a+v,0);
-  $('total').textContent=`Toplam ${tot} boncuk, ${cnt.filter(v=>v).length} renk.`;
-  $('info').textContent=`${grid.cols} × ${grid.rows} boncuk, yaklaşık ${(grid.cols*b.w/10).toFixed(1)} × ${(grid.rows*b.h/10).toFixed(1)} cm`;
+  $('total').textContent=T('total',tot,cnt.filter(v=>v).length);
+  $('info').textContent=T('info',grid.cols,grid.rows,(grid.cols*b.w/10).toFixed(1),(grid.rows*b.h/10).toFixed(1));
 }
 function renderRows(){
   if(!$('rowsBox').open)return;
   const br=grid.stitch==='brick',n=br?grid.rows:grid.cols,m=br?grid.cols:grid.rows,out=[];
   for(let a=0;a<n;a++){const runs=[];
     for(let k=0;k<m;k++){const p=grid.cells[br?a*grid.cols+k:k*grid.cols+a];if(runs.length&&runs.at(-1)[0]===p)runs.at(-1)[1]++;else runs.push([p,1])}
-    out.push(`<div class="r"><b>${br?'Sıra':'Sütun'} ${a+1}</b>`+runs.map(([p,k])=>p<0?`<span class="muted">boş ${k}</span>`:`<span class="chip"><span class="dot" style="background:${hex(grid.pal[p])}"></span>${k}×(${p+1})</span>`).join(' ')+'</div>')}
+    out.push(`<div class="r"><b>${T(br?'row':'col')} ${a+1}</b>`+runs.map(([p,k])=>p<0?`<span class="muted">${T('empty',k)}</span>`:`<span class="chip"><span class="dot" style="background:${hex(grid.pal[p])}"></span>${k}×(${p+1})</span>`).join(' ')+'</div>')}
   $('rows').innerHTML=out.join('');
 }
 function renderAll(){draw($('cv'),st.zoom,st.nums);renderPal();renderRows()}
@@ -280,12 +301,12 @@ function makeSrc(){
   c.width=w+2*pad;c.height=h+2*pad;c.getContext('2d').drawImage(b,x0,y0,w,h,pad,pad,w,h);src=c;build();
 }
 $('lasso').onclick=async e=>{const r=$('lasso').getBoundingClientRect(),nx=(e.clientX-r.left)/r.width,ny=(e.clientY-r.top)/r.height;
-  $('segMsg').textContent='Karakter ayrılıyor, ilk seferde biraz sürebilir...';
+  $('segMsg').textContent=T('seg1');
   try{const s=await getSeg();
     s.segment(baseCanvas(),{keypoint:{x:nx,y:ny}},res=>{const m=res.categoryMask,a=m.getAsUint8Array(),w=m.width,h=m.height;
       mask={a:Uint8Array.from(a),w,h,fg:a[Math.min(h-1,Math.floor(ny*h))*w+Math.min(w-1,Math.floor(nx*w))]};// dokunulan noktanın değeri = karakter
-      drawLasso();makeSrc();$('segMsg').textContent='Oldu. Yanlış yer seçildiyse karakterin başka bir yerine dokun.'});
-  }catch(err){console.error(err);$('segMsg').textContent='Karakter ayrılamadı. Tüm resim kullanılıyor.'}};
+      drawLasso();makeSrc();$('segMsg').textContent=T('seg2')});
+  }catch(err){console.error(err);$('segMsg').textContent=T('segErr')}};
 $('lassoAll').onclick=()=>{mask=null;drawLasso();makeSrc()};
 $('outline').onchange=e=>{st.outline=e.target.checked;build()};
 $('file').onchange=e=>{const f=e.target.files[0];if(f)loadImg(URL.createObjectURL(f))};
@@ -312,7 +333,7 @@ $('save').onclick=()=>{
   const x=out.getContext('2d');x.scale(dpr,dpr);x.fillStyle='#fff';x.fillRect(0,0,OW,OH);x.drawImage(pat,20,20,W,H);
   x.font='16px system-ui';x.textBaseline='middle';
   used.forEach(([c,j],n)=>{const y=H+40+n*LH;x.fillStyle=hex(c);x.fillRect(20,y,20,20);x.strokeStyle='#999';x.strokeRect(20,y,20,20);
-    x.fillStyle='#000';x.fillText(`${j+1}  ·  ${cnt[j]} adet  ·  ${hex(c)}`,50,y+10)});
+    x.fillStyle='#000';x.fillText(`${j+1}  ·  ${cnt[j]} ${T('pcs')}  ·  ${hex(c)}`,50,y+10)});
   // Resmi her durumda göster (basılı tutup kaydetmek için), sonra Claude'un indirme izniyle dosya olarak ver
   $('out').src=out.toDataURL('image/png');$('out').hidden=false;$('outHint').hidden=false;
   // iPhone: paylaşma menüsü açılır, "Resmi Kaydet" galeriye kaydeder. Diğerlerinde dosya iner.
@@ -327,6 +348,7 @@ $('save').onclick=()=>{
 (()=>{const r=kmeans([[0,0,0],[2,2,2],[255,255,255],[250,250,250]],2).assign;
   console.assert(r[0]===r[1]&&r[2]===r[3]&&r[0]!==r[2],'kmeans hatalı');
   const c=[200,120,40],back=lab2rgb(rgb2lab(c));console.assert(back.every((v,i)=>Math.abs(v-c[i])<=1),'lab hatalı',back);  console.assert(nbrs(1,1,3,3,true).length===6&&nbrs(0,0,3,3,true).length===2,'komşu hatalı')})();
+initLang();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
