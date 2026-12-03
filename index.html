@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Miyuki</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Miyuki">
+<meta name="theme-color" content="#2b3fb3">
+<style>
+/* Tek sütun araç: ayarlar, şablon, renkler alt alta. Renkler Delica kobalt mavisinden. */
+:root{--bg:#f3f4f8;--fg:#1d2033;--mut:#5d6380;--acc:#2b3fb3;--card:#fff;--line:#dde0ec;--onacc:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#13151f;--fg:#e8eaf2;--mut:#9aa0bd;--acc:#8fa0ff;--card:#1c1f2d;--line:#2e3247;--onacc:#10132a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#13151f;--fg:#e8eaf2;--mut:#9aa0bd;--acc:#8fa0ff;--card:#1c1f2d;--line:#2e3247;--onacc:#10132a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--fg)}
+header,main{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{padding-block:14px;border-bottom:1px solid var(--line);background:var(--card)}
+h1{margin:0;font-size:1.15rem}
+h2{margin:0 0 8px;font-size:1rem}
+main{max-width:900px;margin:0 auto;padding-block:12px 40px}
+button:focus-visible,.btn:focus-within,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#out{max-width:100%;border:1px solid var(--line);border-radius:8px;margin-top:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:.9rem;margin:12px 0 4px;color:var(--mut)}
+label.inline{display:flex;gap:8px;align-items:center;color:var(--fg)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button,.btn{font:inherit;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer;min-height:44px;display:inline-flex;align-items:center;gap:6px}
+.primary{background:var(--acc)!important;color:var(--onacc)!important;border-color:var(--acc)!important}
+.seg button[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+input[type=range]{width:100%}
+input[type=checkbox]{width:20px;height:20px}
+#wrap{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:8px;background:#fff}
+canvas{display:block}
+.pal{display:flex;flex-wrap:wrap;gap:8px}
+.sw{padding:6px 10px;border:2px solid var(--line);font-variant-numeric:tabular-nums}
+.sw[aria-pressed=true]{border-color:var(--acc)}
+.dot{width:22px;height:22px;border-radius:5px;border:1px solid #0003;flex:none;display:inline-block}
+.muted{color:var(--mut);font-size:.85rem}
+#rows{font-size:.9rem;max-height:50vh;overflow:auto}
+#rows .r{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}
+#rows b{min-width:3em}
+.chip{display:inline-flex;align-items:center;gap:3px}
+.chip .dot{width:14px;height:14px}
+#thumb{max-width:120px;max-height:120px;border-radius:8px;display:block;margin-top:8px}
+[hidden]{display:none!important}
+body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+</style>
+</head>
+<body>
+<header><h1>Boncuk Şablon</h1><div class="muted">Resim seç, Miyuki Delica şablonu çıksın</div></header>
+<main>
+  <section class="card">
+    <label class="btn primary" for="file" style="margin:0">Resim seç</label>
+    <input id="file" type="file" accept="image/*" hidden>
+  </section>
+
+  <section class="card" id="cutCard" hidden>
+    <h2>Karaktere dokun</h2>
+    <p id="segMsg" class="muted">Fotoğrafta şablona girecek karaktere bir kez dokun. Arka plan kendiliğinden silinir.</p>
+    <canvas id="lasso" style="touch-action:none;max-width:100%;border-radius:8px"></canvas>
+    <div class="row" style="margin-top:8px"><button id="lassoAll">Tüm resmi kullan</button></div>
+  </section>
+
+  <div id="app" hidden>
+    <section class="card">
+      <h2>Boyut</h2>
+      <div class="row seg" id="size">
+        <button data-v="30" aria-pressed="false">Küçük</button>
+        <button data-v="50" aria-pressed="true">Orta</button>
+        <button data-v="70" aria-pressed="false">Büyük</button>
+      </div>
+      <details style="margin-top:12px"><summary class="muted">Diğer ayarlar</summary>
+        <div class="row seg" id="stitch" style="margin-top:10px">
+          <button data-v="brick" aria-pressed="true">Brick</button>
+          <button data-v="peyote" aria-pressed="false">Peyote</button>
+        </div>
+        <label for="k">Renk sayısı: <b id="kV"></b></label>
+        <input id="k" type="range" min="2" max="30" value="12">
+        <label for="zoom">Yakınlaştır</label>
+        <input id="zoom" type="range" min="2" max="30" value="10">
+        <label class="inline"><input id="outline" type="checkbox" checked> Kenara siyah çerçeve</label>
+        <label class="inline"><input id="bg" type="checkbox" checked> Düz arka planı sil</label>
+        <label class="inline"><input id="nums" type="checkbox"> Boncuklarda numara göster</label>
+        <p class="muted">Ayar değişince şablon yeniden çıkar, elle yapılan düzeltmeler silinir.</p>
+      </details>
+    </section>
+
+    <section class="card">
+      <h2>Şablon</h2>
+      <p id="info" class="muted"></p>
+      <p class="muted">Bir boncuğa dokun: aşağıda seçili renge boyanır.</p>
+      <div id="wrap"><canvas id="cv"></canvas></div>
+    </section>
+
+    <section class="card">
+      <h2>Renkler ve malzeme</h2>
+      <div id="pal" class="pal"></div>
+      <div class="row" style="margin-top:10px">
+        <label class="btn" style="margin:0">Seçili rengi değiştir <input id="recolor" type="color"></label>
+        <label class="btn" style="margin:0">+ Yeni renk <input id="addcol" type="color" value="#ff0000"></label>
+      </div>
+      <p id="total" class="muted"></p>
+    </section>
+
+    <section class="card">
+      <details id="rowsBox"><summary><b>Sıra sıra okuma listesi</b></summary><div id="rows"></div></details>
+    </section>
+
+    <section class="card">
+      <button id="save" class="primary">Şablonu galeriye kaydet</button>
+      <p id="outHint" class="muted" hidden>Açılan menüde "Resmi Kaydet"e dokun. Menü açılmazsa aşağıdaki resme basılı tutup "Fotoğraflara Ekle" de.</p>
+      <img id="out" alt="Numaralı boncuk şablonu ve renk listesi" hidden>
+    </section>
+  </div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+// Delica 11/0 yaklaşık ölçü (mm). Brick'te boncuk yatık görünür, peyote'de dik.
+const BEAD={brick:{w:1.6,h:1.3},peyote:{w:1.3,h:1.6}};
+const st={stitch:'brick',cols:50,k:12,bg:true,outline:true,nums:false,zoom:10};
+let img=null,src=null,grid=null,sel=0;
+
+const hex=c=>'#'+c.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
+const unhex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const lum=c=>.3*c[0]+.59*c[1]+.11*c[2];
+function dist(a,b){const r=a[0]-b[0],g=a[1]-b[1],bl=a[2]-b[2];return 2*r*r+4*g*g+3*bl*bl}
+const d2=(a,b)=>(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2;
+// sRGB <-> CIELAB (D65): renk farkını insan gözüne yakın ölçer
+function rgb2lab(c){const f=v=>{v/=255;return v>.04045?((v+.055)/1.055)**2.4:v/12.92};const[r,g,b]=c.map(f);
+  const h=t=>t>.008856?Math.cbrt(t):7.787*t+16/116,x=h((r*.4124+g*.3576+b*.1805)/.95047),y=h(r*.2126+g*.7152+b*.0722),z=h((r*.0193+g*.1192+b*.9505)/1.08883);
+  return[116*y-16,500*(x-y),200*(y-z)]}
+function lab2rgb([L,a,bb]){const y0=(L+16)/116,h=t=>t**3>.008856?t**3:(t-16/116)/7.787,x=h(a/500+y0)*.95047,y=h(y0),z=h(y0-bb/200)*1.08883;
+  const g=v=>Math.round(255*Math.max(0,Math.min(1,v>.0031308?1.055*v**(1/2.4)-.055:12.92*v)));
+  return[g(x*3.2406-y*1.5372-z*.4986),g(-x*.9689+y*1.8758+z*.0415),g(x*.0557-y*.204+z*1.057)]}
+// Boncuğun komşuları (brick'te tek sıralar yarım boncuk sağa kayık, peyote'de tek sütunlar yarım boncuk aşağı)
+function nbrs(r,q,rows,cols,brick){const o=[],add=(rr,qq)=>{if(rr>=0&&qq>=0&&rr<rows&&qq<cols)o.push(rr*cols+qq)};
+  if(brick){add(r,q-1);add(r,q+1);const s=r%2?0:-1;for(const rr of[r-1,r+1]){add(rr,q+s);add(rr,q+s+1)}}
+  else{add(r-1,q);add(r+1,q);const s=q%2?0:-1;for(const qq of[q-1,q+1]){add(r+s,qq);add(r+s+1,qq)}}return o}
+// Tek kalmış, çevresine yakın renkteki boncuğu çevresinin rengine çevir (göz gibi belirgin noktalar kalır)
+function cleanup(cells,lab,rows,cols,brick){for(let pass=0;pass<2;pass++){const out=cells.slice();
+  for(let i=0;i<cells.length;i++){const p=cells[i];if(p<0)continue;
+    const n=nbrs(Math.floor(i/cols),i%cols,rows,cols,brick).map(j=>cells[j]).filter(v=>v>=0);if(n.length<3||n.includes(p))continue;
+    const cnt={};n.forEach(v=>cnt[v]=(cnt[v]||0)+1);const[best,c]=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
+    if(c*2>=n.length&&d2(lab[p],lab[best])<900)out[i]=+best}
+  cells.set(out)}}
+
+// Renk azaltma: en uzak noktalarla başla (küçük ama farklı renkler, ör. dudak kırmızısı, kaybolmasın), sonra k-ortalama.
+function kmeans(pts,k){
+  k=Math.min(k,pts.length);if(!k)return{cent:[],assign:new Int16Array(0)};
+  const cent=[pts[0].slice()],dmin=pts.map(p=>d2(p,cent[0]));
+  while(cent.length<k){let bi=0;for(let i=1;i<pts.length;i++)if(dmin[i]>dmin[bi])bi=i;if(!dmin[bi])break;
+    cent.push(pts[bi].slice());for(let i=0;i<pts.length;i++)dmin[i]=Math.min(dmin[i],d2(pts[i],pts[bi]))}
+  const assign=new Int16Array(pts.length);
+  for(let it=0;it<20;it++){let moved=false;
+    for(let i=0;i<pts.length;i++){let b=0,bd=Infinity;for(let j=0;j<cent.length;j++){const d=d2(pts[i],cent[j]);if(d<bd){bd=d;b=j}}if(assign[i]!==b){assign[i]=b;moved=true}}
+    const s=cent.map(()=>[0,0,0,0]);pts.forEach((p,i)=>{const t=s[assign[i]];t[0]+=p[0];t[1]+=p[1];t[2]+=p[2];t[3]++});
+    s.forEach((t,j)=>{if(t[3])cent[j]=[t[0]/t[3],t[1]/t[3],t[2]/t[3]]});
+    if(!moved&&it)break}
+  return{cent:cent.map(c=>c.map(Math.round)),assign};
+}
+
+// Kenarlarda en sık görülen renk = arka plan (kenarların en az %30'u ise)
+function borderColor(px,cols,rows,empty){
+  const buckets={},idx=[];
+  for(let q=0;q<cols;q++)idx.push(q,(rows-1)*cols+q);
+  for(let r=1;r<rows-1;r++)idx.push(r*cols,r*cols+cols-1);
+  idx.forEach(i=>{if(empty[i])return;const p=px[i],key=p.map(v=>v>>5).join();(buckets[key]=buckets[key]||[]).push(p)});
+  const best=Object.values(buckets).sort((a,b)=>b.length-a.length)[0];
+  if(!best||best.length<idx.length*.3)return null;
+  return[0,1,2].map(j=>best.reduce((s,p)=>s+p[j],0)/best.length);
+}
+
+function build(){
+  if(!src)return;
+  const b=BEAD[st.stitch],cols=st.cols;
+  const rows=Math.max(1,Math.round(src.height/src.width*cols*b.w/b.h));
+  const S=6,W=cols*S,H=rows*S,c=document.createElement('canvas');c.width=W;c.height=H;
+  const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(src,0,0,W,H);
+  const d=x.getImageData(0,0,W,H).data,px=[],empty=[];
+  for(let r=0;r<rows;r++)for(let q=0;q<cols;q++){
+    let ox=q*S,oy=r*S;if(st.stitch==='brick'&&r%2)ox+=S/2;if(st.stitch==='peyote'&&q%2)oy+=S/2;
+    const rs=[],gs=[],bs=[];let n=0;
+    for(let yy=oy;yy<oy+S;yy++)for(let xx=ox;xx<ox+S;xx++){const i=(Math.min(H-1,yy)*W+Math.min(W-1,xx))*4;n++;if(d[i+3]>=128){rs.push(d[i]);gs.push(d[i+1]);bs.push(d[i+2])}}
+    // ortanca renk: kıyafetteki ince çizgiler ve gürültü boncuğa geçmez, kenarlar keskin kalır
+    const med=a=>a.sort((x,y)=>x-y)[a.length>>1];
+    if(rs.length*2<n){px.push([0,0,0]);empty.push(true)}else{px.push([med(rs),med(gs),med(bs)]);empty.push(false)}
+  }
+  if(st.bg){const bgc=borderColor(px,cols,rows,empty);
+    if(bgc){// kenardan başlayıp arka plana benzeyen bitişik boncukları sil (figürün içindeki aynı renk kalır)
+      const near=i=>dist(px[i],bgc)<11000,stack=[];
+      for(let i=0;i<px.length;i++){const r=Math.floor(i/cols),q=i%cols;if((r===0||q===0||r===rows-1||q===cols-1)&&near(i))stack.push(i)}
+      const seen=new Uint8Array(px.length);
+      while(stack.length){const i=stack.pop();if(seen[i])continue;seen[i]=1;empty[i]=true;const r=Math.floor(i/cols),q=i%cols;
+        [[r-1,q],[r+1,q],[r,q-1],[r,q+1]].forEach(([rr,qq])=>{if(rr>=0&&qq>=0&&rr<rows&&qq<cols){const j=rr*cols+qq;if(!seen[j]&&near(j))stack.push(j)}})}
+    }}
+  const keep=[];px.forEach((p,i)=>{if(!empty[i])keep.push(i)});
+  // renkler insan gözüne göre (CIELAB) seçilir; doygunluk biraz artar, fotoğraflar soluk kalmaz
+  const lab=keep.map(i=>{const[L,a,bb]=rgb2lab(px[i]);return[L,a*1.3,bb*1.3]});
+  const km=kmeans(lab,st.k),cells=new Int16Array(px.length).fill(-1);
+  keep.forEach((i,n)=>cells[i]=km.assign[n]);
+  cleanup(cells,km.cent,rows,cols,st.stitch==='brick');
+  km.cent=km.cent.map(lab2rgb);
+  if(st.outline&&keep.length){// figürün dışına bir sıra koyu boncuk
+    let oi=km.cent.findIndex(c=>lum(c)<40);if(oi<0){km.cent.push([22,22,26]);oi=km.cent.length-1}
+    const ring=[];for(let i=0;i<cells.length;i++){if(cells[i]>=0)continue;const r=Math.floor(i/cols),q=i%cols;
+      if([[r-1,q],[r+1,q],[r,q-1],[r,q+1]].some(([rr,qq])=>rr>=0&&qq>=0&&rr<rows&&qq<cols&&cells[rr*cols+qq]>=0))ring.push(i)}
+    ring.forEach(i=>cells[i]=oi)}
+  // temizlikten sonra hiç kullanılmayan renkleri listeden çıkar
+  const used=[...new Set(cells)].filter(v=>v>=0).sort((a,b)=>a-b),map=new Map(used.map((v,j)=>[v,j]));
+  cells.forEach((v,i)=>{if(v>=0)cells[i]=map.get(v)});
+  grid={cols,rows,stitch:st.stitch,cells,pal:used.map(v=>km.cent[v])};sel=0;
+  // şablon ekrana sığsın
+  const ww=$('wrap').clientWidth;st.zoom=ww>0?Math.max(2,Math.min(30,Math.floor((ww-2)/((cols+.5)*b.w)))):10;$('zoom').value=st.zoom;
+  renderAll();
+}
+
+function geom(z){const b=BEAD[grid.stitch];return{w:b.w*z,h:b.h*z,br:grid.stitch==='brick'}}
+function pos(i,g){const r=Math.floor(i/grid.cols),q=i%grid.cols;return[q*g.w+(g.br&&r%2?g.w/2:0),r*g.h+(!g.br&&q%2?g.h/2:0)]}
+function draw(cv,z,nums){
+  const g=geom(z),dpr=window.devicePixelRatio||1;
+  const W=grid.cols*g.w+(g.br?g.w/2:0),H=grid.rows*g.h+(g.br?0:g.h/2);
+  cv.width=Math.ceil(W*dpr);cv.height=Math.ceil(H*dpr);cv.style.width=W+'px';cv.style.height=H+'px';
+  const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.fillStyle='#fff';x.fillRect(0,0,W,H);
+  x.font=`${Math.round(Math.min(g.w,g.h)*.55)}px system-ui`;x.textAlign='center';x.textBaseline='middle';x.lineWidth=1;
+  grid.cells.forEach((p,i)=>{const[X,Y]=pos(i,g);
+    if(p<0){x.strokeStyle='#f0ebe4';x.strokeRect(X+.5,Y+.5,g.w-1,g.h-1);return}
+    const c=grid.pal[p];x.fillStyle=hex(c);x.beginPath();x.roundRect(X+.5,Y+.5,g.w-1,g.h-1,Math.min(g.w,g.h)*.2);x.fill();
+    x.strokeStyle='rgba(0,0,0,.3)';x.stroke();    if(nums&&Math.min(g.w,g.h)>=12){x.fillStyle=lum(c)>140?'#000':'#fff';x.fillText(p+1,X+g.w/2,Y+g.h/2)}});
+  return{W,H};
+}
+
+function renderPal(){
+  const cnt=grid.pal.map(()=>0);grid.cells.forEach(p=>{if(p>=0)cnt[p]++});
+  const box=$('pal');box.innerHTML='';
+  const add=(j,html)=>{const b=document.createElement('button');b.className='sw';b.setAttribute('aria-pressed',sel===j);b.innerHTML=html;b.onclick=()=>{sel=j;renderPal()};box.append(b)};
+  grid.pal.forEach((c,j)=>add(j,`<span class="dot" style="background:${hex(c)}"></span>${j+1} · ${cnt[j]} adet`));
+  add(-1,'Silgi');
+  if(sel>=0)$('recolor').value=hex(grid.pal[sel]);
+  const b=BEAD[grid.stitch],tot=cnt.reduce((a,v)=>a+v,0);
+  $('total').textContent=`Toplam ${tot} boncuk, ${cnt.filter(v=>v).length} renk.`;
+  $('info').textContent=`${grid.cols} × ${grid.rows} boncuk, yaklaşık ${(grid.cols*b.w/10).toFixed(1)} × ${(grid.rows*b.h/10).toFixed(1)} cm`;
+}
+function renderRows(){
+  if(!$('rowsBox').open)return;
+  const br=grid.stitch==='brick',n=br?grid.rows:grid.cols,m=br?grid.cols:grid.rows,out=[];
+  for(let a=0;a<n;a++){const runs=[];
+    for(let k=0;k<m;k++){const p=grid.cells[br?a*grid.cols+k:k*grid.cols+a];if(runs.length&&runs.at(-1)[0]===p)runs.at(-1)[1]++;else runs.push([p,1])}
+    out.push(`<div class="r"><b>${br?'Sıra':'Sütun'} ${a+1}</b>`+runs.map(([p,k])=>p<0?`<span class="muted">boş ${k}</span>`:`<span class="chip"><span class="dot" style="background:${hex(grid.pal[p])}"></span>${k}×(${p+1})</span>`).join(' ')+'</div>')}
+  $('rows').innerHTML=out.join('');
+}
+function renderAll(){draw($('cv'),st.zoom,st.nums);renderPal();renderRows()}
+
+// Olaylar
+function loadImg(s){const im=new Image();im.onload=()=>{img=im;mask=null;$('cutCard').hidden=false;$('app').hidden=false;drawLasso();makeSrc()};im.src=s}
+// Karakter ayırma: MediaPipe "magic touch" modeli, dokunulan nesneyi maskeler. Dosyalar sayfanın yanında (mp/).
+let seg=null,mask=null;
+async function getSeg(){if(seg)return seg;
+  const mp=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/vision_bundle.mjs');
+  const u='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/wasm/';
+  seg=await mp.InteractiveSegmenterLegacy.createFromOptions({wasmLoaderPath:u+'vision_wasm_internal.js',wasmBinaryPath:u+'vision_wasm_internal.wasm'},
+    {baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/interactive_segmenter/magic_touch/float32/1/magic_touch.tflite',delegate:'CPU'},outputCategoryMask:true,outputConfidenceMasks:false});
+  return seg}
+function baseCanvas(){// büyük fotoğrafları küçült, model hızlı çalışsın
+  const sc=Math.min(1,1024/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');
+  c.width=Math.round(img.naturalWidth*sc);c.height=Math.round(img.naturalHeight*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c}
+const inMask=(m,X,Y,W,H)=>m.a[Math.min(m.h-1,Math.floor(Y/H*m.h))*m.w+Math.min(m.w-1,Math.floor(X/W*m.w))]===m.fg;
+function drawLasso(){const cv=$('lasso'),w=Math.min(img.naturalWidth,($('cutCard').clientWidth-30)||600),sc=w/img.naturalWidth;
+  cv.width=w;cv.height=Math.round(img.naturalHeight*sc);const x=cv.getContext('2d');x.drawImage(img,0,0,cv.width,cv.height);
+  if(mask){const o=document.createElement('canvas');o.width=mask.w;o.height=mask.h;const ox=o.getContext('2d'),id=ox.createImageData(mask.w,mask.h);
+    mask.a.forEach((v,i)=>{if(v!==mask.fg)id.data[i*4+3]=160});ox.putImageData(id,0,0);x.drawImage(o,0,0,cv.width,cv.height)}}// seçilmeyen yer kararır
+function makeSrc(){
+  if(!mask){src=img;build();return}
+  const b=baseCanvas(),W=b.width,H=b.height,bx=b.getContext('2d'),id=bx.getImageData(0,0,W,H);let x0=W,y0=H,x1=0,y1=0;
+  for(let Y=0;Y<H;Y++)for(let X=0;X<W;X++){if(inMask(mask,X,Y,W,H)){if(X<x0)x0=X;if(X>x1)x1=X;if(Y<y0)y0=Y;if(Y>y1)y1=Y}else id.data[(Y*W+X)*4+3]=0}
+  if(x1<x0){mask=null;src=img;build();return}
+  bx.putImageData(id,0,0);const w=x1-x0+1,h=y1-y0+1,pad=Math.round(Math.max(w,h)*.04),c=document.createElement('canvas');
+  c.width=w+2*pad;c.height=h+2*pad;c.getContext('2d').drawImage(b,x0,y0,w,h,pad,pad,w,h);src=c;build();
+}
+$('lasso').onclick=async e=>{const r=$('lasso').getBoundingClientRect(),nx=(e.clientX-r.left)/r.width,ny=(e.clientY-r.top)/r.height;
+  $('segMsg').textContent='Karakter ayrılıyor, ilk seferde biraz sürebilir...';
+  try{const s=await getSeg();
+    s.segment(baseCanvas(),{keypoint:{x:nx,y:ny}},res=>{const m=res.categoryMask,a=m.getAsUint8Array(),w=m.width,h=m.height;
+      mask={a:Uint8Array.from(a),w,h,fg:a[Math.min(h-1,Math.floor(ny*h))*w+Math.min(w-1,Math.floor(nx*w))]};// dokunulan noktanın değeri = karakter
+      drawLasso();makeSrc();$('segMsg').textContent='Oldu. Yanlış yer seçildiyse karakterin başka bir yerine dokun.'});
+  }catch(err){console.error(err);$('segMsg').textContent='Karakter ayrılamadı. Tüm resim kullanılıyor.'}};
+$('lassoAll').onclick=()=>{mask=null;drawLasso();makeSrc()};
+$('outline').onchange=e=>{st.outline=e.target.checked;build()};
+$('file').onchange=e=>{const f=e.target.files[0];if(f)loadImg(URL.createObjectURL(f))};
+$('stitch').onclick=e=>{const v=e.target.dataset.v;if(!v)return;st.stitch=v;
+  [...$('stitch').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));build()};
+const slider=(id,key,live)=>{const el=$(id),lab=$(id+'V');const upd=()=>{st[key]=+el.value;if(lab)lab.textContent=el.value};upd();
+  el.oninput=()=>{upd();if(live&&grid)live()};if(!live)el.onchange=build};
+$('size').onclick=e=>{const v=e.target.dataset.v;if(!v)return;st.cols=+v;
+  [...$('size').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));build()};
+slider('k','k');slider('zoom','zoom',()=>draw($('cv'),st.zoom,st.nums));
+$('bg').onchange=e=>{st.bg=e.target.checked;build()};
+$('nums').onchange=e=>{st.nums=e.target.checked;draw($('cv'),st.zoom,st.nums)};
+$('rowsBox').ontoggle=renderRows;
+$('cv').onclick=e=>{if(!grid)return;const g=geom(st.zoom),rc=$('cv').getBoundingClientRect(),x=e.clientX-rc.left,y=e.clientY-rc.top;let r,q;
+  if(g.br){r=Math.floor(y/g.h);q=Math.floor((x-(r%2?g.w/2:0))/g.w)}else{q=Math.floor(x/g.w);r=Math.floor((y-(q%2?g.h/2:0))/g.h)}
+  if(r<0||q<0||r>=grid.rows||q>=grid.cols)return;grid.cells[r*grid.cols+q]=sel;renderAll()};
+$('recolor').onchange=e=>{if(sel>=0){grid.pal[sel]=unhex(e.target.value);renderAll()}};
+$('addcol').onchange=e=>{grid.pal.push(unhex(e.target.value));sel=grid.pal.length-1;renderPal()};
+$('save').onclick=()=>{
+  const pat=document.createElement('canvas'),{W,H}=draw(pat,16,st.nums),dpr=window.devicePixelRatio||1;
+  const cnt=grid.pal.map(()=>0);grid.cells.forEach(p=>{if(p>=0)cnt[p]++});
+  const used=grid.pal.map((c,j)=>[c,j]).filter(([,j])=>cnt[j]),LH=28,out=document.createElement('canvas');
+  const OW=Math.max(W,320)+40,OH=H+60+used.length*LH;out.width=OW*dpr;out.height=OH*dpr;
+  const x=out.getContext('2d');x.scale(dpr,dpr);x.fillStyle='#fff';x.fillRect(0,0,OW,OH);x.drawImage(pat,20,20,W,H);
+  x.font='16px system-ui';x.textBaseline='middle';
+  used.forEach(([c,j],n)=>{const y=H+40+n*LH;x.fillStyle=hex(c);x.fillRect(20,y,20,20);x.strokeStyle='#999';x.strokeRect(20,y,20,20);
+    x.fillStyle='#000';x.fillText(`${j+1}  ·  ${cnt[j]} adet  ·  ${hex(c)}`,50,y+10)});
+  // Resmi her durumda göster (basılı tutup kaydetmek için), sonra Claude'un indirme izniyle dosya olarak ver
+  $('out').src=out.toDataURL('image/png');$('out').hidden=false;$('outHint').hidden=false;
+  // iPhone: paylaşma menüsü açılır, "Resmi Kaydet" galeriye kaydeder. Diğerlerinde dosya iner.
+  // dosyayı eşzamanlı üret: Safari paylaşmayı sadece dokunuşun hemen içinde açar
+  const bin=atob($('out').src.split(',')[1]),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+  const bl=new Blob([u8],{type:'image/png'}),f=new File([bl],'boncuk-sablon.png',{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(e=>{if(e.name!=='AbortError')$('out').scrollIntoView({behavior:'smooth'})});return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='boncuk-sablon.png';a.click();
+};
+
+// Küçük kendi kendine kontrol
+(()=>{const r=kmeans([[0,0,0],[2,2,2],[255,255,255],[250,250,250]],2).assign;
+  console.assert(r[0]===r[1]&&r[2]===r[3]&&r[0]!==r[2],'kmeans hatalı');
+  const c=[200,120,40],back=lab2rgb(rgb2lab(c));console.assert(back.every((v,i)=>Math.abs(v-c[i])<=1),'lab hatalı',back);  console.assert(nbrs(1,1,3,3,true).length===6&&nbrs(0,0,3,3,true).length===2,'komşu hatalı')})();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
