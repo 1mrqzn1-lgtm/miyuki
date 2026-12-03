@@ -153,9 +153,11 @@ const d2=(a,b)=>(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2;
 function rgb2lab(c){const f=v=>{v/=255;return v>.04045?((v+.055)/1.055)**2.4:v/12.92};const[r,g,b]=c.map(f);
   const h=t=>t>.008856?Math.cbrt(t):7.787*t+16/116,x=h((r*.4124+g*.3576+b*.1805)/.95047),y=h(r*.2126+g*.7152+b*.0722),z=h((r*.0193+g*.1192+b*.9505)/1.08883);
   return[116*y-16,500*(x-y),200*(y-z)]}
-function lab2rgb([L,a,bb]){const y0=(L+16)/116,h=t=>t**3>.008856?t**3:(t-16/116)/7.787,x=h(a/500+y0)*.95047,y=h(y0),z=h(y0-bb/200)*1.08883;
-  const g=v=>Math.round(255*Math.max(0,Math.min(1,v>.0031308?1.055*v**(1/2.4)-.055:12.92*v)));
-  return[g(x*3.2406-y*1.5372-z*.4986),g(-x*.9689+y*1.8758+z*.0415),g(x*.0557-y*.204+z*1.057)]}
+function labLin([L,a,bb]){const y0=(L+16)/116,h=t=>t**3>.008856?t**3:(t-16/116)/7.787,x=h(a/500+y0)*.95047,y=h(y0),z=h(y0-bb/200)*1.08883;
+  return[x*3.2406-y*1.5372-z*.4986,-x*.9689+y*1.8758+z*.0415,x*.0557-y*.204+z*1.057]}
+// Ekranın gösteremediği kadar canlı renkte tonu koru: canlılığı azalt, kanal kırpma sarıyı yeşile kaydırmasın
+function lab2rgb(c){let lin=labLin(c);for(let f=.95;lin.some(v=>v<-.001||v>1.001)&&f>.2;f-=.05)lin=labLin([c[0],c[1]*f,c[2]*f]);
+  const g=v=>Math.round(255*Math.max(0,Math.min(1,v>.0031308?1.055*v**(1/2.4)-.055:12.92*v)));return lin.map(g)}
 // Boncuğun komşuları (brick'te tek sıralar yarım boncuk sağa kayık, peyote'de tek sütunlar yarım boncuk aşağı)
 function nbrs(r,q,rows,cols,brick){const o=[],add=(rr,qq)=>{if(rr>=0&&qq>=0&&rr<rows&&qq<cols)o.push(rr*cols+qq)};
   if(brick){add(r,q-1);add(r,q+1);const s=r%2?0:-1;for(const rr of[r-1,r+1]){add(rr,q+s);add(rr,q+s+1)}}
@@ -220,6 +222,9 @@ function build(){
   const keep=[];px.forEach((p,i)=>{if(!empty[i])keep.push(i)});
   // renkler insan gözüne göre (CIELAB) seçilir; doygunluk biraz artar, fotoğraflar soluk kalmaz
   const lab=keep.map(i=>{const[L,a,bb]=rgb2lab(px[i]);return[L,a*1.3,bb*1.3]});
+  // Otomatik parlaklık: bulutlu/gölgeli fotoğraflarda figürün açık-koyu aralığını genişlet (sarı zeytin yeşili kalmasın)
+  if(lab.length>20){const Ls=lab.map(c=>c[0]).sort((x,y)=>x-y),lo=Ls[Math.floor(Ls.length*.02)],hi=Ls[Math.floor(Ls.length*.98)];
+    if(hi-lo>10){const k=Math.max(1,Math.min(1.6,88/(hi-lo)));lab.forEach(c=>{c[0]=Math.max(0,Math.min(100,(c[0]-lo)*k+Math.min(lo,8)))})}}
   const km=kmeans(lab,st.k),cells=new Int16Array(px.length).fill(-1);
   keep.forEach((i,n)=>cells[i]=km.assign[n]);
   cleanup(cells,km.cent,rows,cols,st.stitch==='brick');
@@ -292,6 +297,11 @@ function drawLasso(){const cv=$('lasso'),w=Math.min(img.naturalWidth,($('cutCard
   cv.width=w;cv.height=Math.round(img.naturalHeight*sc);const x=cv.getContext('2d');x.drawImage(img,0,0,cv.width,cv.height);
   if(mask){const o=document.createElement('canvas');o.width=mask.w;o.height=mask.h;const ox=o.getContext('2d'),id=ox.createImageData(mask.w,mask.h);
     mask.a.forEach((v,i)=>{if(v!==mask.fg)id.data[i*4+3]=160});ox.putImageData(id,0,0);x.drawImage(o,0,0,cv.width,cv.height)}}// seçilmeyen yer kararır
+// Sadece dokunulan yere bağlı parçayı tut (uzaktaki kopuk parçalar, ör. minare ucu, atılır)
+function keepTapped(m,tx,ty){const keep=new Uint8Array(m.a.length),stk=[ty*m.w+tx];
+  while(stk.length){const i=stk.pop();if(keep[i]||m.a[i]!==m.fg)continue;keep[i]=1;const x=i%m.w;
+    if(x>0)stk.push(i-1);if(x<m.w-1)stk.push(i+1);if(i>=m.w)stk.push(i-m.w);if(i<m.a.length-m.w)stk.push(i+m.w)}
+  for(let i=0;i<m.a.length;i++)if(!keep[i]&&m.a[i]===m.fg)m.a[i]=m.fg?0:255}
 function makeSrc(){
   if(!mask){src=img;build();return}
   const b=baseCanvas(),W=b.width,H=b.height,bx=b.getContext('2d'),id=bx.getImageData(0,0,W,H);let x0=W,y0=H,x1=0,y1=0;
@@ -305,6 +315,7 @@ $('lasso').onclick=async e=>{const r=$('lasso').getBoundingClientRect(),nx=(e.cl
   try{const s=await getSeg();
     s.segment(baseCanvas(),{keypoint:{x:nx,y:ny}},res=>{const m=res.categoryMask,a=m.getAsUint8Array(),w=m.width,h=m.height;
       mask={a:Uint8Array.from(a),w,h,fg:a[Math.min(h-1,Math.floor(ny*h))*w+Math.min(w-1,Math.floor(nx*w))]};// dokunulan noktanın değeri = karakter
+      keepTapped(mask,Math.min(w-1,Math.floor(nx*w)),Math.min(h-1,Math.floor(ny*h)));
       drawLasso();makeSrc();$('segMsg').textContent=T('seg2')});
   }catch(err){console.error(err);$('segMsg').textContent=T('segErr')}};
 $('lassoAll').onclick=()=>{mask=null;drawLasso();makeSrc()};
