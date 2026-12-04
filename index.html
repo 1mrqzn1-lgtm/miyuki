@@ -735,18 +735,19 @@ $('print').onclick=()=>doSave(false);
 function doSave(share){if(!grid)return;
   // sabit boyutta çiz: telefonun ekran keskinliğiyle çarpınca iPhone sınırını aşıp bozuk resim çıkıyordu
   const bd=BEAD[grid.stitch],z=Math.max(4,Math.min(16,2400/((grid.cols+.5)*bd.w),3600/((grid.rows+.5)*bd.h)));
-  const pat=document.createElement('canvas'),{W,H}=draw(pat,z,st.nums,1,true),dpr=1,g=geom(z),br=g.hr,M=40,TOP=br?20:30;
+  const pat=document.createElement('canvas'),{W,H}=draw(pat,z,st.nums,1,true),dpr=1,g=geom(z),br=g.hr,M=40,TOP=30;
   const cnt=grid.pal.map(()=>0);grid.cells.forEach(p=>{if(p>=0)cnt[p]++});
   const used=grid.pal.map((c,j)=>[c,j]).filter(([,j])=>cnt[j]),LH=28,out=document.createElement('canvas');
-  const OW=Math.max(W+2*M,360),OH=TOP+H+(br?20:30)+20+used.length*LH;out.width=OW*dpr;out.height=OH*dpr;
+  const OW=Math.max(W+2*M,360),OH=TOP+H+30+20+used.length*LH;out.width=OW*dpr;out.height=OH*dpr;
   const x=out.getContext('2d');x.scale(dpr,dpr);x.fillStyle='#fff';x.fillRect(0,0,OW,OH);x.drawImage(pat,M,TOP,W,H);
   // sıra numaraları: tek sıralar solda, çift sıralar sağda (peyote'de sütunlar üstte/altta), kâğıt şablondaki gibi
   x.fillStyle='#000';x.textBaseline='middle';x.font=`${Math.round(Math.max(9,Math.min(14,(br?g.h:g.w)*.75)))}px system-ui`;
-  const n=br?grid.rows:grid.cols;for(let a=0;a<n;a++){const odd=a%2===0;
-    if(br){x.textAlign=odd?'right':'left';x.fillText(a+1,odd?M-6:M+W+6,TOP+a*g.h+g.h/2)}
-    else{x.textAlign='center';x.fillText(a+1,M+a*g.w+g.w/2,odd?TOP-12:TOP+H+12)}}
+  if(br)for(let a=0;a<grid.rows;a++){const odd=a%2===0;x.textAlign=odd?'right':'left';x.fillText(a+1,odd?M-6:M+W+6,TOP+a*g.h+g.h/2)}
+  // sütun numaraları hem üstte hem altta; sığmazsa yalnız 1, 5, 10, 15...
+  x.textAlign='center';const fit=x.measureText(String(grid.cols)).width<g.w-2;
+  for(let q=0;q<grid.cols;q++)if(fit||q===0||(q+1)%5===0){const cx=M+q*g.w+g.w/2;x.fillText(q+1,cx,TOP-12);x.fillText(q+1,cx,TOP+H+12)}
   x.textAlign='left';x.font='16px system-ui';
-  used.forEach(([c,j],n)=>{const y=TOP+H+(br?20:30)+n*LH;x.fillStyle=hex(c);x.fillRect(20,y,20,20);x.strokeStyle='#999';x.strokeRect(20,y,20,20);
+  used.forEach(([c,j],n)=>{const y=TOP+H+30+n*LH;x.fillStyle=hex(c);x.fillRect(20,y,20,20);x.strokeStyle='#999';x.strokeRect(20,y,20,20);
     x.fillStyle='#000';x.fillText(`${j+1}  ·  ${cnt[j]} ${T('pcs')}  ·  ${hex(c)}`,50,y+10)});
   // Resmi her durumda göster (basılı tutup kaydetmek için), sonra Claude'un indirme izniyle dosya olarak ver
   $('out').src=out.toDataURL('image/png');$('out').hidden=false;$('outHint').hidden=false;$('outHint').textContent=T(isAndroid?'saveHintA':'saveHint');
