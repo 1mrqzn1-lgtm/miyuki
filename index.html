@@ -360,7 +360,7 @@ function build(){
         /* yerel karşılaştırma: boncuk çevresinden belirgin koyuysa siyah (göz, kaş, dudak, gölge); çok koyu olan (saç) her zaman siyah */
         inF.forEach(i=>{const r=Math.floor(i/cols),q=i%cols;let s=0,n=0;
           for(let rr=Math.max(0,r-R);rr<=Math.min(rows-1,r+R);rr++)for(let qq=Math.max(0,q-R);qq<=Math.min(cols-1,q+R);qq++){const v=Lm.get(rr*cols+qq);if(v!==undefined){s+=v;n++}}
-          const L=Lm.get(i);cells[i]=L<tf-8||L<s/n-2?0:1})}}
+          const L=Lm.get(i);cells[i]=L<tf-8||L<s/n-(w/srcBox.w*cols<16?5:2)?0:1})}}
     const md=nmode(st.stitch);// tek kalan boncuk komşularının rengine döner (gürültü yerine net şekil)
     for(let pass=0;pass<2;pass++){const out=cells.slice();for(const i of keep){const ns=nbrs(Math.floor(i/cols),i%cols,rows,cols,md).filter(j=>cells[j]>=0);
       if(ns.length>=4&&ns.filter(j=>cells[j]===cells[i]).length<=1)out[i]=1-cells[i]}cells.set(out)}
@@ -432,10 +432,12 @@ function faceFix(px,cells,pal,cols,rows){
     const ew1=bd(lm[33],lm[133]),ew2=bd(lm[362],lm[263]);
     if(!big){eyeAt(e1,ew1);eyeAt(e2,ew2)}
     else[[33,7,163,144,145,153,154,155,133,173,157,158,159,160,161,246],[362,382,381,380,374,373,390,249,263,466,388,387,386,385,384,398]].forEach((ks,n)=>{
-      const ec=n?e2:e1,cs=inside(ks);if(cs.length<2||Math.min(ew1,ew2)<5){eyeAt(ec,n?ew2:ew1);return}/* iki göz aynı kuralla: biri beyazlı biri beyazsız olmasın */
-      if(Math.min(ew1,ew2)>=5){/* göz beyazı yalnız göz 5+ boncuksa; küçükte beyaz leke gibi duruyor */const wh=addCol([238,238,238]);cs.forEach(i=>cells[i]=wh);// beyaz + ortada koyu iris
-        const ir=lm[n?473:468]||ec;let ii=cellAt(ir.x,ir.y);if(!cs.includes(ii))ii=cellAt(ec.x,ec.y);if(ii>=0&&cells[ii]>=0)cells[ii]=black}
-      else cs.forEach(i=>cells[i]=black)});
+      const ec=n?e2:e1,cs=inside(ks);if(cs.length<2||Math.min(ew1,ew2)<3.5){eyeAt(ec,n?ew2:ew1);return}/* iki göz aynı kuralla: biri beyazlı biri beyazsız olmasın */
+      {const W5=Math.min(ew1,ew2)>=5;/* 3.5+ boncuk göz: iri koyu iris (göz eninin ~%45'i), üst kirpik çizgisi koyu, kalan yer fotoğrafta açıksa kırık beyaz, değilse koyu */
+        const ew=n?ew2:ew1,ir=lm[n?473:468]||ec,R=Math.max(.9,ew*.24),sl=cs.map(i=>rgb2lab(px[i])[0]).sort((a,b)=>a-b),mL=sl[sl.length>>1];
+        const wh=addCol(lab2rgb([Math.min(90,Math.max(78,sk[0]+8)),1,4])),lid=n?[263,466,388,387,386,385,384,398,362]:[33,246,161,160,159,158,157,173,133];
+        cs.forEach(i=>{const[x,y]=center(i),L=rgb2lab(px[i])[0];if(bd({x,y},ir)<=R||L<mL-4)cells[i]=black;else if(W5)cells[i]=wh});/* beyaz yalnız 5+ boncuk gözde */
+        for(let s=0;s<lid.length-1;s++){const a=lm[lid[s]],c=lm[lid[s+1]],m=Math.max(1,Math.ceil(bd(a,c)*2));for(let t=0;t<=m;t++){const i=cellAt(a.x+(c.x-a.x)*t/m,a.y+(c.y-a.y)*t/m);if(i>=0&&cells[i]>=0)cells[i]=black}}}});
     if(fwB>=18){// kaşlar: 1 boncuk kalın, fotoğraftaki kaş/saç rengi (tenden belirgin koyu)
       [[70,63,105,66,107],[336,296,334,293,300]].forEach(ks=>{const set=new Set();
         for(let s=0;s<ks.length-1;s++){const a=lm[ks[s]],c=lm[ks[s+1]],n=Math.max(1,Math.ceil(bd(a,c)*2));
@@ -452,7 +454,8 @@ function faceFix(px,cells,pal,cols,rows){
         const lip=addCol(lab2rgb([Math.min(L,sk[0]-8),A,B]));cs.forEach(i=>cells[i]=lip);
         // açık ağız: içi parlaksa diş (gülümseme), koyuysa ağız boşluğu; dudak rengi çevrede kalır
         if(inn.size&&bd(lm[13],lm[14])>=1.5){const il=[...inn].map(i=>rgb2lab(px[i])[0]).sort((a,b)=>a-b),iL=il[il.length>>1];
-          const col=iL>sk[0]-5?addCol([242,238,228]):iL<35?addCol([60,22,26]):-1;if(col>=0)inn.forEach(i=>cells[i]=col)}}}
+          const tooth=addCol([238,232,220]),dark=addCol([70,26,30]);/* boncuk boncuk: fotoğrafta açıksa diş, koyuysa ağız içi */
+          inn.forEach(i=>{const L=rgb2lab(px[i])[0];cells[i]=L>sk[0]-6?tooth:dark})}}}
     else{const mc=new Set();
       const mid={x:(lm[13].x+lm[14].x)/2,y:(lm[13].y+lm[14].y)/2};// ağız çizgisi köşe-orta-köşe, gülümsemeyi izler
       for(const[a,c]of[[lm[61],mid],[mid,lm[291]]])for(let t=0;t<=1.001;t+=.1){const i=cellAt(a.x+(c.x-a.x)*t,a.y+(c.y-a.y)*t);if(i>=0&&cells[i]>=0)mc.add(i)}
