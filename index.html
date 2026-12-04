@@ -51,6 +51,9 @@ canvas{display:block}
 #rows .r.done{opacity:.45}.rb{min-height:34px;padding:4px 10px;font-weight:600}
 button:disabled{opacity:.45}
 body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+select,#shapeTxt{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+/* Yazdır: yalnız numaralı şablon resmi (renk listesi resmin içinde) tek sayfaya basılır */
+@media print{body *{visibility:hidden}#out,#out *{visibility:visible}#out{position:absolute;left:0;top:0;width:100%;max-height:98vh;object-fit:contain;border:0;margin:0}}
 </style>
 </head>
 <body>
@@ -65,7 +68,8 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
         <label style="margin:0"><span data-i18n="bw">En (boncuk)</span><br><input id="bw" type="number" min="3" max="150" value="25" inputmode="numeric" style="font:inherit;width:6em;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)"></label>
         <label style="margin:0"><span data-i18n="bh">Boy (sıra)</span><br><input id="bh" type="number" min="3" max="400" value="90" inputmode="numeric" style="font:inherit;width:6em;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)"></label>
       </div>
-      <div class="row seg" id="bst" style="margin-top:10px"><button data-v="brick" aria-pressed="true">Brick</button><button data-v="peyote" aria-pressed="false">Peyote</button></div>
+      <div class="row seg" id="bst" style="margin-top:10px"><button data-v="brick" aria-pressed="true">Brick</button><button data-v="peyote" aria-pressed="false">Peyote</button><button data-v="loom" aria-pressed="false" data-i18n="loom">Loom</button></div>
+      <div class="row" style="margin-top:10px"><label for="shape" style="margin:0" data-i18n="shape">Hazır şekil</label><select id="shape"><option value="" data-i18n="shNone">Yok</option><option value="heart" data-i18n="shHeart">Kalp</option><option value="star" data-i18n="shStar">Yıldız</option><option value="circle" data-i18n="shCircle">Daire</option><option value="text" data-i18n="shText">Yazı</option></select><input id="shapeTxt" maxlength="12" value="ABC" hidden style="width:8em" aria-label="Text" autocapitalize="characters"></div>
       <button id="blankGo" class="primary" style="margin-top:10px" data-i18n="create">Oluştur</button>
     </div>
   </section>
@@ -79,7 +83,7 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
   <section class="card" id="cutCard" hidden>
     <h2 data-i18n="tapH">Karaktere dokun</h2>
     <p id="segMsg" class="muted" data-i18n="tapP">Fotoğrafta şablona girecek karaktere bir kez dokun. Arka plan kendiliğinden silinir.</p>
-    <canvas id="lasso" style="touch-action:none;max-width:100%;border-radius:8px"></canvas>
+    <canvas id="lasso" role="button" data-aria="tapH" aria-label="Tap" style="touch-action:none;max-width:100%;border-radius:8px"></canvas>
     <div class="row" style="margin-top:8px"><button id="lassoAll" data-i18n="useAll">Tüm resmi kullan</button></div>
   </section>
 
@@ -95,6 +99,7 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
         <div class="row seg" id="stitch" style="margin-top:10px">
           <button data-v="brick" aria-pressed="true">Brick</button>
           <button data-v="peyote" aria-pressed="false">Peyote</button>
+          <button data-v="loom" aria-pressed="false" data-i18n="loom">Loom</button>
         </div>
         <label for="k"><span data-i18n="colors">Renk sayısı:</span> <b id="kV"></b></label>
         <input id="k" type="range" min="2" max="30" value="12">
@@ -112,8 +117,8 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
       <h2 data-i18n="pattern">Şablon</h2>
       <p id="info" class="muted"></p>
       <p class="muted" data-i18n="tapBead">Bir boncuğa dokun: aşağıda seçili renge boyanır.</p>
-      <div class="row" style="margin-bottom:8px"><div class="row seg" id="tools"><button data-t="tap" aria-pressed="true" data-i18n="toolTap">Dokun</button><button data-t="draw" aria-pressed="false" data-i18n="toolDraw">Parmakla boya</button><button data-t="fill" aria-pressed="false" data-i18n="toolFill">Doldur</button></div><button id="undo" disabled data-i18n="undo">Geri al</button><button id="mir" aria-pressed="false" data-i18n="mirror">Ayna</button><button id="zo" aria-label="-">−</button><button id="zi" aria-label="+">+</button></div>
-      <div id="wrap"><canvas id="cv"></canvas></div>
+      <div class="row" style="margin-bottom:8px"><div class="row seg" id="tools"><button data-t="tap" aria-pressed="true" data-i18n="toolTap">Dokun</button><button data-t="draw" aria-pressed="false" data-i18n="toolDraw">Parmakla boya</button><button data-t="fill" aria-pressed="false" data-i18n="toolFill">Doldur</button></div><button id="undo" disabled data-i18n="undo">Geri al</button><button id="mir" aria-pressed="false" data-i18n="mirror">Ayna</button><button id="zo" data-aria="zoomOut" aria-label="-">−</button><button id="zi" data-aria="zoomIn" aria-label="+">+</button></div>
+      <div id="wrap"><canvas id="cv" role="img" data-aria="pattern" aria-label="Pattern"></canvas></div>
     </section>
 
     <section class="card">
@@ -131,7 +136,7 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
     </section>
 
     <section class="card">
-      <button id="save" class="primary" data-i18n="save">Şablonu galeriye kaydet</button>
+      <div class="row"><button id="save" class="primary" data-i18n="save">Şablonu galeriye kaydet</button><button id="print" data-i18n="print">Yazdır / PDF</button></div>
       <p id="outHint" class="muted" hidden data-i18n="saveHint">Açılan menüde "Resmi Kaydet"e dokun. Menü açılmazsa aşağıdaki resme basılı tutup "Fotoğraflara Ekle" de.</p>
       <img id="out" alt="Numaralı boncuk şablonu ve renk listesi" hidden>
     </section>
@@ -170,12 +175,22 @@ create:['Oluştur','Create','Crear','Criar','Créer','Erstellen','Crea','Соз�
 toolTap:['Dokun','Tap','Tocar','Tocar','Toucher','Tippen','Tocca','Касание','لمس'],
 toolDraw:['Parmakla boya','Paint by dragging','Pintar arrastrando','Pintar arrastando','Peindre en glissant','Mit Finger malen','Dipingi trascinando','Рисовать пальцем','لوّن بالسحب'],
 toolFill:['Doldur','Fill','Rellenar','Preencher','Remplir','Füllen','Riempi','Заливка','تعبئة'],
+print:['Yazdır / PDF','Print / PDF','Imprimir / PDF','Imprimir / PDF','Imprimer / PDF','Drucken / PDF','Stampa / PDF','Печать / PDF','طباعة / PDF'],
+loom:['Tezgah (loom)','Loom','Telar','Tear','Métier à perler','Webrahmen (Loom)','Telaio (loom)','Станок (лум)','نول (لوم)'],
+shape:['Hazır şekil','Ready shape','Forma lista','Forma pronta','Forme prête','Fertige Form','Forma pronta','Готовая фигура','شكل جاهز'],
+shNone:['Yok','None','Ninguna','Nenhuma','Aucune','Keine','Nessuna','Нет','بدون'],
+shHeart:['Kalp','Heart','Corazón','Coração','Cœur','Herz','Cuore','Сердце','قلب'],
+shStar:['Yıldız','Star','Estrella','Estrela','Étoile','Stern','Stella','Звезда','نجمة'],
+shCircle:['Daire','Circle','Círculo','Círculo','Cercle','Kreis','Cerchio','Круг','دائرة'],
+shText:['Yazı (harf)','Text (letters)','Texto (letras)','Texto (letras)','Texte (lettres)','Text (Buchstaben)','Testo (lettere)','Текст (буквы)','نص (حروف)'],
+zoomIn:['Yakınlaştır','Zoom in','Acercar','Aproximar','Zoom avant','Vergrößern','Ingrandisci','Приблизить','تكبير'],
+zoomOut:['Uzaklaştır','Zoom out','Alejar','Afastar','Zoom arrière','Verkleinern','Riduci','Отдалить','تصغير'],
 progress:[(d,n)=>`${d}/${n} sıra bitti`,(d,n)=>`${d} of ${n} rows done`,(d,n)=>`${d} de ${n} filas hechas`,(d,n)=>`${d} de ${n} linhas feitas`,(d,n)=>`${d} rangs sur ${n} terminés`,(d,n)=>`${d} von ${n} Reihen fertig`,(d,n)=>`${d} file su ${n} completate`,(d,n)=>`Готово рядов: ${d} из ${n}`,(d,n)=>`اكتمل ${d} من ${n} صفوف`]};
 ['tr','en','es','pt','fr','de','it','ru','ar'].forEach((l,i)=>{for(const k in NEWT)I18N[l][k]=NEWT[k][i]});
 let L='en';
 const T=(k,...a)=>{const v=I18N[L][k]??I18N.en[k];return typeof v==='function'?v(...a):v};
 function applyLang(l){L=I18N[l]?l:'en';const h=document.documentElement;h.lang=L;h.dir=L==='ar'?'rtl':'ltr';
-  document.querySelectorAll('[data-i18n]').forEach(e=>e.textContent=T(e.dataset.i18n));$('out').alt=T('outAlt');$('lang').value=L;
+  document.querySelectorAll('[data-i18n]').forEach(e=>e.textContent=T(e.dataset.i18n));document.querySelectorAll('[data-aria]').forEach(e=>e.setAttribute('aria-label',T(e.dataset.aria)));$('shapeTxt').setAttribute('aria-label',T('shText'));$('out').alt=T('outAlt');$('lang').value=L;
   try{localStorage.setItem('lang',L)}catch(e){}
   if(typeof grid!=='undefined'&&grid)renderAll();if(typeof renderProjects==='function')renderProjects()}
 function initLang(){let saved=null;try{saved=localStorage.getItem('lang')}catch(e){}
@@ -183,7 +198,8 @@ function initLang(){let saved=null;try{saved=localStorage.getItem('lang')}catch(
   $('lang').innerHTML=Object.entries(I18N).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('');
   $('lang').onchange=e=>applyLang(e.target.value);applyLang(saved||dev||'en')}
 // Delica 11/0 yaklaşık ölçü (mm). Brick'te boncuk yatık görünür, peyote'de dik.
-const BEAD={brick:{w:1.6,h:1.3},peyote:{w:1.3,h:1.6}};
+const BEAD={brick:{w:1.6,h:1.3},peyote:{w:1.3,h:1.6},loom:{w:1.6,h:1.3}};// shortcut: loom'da boncuk yatay (delik dikey iplerle), ölçü brick ile aynı 1.6x1.3 alındı; gerçek tezgah aralığı doğrulanmadı
+const nmode=s=>s==='loom'?'loom':s==='brick';// nbrs için: true=brick, false=peyote, 'loom'=kaymasız ızgara
 const st={stitch:'brick',cols:50,k:12,bg:true,outline:true,face:true,nums:false,zoom:10};
 let img=null,src=null,grid=null,sel=0,srcBox={x0:0,y0:0,w:1,h:1},faces=null,hist=[],curId=null,curName='',mirror=false;
 
@@ -203,7 +219,8 @@ function lab2rgb(c){let lin=labLin(c);for(let f=.95;lin.some(v=>v<-.001||v>1.001
   const g=v=>Math.round(255*Math.max(0,Math.min(1,v>.0031308?1.055*v**(1/2.4)-.055:12.92*v)));return lin.map(g)}
 // Boncuğun komşuları (brick'te tek sıralar yarım boncuk sağa kayık, peyote'de tek sütunlar yarım boncuk aşağı)
 function nbrs(r,q,rows,cols,brick){const o=[],add=(rr,qq)=>{if(rr>=0&&qq>=0&&rr<rows&&qq<cols)o.push(rr*cols+qq)};
-  if(brick){add(r,q-1);add(r,q+1);const s=r%2?0:-1;for(const rr of[r-1,r+1]){add(rr,q+s);add(rr,q+s+1)}}
+  if(brick==='loom'){add(r-1,q);add(r+1,q);add(r,q-1);add(r,q+1)}
+  else if(brick){add(r,q-1);add(r,q+1);const s=r%2?0:-1;for(const rr of[r-1,r+1]){add(rr,q+s);add(rr,q+s+1)}}
   else{add(r-1,q);add(r+1,q);const s=q%2?0:-1;for(const qq of[q-1,q+1]){add(r+s,qq);add(r+s+1,qq)}}return o}
 // Tek kalmış, çevresine yakın renkteki boncuğu çevresinin rengine çevir (göz gibi belirgin noktalar kalır)
 function cleanup(cells,lab,rows,cols,brick){for(let pass=0;pass<2;pass++){const out=cells.slice();
@@ -270,7 +287,7 @@ function build(){
     if(hi-lo>10){const k=Math.max(1,Math.min(1.6,88/(hi-lo)));lab.forEach(c=>{c[0]=Math.max(0,Math.min(100,(c[0]-lo)*k+Math.min(lo,8)))})}}
   const km=kmeans(lab,st.k),cells=new Int16Array(px.length).fill(-1);
   keep.forEach((i,n)=>cells[i]=km.assign[n]);
-  cleanup(cells,km.cent,rows,cols,st.stitch==='brick');
+  cleanup(cells,km.cent,rows,cols,nmode(st.stitch));
   km.cent=km.cent.map(lab2rgb);
   if(st.face&&faces&&faceDet)try{faceFix(px,cells,km.cent,cols,rows)}catch(e){console.error(e)}
   if(st.outline&&keep.length){// figürün dışına bir sıra siyah boncuk
@@ -290,10 +307,10 @@ function fitZoom(){const b=BEAD[grid.stitch],ww=$('wrap').clientWidth;st.zoom=ww
 
 // Yüz düzeltme: MediaPipe yüz noktalarıyla ten tek renk, gözler siyah, ağız kırmızı olur
 function faceFix(px,cells,pal,cols,rows){
-  const br=st.stitch==='brick';
-  const center=i=>{const r=Math.floor(i/cols),q=i%cols;return[srcBox.x0+(q+.5+(br&&r%2?.5:0))/cols*srcBox.w,srcBox.y0+(r+.5+(!br&&q%2?.5:0))/rows*srcBox.h]};
+  const br=st.stitch==='brick',pe=st.stitch==='peyote';
+  const center=i=>{const r=Math.floor(i/cols),q=i%cols;return[srcBox.x0+(q+.5+(br&&r%2?.5:0))/cols*srcBox.w,srcBox.y0+(r+.5+(pe&&q%2?.5:0))/rows*srcBox.h]};
   const cellAt=(nx,ny)=>{const u=(nx-srcBox.x0)/srcBox.w,v=(ny-srcBox.y0)/srcBox.h;let r,q;
-    if(br){r=Math.floor(v*rows);q=Math.floor(u*cols-(r%2?.5:0))}else{q=Math.floor(u*cols);r=Math.floor(v*rows-(q%2?.5:0))}
+    if(!pe){r=Math.floor(v*rows);q=Math.floor(u*cols-(br&&r%2?.5:0))}else{q=Math.floor(u*cols);r=Math.floor(v*rows-(q%2?.5:0))}
     return r>=0&&q>=0&&r<rows&&q<cols?r*cols+q:-1};
   const addCol=c=>{const lc=rgb2lab(c),j=pal.findIndex(p=>d2(rgb2lab(p),lc)<36);if(j>=0)return j;pal.push(c);return pal.length-1};
   const inPoly=(x,y,P)=>{let s=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[xi,yi]=P[i],[xj,yj]=P[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)s=!s}return s};
@@ -319,26 +336,32 @@ function faceFix(px,cells,pal,cols,rows){
   }
 }
 
-function geom(z){const b=BEAD[grid.stitch];return{w:b.w*z,h:b.h*z,br:grid.stitch==='brick'}}
-function pos(i,g){const r=Math.floor(i/grid.cols),q=i%grid.cols;return[q*g.w+(g.br&&r%2?g.w/2:0),r*g.h+(!g.br&&q%2?g.h/2:0)]}
+// br: tek sıralar yarım kayık (brick), pey: tek sütunlar yarım kayık (peyote), hr: sıralar yatay (brick ve loom)
+function geom(z){const b=BEAD[grid.stitch],s=grid.stitch;return{w:b.w*z,h:b.h*z,br:s==='brick',pey:s==='peyote',hr:s!=='peyote'}}
+function pos(i,g){const r=Math.floor(i/grid.cols),q=i%grid.cols;return[q*g.w+(g.br&&r%2?g.w/2:0),r*g.h+(g.pey&&q%2?g.h/2:0)]}
 function draw(cv,z,nums,fixedDpr,paper){
-  const g=geom(z),W=grid.cols*g.w+(g.br?g.w/2:0),H=grid.rows*g.h+(g.br?0:g.h/2);
+  const g=geom(z),W=grid.cols*g.w+(g.br?g.w/2:0),H=grid.rows*g.h+(g.pey?g.h/2:0);
   // iPhone tuval sınırı (~16M piksel): aşınca resim boş/bozuk çıkar
   const dpr=fixedDpr||Math.min(window.devicePixelRatio||1,Math.sqrt(12e6/(W*H))),done=new Set(grid.done||[]);
   cv.width=Math.ceil(W*dpr);cv.height=Math.ceil(H*dpr);cv.style.width=W+'px';cv.style.height=H+'px';
   const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.fillStyle='#fff';x.fillRect(0,0,W,H);
   x.font=`${Math.round(Math.min(g.w,g.h)*.55)}px system-ui`;x.textAlign='center';x.textBaseline='middle';x.lineWidth=1;
-  grid.cells.forEach((p,i)=>{const[X,Y]=pos(i,g);
-    if(p<0){x.strokeStyle=paper?'#8a8a8a':'#f0ebe4';x.strokeRect(X+.5,Y+.5,g.w-1,g.h-1);return}
-    const c=grid.pal[p];x.globalAlpha=done.has(g.br?Math.floor(i/grid.cols):i%grid.cols)?.3:1;x.fillStyle=hex(c);x.beginPath();x.roundRect(X+.5,Y+.5,g.w-1,g.h-1,Math.min(g.w,g.h)*.2);x.fill();
-    x.strokeStyle='rgba(0,0,0,.3)';x.stroke();    if(nums&&Math.min(g.w,g.h)>=12){x.fillStyle=lum(c)>140?'#000':'#fff';x.fillText(p+1,X+g.w/2,Y+g.h/2)}});
+  cv._o={g,paper,done,nums};
+  grid.cells.forEach((p,i)=>cellDraw(x,i,g,paper,done,nums,false));
   x.globalAlpha=1;return{W,H};
 }
+// Tek boncuğu çizer; clear=true ise önce beyaza boyar (boyarken tüm tuvali yeniden çizmemek için)
+function cellDraw(x,i,g,paper,done,nums,clear){const p=grid.cells[i],[X,Y]=pos(i,g);
+  if(clear){x.fillStyle='#fff';x.fillRect(X,Y,g.w,g.h)}
+  if(p<0){x.strokeStyle=paper?'#8a8a8a':'#f0ebe4';x.strokeRect(X+.5,Y+.5,g.w-1,g.h-1);return}
+  const c=grid.pal[p];x.globalAlpha=done.has(g.hr?Math.floor(i/grid.cols):i%grid.cols)?.3:1;x.fillStyle=hex(c);x.beginPath();x.roundRect(X+.5,Y+.5,g.w-1,g.h-1,Math.min(g.w,g.h)*.2);x.fill();
+  x.strokeStyle='rgba(0,0,0,.3)';x.stroke();if(nums&&Math.min(g.w,g.h)>=12){x.fillStyle=lum(c)>140?'#000':'#fff';x.fillText(p+1,X+g.w/2,Y+g.h/2)}x.globalAlpha=1}
+function redrawCell(i){const cv=$('cv'),o=cv._o;if(o)cellDraw(cv.getContext('2d'),i,o.g,o.paper,o.done,o.nums,true)}
 
 function renderPal(){
   const cnt=grid.pal.map(()=>0);grid.cells.forEach(p=>{if(p>=0)cnt[p]++});
   const box=$('pal');box.innerHTML='';
-  const add=(j,html)=>{const b=document.createElement('button');b.className='sw';b.setAttribute('aria-pressed',sel===j);b.innerHTML=html;b.onclick=()=>{sel=j;renderPal()};box.append(b)};
+  const add=(j,html)=>{const b=document.createElement('button');b.className='sw';b.setAttribute('aria-pressed',sel===j);b.setAttribute('aria-label',j>=0?`${j+1}, ${cnt[j]} ${T('pcs')}`:T('eraser'));b.innerHTML=html;b.onclick=()=>{sel=j;renderPal()};box.append(b)};
   grid.pal.forEach((c,j)=>add(j,`<span class="dot" style="background:${hex(c)}"></span>${j+1} · ${cnt[j]} ${T('pcs')}`));
   add(-1,T('eraser'));
   if(sel>=0)$('recolor').value=hex(grid.pal[sel]);
@@ -347,7 +370,7 @@ function renderPal(){
   $('info').textContent=T('info',grid.cols,grid.rows,(grid.cols*b.w/10).toFixed(1),(grid.rows*b.h/10).toFixed(1));
 }
 function renderRows(){
-  const br=grid.stitch==='brick',n=br?grid.rows:grid.cols,m=br?grid.cols:grid.rows,out=[],done=grid.done||(grid.done=[]);
+  const br=grid.stitch!=='peyote',n=br?grid.rows:grid.cols,m=br?grid.cols:grid.rows,out=[],done=grid.done||(grid.done=[]);
   $('prog').textContent=T('progress',done.length,n);
   if(!$('rowsBox').open)return;
   for(let a=0;a<n;a++){const runs=[];
@@ -444,32 +467,64 @@ const zoomBy=d=>{st.zoom=Math.max(2,Math.min(30,st.zoom+d));$('zoom').value=st.z
 $('zi').onclick=()=>zoomBy(2);$('zo').onclick=()=>zoomBy(-2);
 // Araçlar: Dokun (sayfa kayar, tek boncuk boyanır), Parmakla boya (sürükleyerek boyar, sayfa kaymaz), Doldur (aynı renkli bitişik alanı boyar)
 let tool='tap',painting=false;
-function setTool(t){tool=t;[...$('tools').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));$('cv').style.touchAction=t==='draw'?'none':'auto'}
+function setTool(t){tool=t;[...$('tools').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));$('cv').style.touchAction=t==='draw'?'none':'pan-x pan-y'}
 $('tools').onclick=e=>{const t=e.target.dataset.t;if(t)setTool(t)};
 function cellAtEvent(e){const g=geom(st.zoom),rc=$('cv').getBoundingClientRect(),x=e.clientX-rc.left,y=e.clientY-rc.top;let r,q;
-  if(g.br){r=Math.floor(y/g.h);q=Math.floor((x-(r%2?g.w/2:0))/g.w)}else{q=Math.floor(x/g.w);r=Math.floor((y-(q%2?g.h/2:0))/g.h)}
+  if(g.hr){r=Math.floor(y/g.h);q=Math.floor((x-(g.br&&r%2?g.w/2:0))/g.w)}else{q=Math.floor(x/g.w);r=Math.floor((y-(q%2?g.h/2:0))/g.h)}
   return r<0||q<0||r>=grid.rows||q>=grid.cols?-1:r*grid.cols+q}
 function mir(i){if(!mirror)return -1;const r=Math.floor(i/grid.cols),q=i%grid.cols;// shortcut: brick'te sağ-sol, peyote'de alt-üst yansıma boncuk sırasına göre (yarım boncuk kayma yok sayılır)
-  return grid.stitch==='brick'?r*grid.cols+grid.cols-1-q:(grid.rows-1-r)*grid.cols+q}
-function paint(i){grid.cells[i]=sel;const j=mir(i);if(j>=0)grid.cells[j]=sel}
-function fillAt(i){const t=grid.cells[i];if(t===sel)return;pushHist();const stk=[i],br=grid.stitch==='brick';
+  return grid.stitch!=='peyote'?r*grid.cols+grid.cols-1-q:(grid.rows-1-r)*grid.cols+q}
+function paint(i){grid.cells[i]=sel;redrawCell(i);const j=mir(i);if(j>=0){grid.cells[j]=sel;redrawCell(j)}}
+function fillAt(i){const t=grid.cells[i];if(t===sel)return;pushHist();const stk=[i],br=nmode(grid.stitch);
   while(stk.length){const j=stk.pop();if(grid.cells[j]!==t)continue;grid.cells[j]=sel;stk.push(...nbrs(Math.floor(j/grid.cols),j%grid.cols,grid.rows,grid.cols,br))}
   renderAll();autosave()}
-$('cv').onpointerdown=e=>{if(!grid)return;const i=cellAtEvent(e);if(i<0)return;
+// İki parmak yakınlaştırma (pinch): ptrs aktif parmaklar. Tek parmak boyama/kaydırma eskisi gibi.
+const ptrs=new Map();let pinch=null,noClick=0,pinchRaf=0;
+const pdist=()=>{const[a,b]=[...ptrs.values()];return[Math.hypot(a[0]-b[0],a[1]-b[1])||1,(a[0]+b[0])/2,(a[1]+b[1])/2]};
+function pinchStep(){pinchRaf=0;if(!pinch)return;const cv=$('cv'),w=$('wrap'),z0=st.zoom,z=pinch.z1;if(Math.abs(z-z0)<.05)return;
+  const rc=cv.getBoundingClientRect(),ux=(pinch.mx-rc.left)/z0,uy=(pinch.my-rc.top)/z0;
+  st.zoom=z;$('zoom').value=Math.round(z);draw(cv,z,st.nums);
+  const r2=cv.getBoundingClientRect();w.scrollLeft+=r2.left+ux*z-pinch.mx;w.scrollTop+=r2.top+uy*z-pinch.my}
+$('cv').onpointerdown=e=>{if(!grid)return;ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+  if(ptrs.size===2){if(painting){painting=false;const h=hist.pop();if(h)grid.cells=h.cells;$('undo').disabled=!hist.length;}
+    const[d,mx,my]=pdist();pinch={d,z:st.zoom,z1:st.zoom,mx,my};return}
+  if(ptrs.size>2||pinch)return;const i=cellAtEvent(e);if(i<0)return;
   if(tool==='fill'){fillAt(i);return}
-  if(tool==='draw'){painting=true;$('cv').setPointerCapture(e.pointerId);pushHist();paint(i);draw($('cv'),st.zoom,st.nums)}};
-$('cv').onpointermove=e=>{if(!painting)return;const i=cellAtEvent(e);if(i>=0&&grid.cells[i]!==sel){paint(i);draw($('cv'),st.zoom,st.nums)}};
-$('cv').onpointerup=$('cv').onpointercancel=()=>{if(!painting)return;painting=false;renderAll();autosave()};
-$('cv').onclick=e=>{if(!grid||tool!=='tap')return;const i=cellAtEvent(e);
+  if(tool==='draw'){painting=true;$('cv').setPointerCapture(e.pointerId);pushHist();paint(i)}};
+$('cv').onpointermove=e=>{if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+  if(pinch&&ptrs.size>=2){const[d,mx,my]=pdist();pinch.z1=Math.max(2,Math.min(30,pinch.z*d/pinch.d));pinch.mx=mx;pinch.my=my;if(!pinchRaf)pinchRaf=requestAnimationFrame(pinchStep);return}
+  if(!painting)return;const i=cellAtEvent(e);if(i>=0&&grid.cells[i]!==sel)paint(i)};
+$('cv').onpointerup=$('cv').onpointercancel=e=>{ptrs.delete(e.pointerId);
+  if(pinch){if(ptrs.size<2){pinch=null;noClick=Date.now()+400;renderPal();renderRows()}return}
+  if(!painting)return;painting=false;renderAll();autosave()};
+$('cv').onclick=e=>{if(!grid||tool!=='tap'||Date.now()<noClick)return;const i=cellAtEvent(e);
   if(i<0||grid.cells[i]===sel)return;pushHist();paint(i);renderAll();autosave()};
 // Boş şablon: eşinin renkli kalemle boyadığı boş boncuk kâğıdının uygulamadaki karşılığı
 const DEFPAL=[[255,255,255],[20,20,24],[200,30,45],[245,200,30],[30,80,180],[40,150,70],[240,130,170],[240,120,30],[120,70,40],[150,150,155],[200,170,80],[110,60,160]];
 let bst='brick';
+// Hazır şekil taslakları (yalnız siyah dış çizgi). Şekil, boncuğun gerçek en-boy oranına göre ölçülür.
+const FONT57={A:'01110,10001,10001,11111,10001,10001,10001',B:'11110,10001,10001,11110,10001,10001,11110',C:'01110,10001,10000,10000,10000,10001,01110',D:'11110,10001,10001,10001,10001,10001,11110',E:'11111,10000,10000,11110,10000,10000,11111',F:'11111,10000,10000,11110,10000,10000,10000',G:'01110,10001,10000,10111,10001,10001,01111',H:'10001,10001,10001,11111,10001,10001,10001',I:'01110,00100,00100,00100,00100,00100,01110',J:'00111,00010,00010,00010,00010,10010,01100',K:'10001,10010,10100,11000,10100,10010,10001',L:'10000,10000,10000,10000,10000,10000,11111',M:'10001,11011,10101,10101,10001,10001,10001',N:'10001,11001,10101,10011,10001,10001,10001',O:'01110,10001,10001,10001,10001,10001,01110',P:'11110,10001,10001,11110,10000,10000,10000',Q:'01110,10001,10001,10001,10101,10010,01101',R:'11110,10001,10001,11110,10100,10010,10001',S:'01111,10000,10000,01110,00001,00001,11110',T:'11111,00100,00100,00100,00100,00100,00100',U:'10001,10001,10001,10001,10001,10001,01110',V:'10001,10001,10001,10001,10001,01010,00100',W:'10001,10001,10001,10101,10101,11011,10001',X:'10001,10001,01010,00100,01010,10001,10001',Y:'10001,10001,01010,00100,00100,00100,00100',Z:'11111,00001,00010,00100,01000,10000,11111',0:'01110,10001,10011,10101,11001,10001,01110',1:'00100,01100,00100,00100,00100,00100,01110',2:'01110,10001,00001,00010,00100,01000,11111',3:'11110,00001,00001,01110,00001,00001,11110',4:'00010,00110,01010,10010,11111,00010,00010',5:'11111,10000,11110,00001,00001,10001,01110',6:'00110,01000,10000,11110,10001,10001,01110',7:'11111,00001,00010,00100,01000,01000,01000',8:'01110,10001,10001,01110,10001,10001,01110',9:'01110,10001,10001,01111,00001,00010,01100'};
+function polyIn(x,y,P){let s=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[xi,yi]=P[i],[xj,yj]=P[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)s=!s}return s}
+const STAR=Array.from({length:10},(_,k)=>{const a=-Math.PI/2+k*Math.PI/5,r=k%2?.42:1;return[r*Math.cos(a),r*Math.sin(a)]});
+function shapeCells(kind,cols,rows,stitch,text){const cells=new Int16Array(cols*rows).fill(-1),BK=1;// BK = DEFPAL'deki siyah
+  if(kind==='text'){const t=[...String(text||'').toUpperCase()].filter(c=>FONT57[c]).slice(0,Math.max(1,Math.floor((cols+1)/6)));
+    if(!t.length||rows<7)return cells;const x0=Math.floor((cols-(t.length*6-1))/2),y0=Math.floor((rows-7)/2);// shortcut: yazı hücre ızgarasında, brick/peyote kaymasını yok sayar
+    t.forEach((c,n)=>FONT57[c].split(',').forEach((row,r)=>[...row].forEach((v,q)=>{if(v==='1')cells[(y0+r)*cols+x0+n*6+q]=BK})));return cells}
+  const b=BEAD[stitch],PW=cols*b.w,PH=rows*b.h,m=Math.min(PW,PH)/2,ins=new Uint8Array(cols*rows);
+  for(let i=0;i<ins.length;i++){const r=Math.floor(i/cols),q=i%cols;
+    const x=(q+.5+(stitch==='brick'&&r%2?.5:0))*b.w,y=(r+.5+(stitch==='peyote'&&q%2?.5:0))*b.h,u=(x-PW/2)/m,v=(y-PH/2)/m;
+    if(kind==='circle')ins[i]=u*u+v*v<=.9*.9;
+    else if(kind==='star')ins[i]=polyIn(u/.97,v/.97,STAR);
+    else if(kind==='heart'){const X=u*1.2,Y=-v*1.2+.1,a=X*X+Y*Y-1;ins[i]=a*a*a-X*X*Y*Y*Y<=0}}
+  const md=nmode(stitch),full=md==='loom'?4:6;
+  for(let i=0;i<ins.length;i++)if(ins[i]){const nb=nbrs(Math.floor(i/cols),i%cols,rows,cols,md);if(nb.length<full-(md==='loom'?0:2)||nb.some(j=>!ins[j]))cells[i]=BK}
+  return cells}
 $('blank').onclick=()=>{$('blankForm').hidden=!$('blankForm').hidden};
+$('shape').onchange=()=>{$('shapeTxt').hidden=$('shape').value!=='text'};
 $('bst').onclick=e=>{const v=e.target.dataset.v;if(!v)return;bst=v;[...$('bst').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))};
 $('blankGo').onclick=()=>{const c=Math.max(3,Math.min(150,Math.round(+$('bw').value)||25)),r=Math.max(3,Math.min(400,Math.round(+$('bh').value)||90));
   img=null;src=null;mask=null;faces=null;curId=null;curName='';hist=[];$('undo').disabled=true;st.stitch=bst;
-  grid={cols:c,rows:r,stitch:bst,cells:new Int16Array(c*r).fill(-1),pal:DEFPAL.map(x=>x.slice()),done:[]};sel=1;
+  grid={cols:c,rows:r,stitch:bst,cells:$('shape').value?shapeCells($('shape').value,c,r,bst,$('shapeTxt').value):new Int16Array(c*r).fill(-1),pal:DEFPAL.map(x=>x.slice()),done:[]};sel=1;
   $('cutCard').hidden=true;$('setCard').hidden=true;$('app').hidden=false;$('out').hidden=true;$('outHint').hidden=true;$('blankForm').hidden=true;
   setTool('draw');fitZoom();renderAll();autosave();$('app').scrollIntoView({behavior:'smooth'})};
 $('recolor').onchange=e=>{if(sel>=0){pushHist();grid.pal[sel]=unhex(e.target.value);renderAll();autosave()}};
@@ -487,7 +542,7 @@ function autosave(){clearTimeout(saveT);saveT=setTimeout(()=>{if(!grid)return;co
   let a=loadProjects().filter(x=>x.id!==p.id);a.unshift(p);a=a.slice(0,30);while(a.length&&!storeProjects(a))a.pop();renderProjects()},600)}
 const esc=t=>String(t||'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 function renderProjects(){const a=loadProjects();$('projCard').hidden=!a.length;
-  $('projList').innerHTML=a.map(p=>`<div class="pi"><img src="${p.thumb}" alt=""><div class="grow"><b>${esc(p.name)||new Date(p.date).toLocaleDateString(L)}</b><div class="muted">${p.cols} × ${p.rows} · ${T('progress',(p.done||[]).length,p.stitch==='brick'?p.rows:p.cols)}</div></div><button data-open="${p.id}">${T('open')}</button><button data-ren="${p.id}">${T('rename')}</button><button data-del="${p.id}">${T('del')}</button></div>`).join('')}
+  $('projList').innerHTML=a.map(p=>`<div class="pi"><img src="${p.thumb}" alt=""><div class="grow"><b>${esc(p.name)||new Date(p.date).toLocaleDateString(L)}</b><div class="muted">${p.cols} × ${p.rows} · ${T('progress',(p.done||[]).length,p.stitch!=='peyote'?p.rows:p.cols)}</div></div><button data-open="${p.id}">${T('open')}</button><button data-ren="${p.id}">${T('rename')}</button><button data-del="${p.id}">${T('del')}</button></div>`).join('')}
 $('projList').onclick=e=>{const o=e.target.dataset.open,d=e.target.dataset.del,rn=e.target.dataset.ren;
   if(rn){const a=loadProjects(),p=a.find(x=>x.id===rn);if(!p)return;const v=prompt(T('nameQ'),p.name||'');if(v===null)return;p.name=v.trim().slice(0,40);if(rn===curId)curName=p.name;storeProjects(a);renderProjects();return}
   if(d){if(confirm(T('delQ'))){storeProjects(loadProjects().filter(x=>x.id!==d));if(d===curId)curId=null;renderProjects()}return}
@@ -498,12 +553,14 @@ $('bkExp').onclick=()=>{const bl=new Blob([JSON.stringify({miyuki:1,projects:loa
   if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(()=>{});return}
   const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='miyuki-yedek.json';a.click()};
 $('bkImp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
-  try{const j=JSON.parse(await f.text()),inc=(j.projects||[]).filter(p=>p&&p.id&&p.cells&&p.pal&&p.cols&&p.rows&&(p.stitch==='brick'||p.stitch==='peyote'));
+  try{const j=JSON.parse(await f.text()),inc=(j.projects||[]).filter(p=>p&&p.id&&p.cells&&p.pal&&p.cols&&p.rows&&(p.stitch==='brick'||p.stitch==='peyote'||p.stitch==='loom'));
     const ids=new Set(inc.map(p=>p.id));storeProjects(inc.concat(loadProjects().filter(x=>!ids.has(x.id))).slice(0,30));renderProjects()}catch(err){alert('?')}};
-$('save').onclick=()=>{
+$('save').onclick=()=>doSave(true);
+$('print').onclick=()=>doSave(false);
+function doSave(share){if(!grid)return;
   // sabit boyutta çiz: telefonun ekran keskinliğiyle çarpınca iPhone sınırını aşıp bozuk resim çıkıyordu
   const bd=BEAD[grid.stitch],z=Math.max(4,Math.min(16,2400/((grid.cols+.5)*bd.w),3600/((grid.rows+.5)*bd.h)));
-  const pat=document.createElement('canvas'),{W,H}=draw(pat,z,st.nums,1,true),dpr=1,g=geom(z),br=g.br,M=40,TOP=br?20:30;
+  const pat=document.createElement('canvas'),{W,H}=draw(pat,z,st.nums,1,true),dpr=1,g=geom(z),br=g.hr,M=40,TOP=br?20:30;
   const cnt=grid.pal.map(()=>0);grid.cells.forEach(p=>{if(p>=0)cnt[p]++});
   const used=grid.pal.map((c,j)=>[c,j]).filter(([,j])=>cnt[j]),LH=28,out=document.createElement('canvas');
   const OW=Math.max(W+2*M,360),OH=TOP+H+(br?20:30)+20+used.length*LH;out.width=OW*dpr;out.height=OH*dpr;
@@ -518,18 +575,19 @@ $('save').onclick=()=>{
     x.fillStyle='#000';x.fillText(`${j+1}  ·  ${cnt[j]} ${T('pcs')}  ·  ${hex(c)}`,50,y+10)});
   // Resmi her durumda göster (basılı tutup kaydetmek için), sonra Claude'un indirme izniyle dosya olarak ver
   $('out').src=out.toDataURL('image/png');$('out').hidden=false;$('outHint').hidden=false;
+  if(!share){$('out').decode().catch(()=>{}).then(()=>window.print());return}
   // iPhone: paylaşma menüsü açılır, "Resmi Kaydet" galeriye kaydeder. Diğerlerinde dosya iner.
   // dosyayı eşzamanlı üret: Safari paylaşmayı sadece dokunuşun hemen içinde açar
   const bin=atob($('out').src.split(',')[1]),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
   const bl=new Blob([u8],{type:'image/png'}),f=new File([bl],'boncuk-sablon.png',{type:'image/png'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(e=>{if(e.name!=='AbortError')$('out').scrollIntoView({behavior:'smooth'})});return}
   const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='boncuk-sablon.png';a.click();
-};
+}
 
 // Küçük kendi kendine kontrol
 (()=>{const r=kmeans([[0,0,0],[2,2,2],[255,255,255],[250,250,250]],2).assign;
   console.assert(r[0]===r[1]&&r[2]===r[3]&&r[0]!==r[2],'kmeans hatalı');
-  const c=[200,120,40],back=lab2rgb(rgb2lab(c));console.assert(back.every((v,i)=>Math.abs(v-c[i])<=1),'lab hatalı',back);  console.assert(nbrs(1,1,3,3,true).length===6&&nbrs(0,0,3,3,true).length===2,'komşu hatalı')})();
+  const c=[200,120,40],back=lab2rgb(rgb2lab(c));console.assert(back.every((v,i)=>Math.abs(v-c[i])<=1),'lab hatalı',back);  console.assert(nbrs(1,1,3,3,true).length===6&&nbrs(0,0,3,3,true).length===2&&nbrs(1,1,3,3,'loom').length===4,'komşu hatalı')})();
 initLang();renderProjects();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
