@@ -99,7 +99,30 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))!important}
 #printArea .hd{font-size:9pt;margin-bottom:2mm;display:flex;justify-content:space-between}#printArea .rl div{break-inside:avoid;margin:0 0 1mm}}
 .ni{font:inherit;width:5.5em;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
 #calcOut .chip{margin:2px 0}
-#wrap{position:relative}#selBox{position:absolute;border:2px dashed #e0a040;background:rgba(224,160,64,.12);pointer-events:none;box-sizing:border-box}
+#wrap{position:relative}
+.studio{padding:12px}.sthead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 8px;margin:0 2px 8px}.sthead p{font-size:.78rem}.sthead h2{margin:0}.sthead p{margin:0;text-align:right}
+.cvbox{position:relative}.cvbox #wrap{max-height:62vh;background:#fff}
+.fab{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px;z-index:3}
+.fab button{width:42px;height:42px;min-height:42px;padding:0;justify-content:center;border-radius:13px;border:1px solid var(--line);background:color-mix(in srgb,var(--card) 90%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 2px 10px #0003}
+.fab svg,.dock svg{width:22px;height:22px}
+.dock{display:flex;gap:6px;overflow-x:auto;margin-top:10px;padding:2px;scrollbar-width:none}.dock::-webkit-scrollbar,.palstrip::-webkit-scrollbar,.ptabs::-webkit-scrollbar{display:none}
+.docki{display:flex;gap:6px}
+.dock button{flex:0 0 auto;flex-direction:column;justify-content:center;gap:3px;min-width:60px;min-height:60px;padding:6px 8px;border-radius:16px;font-size:.7rem;line-height:1.1;border:1px solid var(--line);background:var(--bg);box-shadow:none}
+.dock button[aria-pressed=true]{background:var(--acc);color:var(--onacc);border-color:var(--acc);box-shadow:0 4px 12px #0003}
+.palstrip{display:flex;gap:10px;overflow-x:auto;padding:12px 4px 8px;scrollbar-width:none}
+.psw{flex:0 0 auto;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:var(--c);border:1px solid #0003;justify-content:center;box-shadow:inset 0 -7px 10px #0000002e,inset 0 5px 7px #ffffff59}
+.psw span{font-size:.68rem;font-weight:700;color:#fff;text-shadow:0 1px 2px #000b}
+.psw[aria-pressed=true]{outline:3px solid var(--acc);outline-offset:3px}
+.psw.er,.psw.add{background:var(--bg);color:var(--fg);box-shadow:none;border:1px dashed var(--mut)}.psw svg{width:20px;height:20px}
+.ptabs{position:sticky;top:0;z-index:6;display:flex;gap:4px;overflow-x:auto;padding:6px;margin:0 0 12px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 6px 18px #0000001a;scrollbar-width:none}
+.ptabs button{flex:0 0 auto;border:0;min-height:40px;padding:8px 14px;background:none;font-size:.9rem;box-shadow:none}
+.ptabs button[aria-selected=true]{background:var(--acc);color:var(--onacc);box-shadow:0 3px 10px #0003}
+.panel>details>summary{display:none}.panel>details{margin:0}
+.pi{flex-wrap:wrap;padding:8px;border-radius:14px;background:var(--bg)}.pi img{width:64px;height:64px;border-radius:10px;box-shadow:0 1px 4px #0002}.pi .grow b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pmore{position:relative}.pmore>summary{list-style:none;cursor:pointer;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line);font-size:1.2rem}.pmore>summary::-webkit-details-marker{display:none}
+.pmore[open]{flex-basis:100%;order:9}.pmore[open]>summary{display:none}.pmore .row button{min-height:38px;padding:6px 12px;font-size:.85rem}
+#pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}#pal .sw{min-height:40px;padding:6px 10px;font-size:.85rem;justify-content:flex-start;border-width:1px}#pal .sw[aria-pressed=true]{border-width:2px}
+#palCard .row button,#palCard .row .btn{font-size:.88rem}#selBox{position:absolute;border:2px dashed #e0a040;background:rgba(224,160,64,.12);pointer-events:none;box-sizing:border-box}
 #catList{display:flex;flex-wrap:wrap;gap:4px;max-height:50vh;overflow:auto;margin-top:8px}.asb{width:30px;height:30px;padding:0;border-radius:6px;min-width:0;font-size:.75em}.asb[aria-pressed=true]{opacity:.35}
 .dbsw{padding:4px 7px;font-size:.8em;min-width:0}#catFam button{padding:4px 8px;font-size:.85em}
 </style>
@@ -200,20 +223,30 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))!important}
       </details>
     </section>
 
-    <section class="card">
-      <h2 data-i18n="pattern">Şablon</h2>
-      <p id="info" class="muted"></p>
+    <section class="card studio" id="studio">
+      <div class="sthead"><h2 data-i18n="pattern">Şablon</h2><p id="info" class="muted"></p></div>
+      <div class="cvbox"><div id="wrap"><canvas id="cv" role="img" data-aria="pattern" aria-label="Pattern"></canvas><div id="selBox" hidden></div><div id="rowBox" hidden style="position:absolute;border:3px solid #2a9d8f;pointer-events:none;box-sizing:border-box"></div></div>
+        <div class="fab"><button id="undo" disabled data-aria="undo" aria-label="Geri al"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a5 5 0 0 1 0 10h-3"/></svg></button><button id="redo" disabled data-aria="redo" aria-label="İleri al"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a5 5 0 0 0 0 10h3"/></svg></button><button id="zi" data-aria="zoomIn" aria-label="+"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button><button id="zo" data-aria="zoomOut" aria-label="-"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12h12"/></svg></button><button id="fit" data-aria="fitL" aria-label="Sığdır"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+      </div>
+      <div class="dock"><div id="tools" class="docki"><button data-t="tap" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2.5"/><circle cx="12" cy="12" r="8"/></svg><span data-i18n="toolTap"></span></button><button data-t="draw" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/></svg><span data-i18n="toolDraw"></span></button><button data-t="fill" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l7-7 7 7-7 7z"/><path d="M19.5 15s2 2.4 2 3.8a2 2 0 0 1-4 0c0-1.4 2-3.8 2-3.8z"/></svg><span data-i18n="toolFill"></span></button><button data-t="sel" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="3 3"/></svg><span data-i18n="toolSel"></span></button><button data-t="swap" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l-3-3M18 16H6l3 3"/></svg><span data-i18n="toolSwap"></span></button><button data-t="text" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14M12 6v13"/></svg><span data-i18n="toolText"></span></button><button data-t="face" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4 4 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/></svg><span data-i18n="toolFace"></span></button></div><button id="mir" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18" stroke-dasharray="2 2.5"/><path d="M9 7L4 17h5zM15 7l5 10h-5z"/></svg><span data-i18n="mirror"></span></button></div>
+      <div id="palStrip" class="palstrip"></div>
+      
+      <div class="row seg" id="faceKinds" hidden><button data-k="eye" aria-pressed="true" data-i18n="fEye">Göz</button><button data-k="mouth" aria-pressed="false" data-i18n="fMouth">Ağız</button><button data-k="brow" aria-pressed="false" data-i18n="fBrow">Kaş</button></div>
+      <div id="selBar" hidden style="margin-bottom:8px"><p class="muted" data-i18n="selTip" style="margin:0 0 6px"></p><div class="row"><button id="sCopy" data-i18n="sCopy">Kopyala</button><button id="sCut" data-i18n="sCut">Taşı</button><button id="sPaste" data-i18n="sPaste">Yapıştır</button><button id="sRot" data-i18n="sRot">Döndür</button><button id="sFill" data-i18n="sFill">Seçili renkle doldur</button><button id="sDel" data-i18n="sDel">Sil</button><button id="sNone" data-i18n="sNone">Seçimi kaldır</button></div></div>
+      <div id="textOpts" hidden style="margin-bottom:8px"><p class="muted" data-i18n="txtTip" style="margin:0 0 6px"></p><p id="txtNote" hidden data-i18n="txtSmall" style="margin:0 0 6px;color:#e0a040"></p><div class="row"><textarea id="txtIn" rows="2" maxlength="80" data-aria="toolText" aria-label="Text" style="font:inherit;flex:1;min-width:10em;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)">Ayşe</textarea><label style="margin:0"><span data-i18n="txtH">Yazı boyu (sıra)</span><br><input id="txtH" type="number" min="5" max="60" value="10" inputmode="numeric" style="font:inherit;width:5em;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)"></label></div></div>
+    </section>
+
+    <div class="ptabs" id="ptabs" role="tablist"><button data-p="palCard" role="tab" data-i18n="navCat"></button><button data-p="v3Card" role="tab">3D</button><button data-p="calcCard" role="tab" data-i18n="tCalc"></button><button data-p="needCard" role="tab" data-i18n="navStock"></button><button data-p="asstCard" role="tab" data-i18n="navAsst"></button><button data-p="saveCard" role="tab" data-i18n="tSave"></button><button data-p="patSet" role="tab" data-i18n="tSet"></button></div>
+
+    <section class="card panel" id="patSet">
       <div class="row" style="margin-bottom:8px"><label for="jtCur" class="muted" style="margin:0" data-i18n="jtL">Takı türü</label><select id="jtCur"></select></div>
       <div id="jtPrev" hidden style="margin-bottom:8px;padding:8px;border:1px solid var(--line);border-radius:10px"><p id="jtPrevT" style="margin:0 0 6px"></p><img id="jtPrevI" alt="" style="max-width:100%;max-height:200px;display:block;margin-bottom:6px;background:#fff;border-radius:6px"><div class="row"><button id="jtApply" class="primary" data-i18n="jtApply">Ölçüyü uygula</button><button id="jtOnly" data-i18n="jtOnly">Yalnız türü değiştir</button><button id="jtCancel" data-i18n="jtCancel">Vazgeç</button></div></div>
       <div class="row" style="margin-bottom:8px"><span class="muted" data-i18n="convL">Tekniği değiştir:</span><div class="row seg" id="convSt"><button data-s="brick" aria-pressed="false">Brick</button><button data-s="peyote" aria-pressed="false">Peyote</button><button data-s="loom" aria-pressed="false" data-i18n="loom">Loom</button></div></div>
-      <p class="muted" data-i18n="tapBead">Bir boncuğa dokun: aşağıda seçili renge boyanır.</p>
-      <div class="row" style="margin-bottom:8px"><div class="row seg" id="tools"><button data-t="tap" aria-pressed="true" data-i18n="toolTap">Dokun</button><button data-t="draw" aria-pressed="false" data-i18n="toolDraw">Parmakla boya</button><button data-t="fill" aria-pressed="false" data-i18n="toolFill">Doldur</button><button data-t="face" aria-pressed="false" data-i18n="toolFace">Yüz</button><button data-t="text" aria-pressed="false" data-i18n="toolText">Yazı</button><button data-t="sel" aria-pressed="false" data-i18n="toolSel">Seç</button><button data-t="swap" aria-pressed="false" data-i18n="toolSwap">Hepsini değiştir</button></div><button id="undo" disabled data-i18n="undo">Geri al</button><button id="redo" disabled data-i18n="redo">İleri al</button><button id="flipH" data-i18n="flipH">Yatay çevir</button><button id="flipV" data-i18n="flipV">Dikey çevir</button><button id="mir" aria-pressed="false" data-i18n="mirror">Ayna</button><div class="row seg" id="faceKinds" hidden><button data-k="eye" aria-pressed="true" data-i18n="fEye">Göz</button><button data-k="mouth" aria-pressed="false" data-i18n="fMouth">Ağız</button><button data-k="brow" aria-pressed="false" data-i18n="fBrow">Kaş</button></div><button id="zo" data-aria="zoomOut" aria-label="-">−</button><button id="zi" data-aria="zoomIn" aria-label="+">+</button></div>
-      <div id="selBar" hidden style="margin-bottom:8px"><p class="muted" data-i18n="selTip" style="margin:0 0 6px"></p><div class="row"><button id="sCopy" data-i18n="sCopy">Kopyala</button><button id="sCut" data-i18n="sCut">Taşı</button><button id="sPaste" data-i18n="sPaste">Yapıştır</button><button id="sRot" data-i18n="sRot">Döndür</button><button id="sFill" data-i18n="sFill">Seçili renkle doldur</button><button id="sDel" data-i18n="sDel">Sil</button><button id="sNone" data-i18n="sNone">Seçimi kaldır</button></div></div>
+      <div class="row" style="margin-bottom:8px"><button id="flipH" data-i18n="flipH">Yatay çevir</button><button id="flipV" data-i18n="flipV">Dikey çevir</button></div>
       <div id="notesRow" style="margin-bottom:8px"><details><summary data-i18n="notesL">Tasarım notları</summary><textarea id="notes" rows="3" maxlength="2000" data-aria="notesL" aria-label="Notes" style="font:inherit;width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);margin-top:6px"></textarea></details></div>
-      <div id="textOpts" hidden style="margin-bottom:8px"><p class="muted" data-i18n="txtTip" style="margin:0 0 6px"></p><p id="txtNote" hidden data-i18n="txtSmall" style="margin:0 0 6px;color:#e0a040"></p><div class="row"><textarea id="txtIn" rows="2" maxlength="80" data-aria="toolText" aria-label="Text" style="font:inherit;flex:1;min-width:10em;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)">Ayşe</textarea><label style="margin:0"><span data-i18n="txtH">Yazı boyu (sıra)</span><br><input id="txtH" type="number" min="5" max="60" value="10" inputmode="numeric" style="font:inherit;width:5em;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)"></label></div></div><div id="wrap"><canvas id="cv" role="img" data-aria="pattern" aria-label="Pattern"></canvas><div id="selBox" hidden></div><div id="rowBox" hidden style="position:absolute;border:3px solid #2a9d8f;pointer-events:none;box-sizing:border-box"></div></div>
     </section>
 
-    <section class="card" id="v3Card">
+    <section class="card panel" id="v3Card">
       <details id="v3Box"><summary><b data-i18n="v3H">3D takı önizleme</b></summary>
         <div class="row seg" id="v3Model" style="margin:8px 0"><button data-m="bracelet" aria-pressed="true" data-i18n="mBracelet">Bileklik</button><button data-m="necklace" aria-pressed="false" data-i18n="mNecklace">Kolye</button><button data-m="earring" aria-pressed="false" data-i18n="mEarring">Küpe</button><button data-m="ring" aria-pressed="false" data-i18n="mRing">Yüzük</button><button data-m="pendant" aria-pressed="false" data-i18n="mPendant">Kolye ucu</button></div>
         <canvas id="v3" role="img" data-aria="v3H" aria-label="3D" style="width:100%;height:360px;touch-action:none;border-radius:10px;background:radial-gradient(#fffaf3,#e9dccb);display:block"></canvas>
@@ -221,7 +254,7 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))!important}
       </details>
     </section>
 
-    <section class="card">
+    <section class="card panel" id="palCard">
       <h2 data-i18n="palH">Renkler ve malzeme</h2>
       <div id="pal" class="pal"></div>
       <div class="row" style="margin-top:10px">
@@ -231,6 +264,10 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))!important}
       </div>
       <div id="nearBox" hidden style="margin-top:8px"><b data-i18n="nearH">En yakın Delica renkleri</b><div id="near" class="row" style="margin-top:4px"></div></div>
       <p id="total" class="muted"></p>
+
+    </section>
+
+    <section class="card panel" id="calcCard">
       <details id="calcBox"><summary><b data-i18n="calcH">Boncuk ve maliyet hesabı</b></summary>
         <p class="muted" data-i18n="calcTip">Kendi boncuğunu ölçüp yaz; ölçü ve fiyat bu telefonda saklanır.</p>
         <div class="row"><label style="margin:0"><span data-i18n="beadMm">Boncuk eni / boyu (mm)</span><br><input id="cW" class="ni" type="number" step="0.01" min="0.5" max="5" inputmode="decimal"> <input id="cH" class="ni" type="number" step="0.01" min="0.5" max="5" inputmode="decimal"></label>
@@ -241,7 +278,7 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))!important}
       </details>
     </section>
 
-    <section class="card">
+    <section class="card panel" id="needCard">
       <details id="needBox"><summary><b data-i18n="needH">Bu tasarım için stok</b></summary>
         <div id="needOut" style="margin-top:6px"></div>
         <div class="row" style="margin-top:8px"><button id="stMatch" data-i18n="stMatch">Stoktaki renklerle eşleştir</button><button id="stRes" data-i18n="stRes">Bu projeye ayır</button><button id="stUnres" data-i18n="stUnres">Ayırmayı kaldır</button><button id="stDed" data-i18n="stDed">Stoktan düş</button></div>
@@ -250,19 +287,18 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))!important}
 
 
 
-    <section class="card" id="asstCard">
+    <section class="card panel" id="asstCard">
       <h2 data-i18n="asstH">Üretim asistanı</h2><p id="asProg" class="muted"></p>
       <div class="row"><button id="asStart" class="primary" data-i18n="asStart">Üretime başla</button></div>
       <div id="asPanel" hidden><p class="muted" data-i18n="asTip"></p><p style="margin:6px 0"><b id="asRow"></b></p>
         <div id="asBeads" style="display:flex;flex-wrap:wrap;gap:3px"></div><p id="asRuns" class="muted"></p>
         <div class="row"><button id="asPrev" data-i18n="asPrev">◀ Önceki</button><button id="asDone" class="primary" data-i18n="asDone">Sırayı bitir ▶</button><button id="asStop" data-i18n="asStop">Durdur</button></div></div>
-    </section>
-
-    <section class="card">
       <details id="rowsBox"><summary><b data-i18n="rowsH">Sıra sıra okuma listesi</b></summary><p id="prog" class="muted"></p><p class="muted" data-i18n="rowTip">Bitirdiğin sıranın adına dokun, işaretlensin.</p><div id="rows"></div></details>
     </section>
 
-    <section class="card">
+
+
+    <section class="card panel" id="saveCard">
       <div class="row"><button id="save" class="primary" data-i18n="save">Şablonu galeriye kaydet</button><button id="print" data-i18n="print">Yazdır / PDF</button></div>
       <div id="pdfOpts" hidden style="margin-top:10px">
         <div class="row"><div class="row seg" id="pdfCol"><button data-v="color" aria-pressed="true" data-i18n="colorful">Renkli</button><button data-v="bw" aria-pressed="false" data-i18n="duo">Siyah-beyaz</button></div>
@@ -477,6 +513,11 @@ navSet:['Ayarlar','Settings','Ajustes','Ajustes','Réglages','Einstellungen','Im
 noProj:['Henüz kayıtlı proje yok. Önce bir şablon oluştur.','No saved projects yet. Create a pattern first.','Aún no hay proyectos. Crea un patrón primero.','Ainda não há projetos. Crie um padrão primeiro.','Pas encore de projet. Crée d\'abord un motif.','Noch keine Projekte. Erst ein Muster erstellen.','Nessun progetto ancora. Crea prima uno schema.','Проектов пока нет. Сначала создай схему.','لا مشاريع بعد. أنشئ نموذجاً أولاً.'],
 langL:['Dil','Language','Idioma','Idioma','Langue','Sprache','Lingua','Язык','اللغة'],
 setTip:['Projeler, stok ve ayarlar yalnız bu telefonda saklanır. Telefon değiştirmeden önce Projelerim ve Boncuk stoğum bölümünden yedek al.','Projects, stock and settings are stored only on this phone. Back up from Projects and My bead stock before changing phones.','Proyectos, stock y ajustes solo se guardan en este teléfono. Haz copia antes de cambiar de teléfono.','Projetos, estoque e ajustes ficam só neste telefone. Faça backup antes de trocar de telefone.','Projets, stock et réglages restent sur ce téléphone. Sauvegarde avant de changer de téléphone.','Projekte, Vorrat und Einstellungen bleiben nur auf diesem Handy. Vor einem Wechsel sichern.','Progetti, scorta e impostazioni restano solo su questo telefono. Fai un backup prima di cambiarlo.','Проекты, запас и настройки хранятся только на этом телефоне. Сделай копию перед сменой телефона.','المشاريع والمخزون والإعدادات محفوظة على هذا الهاتف فقط. انسخها احتياطياً قبل تغيير الهاتف.'],
+tCalc:['Hesap','Cost','Costo','Custo','Coût','Kosten','Costi','Расчёт','الحساب'],
+tSave:['Kaydet','Save','Guardar','Salvar','Enregistrer','Speichern','Salva','Сохранить','حفظ'],
+tSet:['Ayarlar','Settings','Ajustes','Ajustes','Réglages','Optionen','Opzioni','Настройки','إعدادات'],
+fitL:['Sığdır','Fit','Ajustar','Ajustar','Ajuster','Einpassen','Adatta','Вписать','ملاءمة'],
+eraser2:['Silgi','Eraser','Borrador','Borracha','Gomme','Radierer','Gomma','Ластик','ممحاة'],
 cPack:['paket','packs','paquetes','pacotes','sachets','Pack.','conf.','пак.','عبوات'],
 cSum:[(t,w,n)=>`Toplam ${t} boncuk, fire ile ${w}, ${n} renk.`,(t,w,n)=>`Total ${t} beads, ${w} with spare, ${n} colors.`,(t,w,n)=>`Total ${t} cuentas, ${w} con extra, ${n} colores.`,(t,w,n)=>`Total ${t} contas, ${w} com extra, ${n} cores.`,(t,w,n)=>`Total ${t} perles, ${w} avec marge, ${n} couleurs.`,(t,w,n)=>`Gesamt ${t} Perlen, ${w} mit Reserve, ${n} Farben.`,(t,w,n)=>`Totale ${t} perline, ${w} con scorta, ${n} colori.`,(t,w,n)=>`Всего ${t} бисерин, с запасом ${w}, цветов: ${n}.`,(t,w,n)=>`المجموع ${t} خرزة، ${w} مع الاحتياط، ${n} ألوان.`],
 cRows:[(n,m)=>`${n} sıra, sırada en çok ${m} boncuk.`,(n,m)=>`${n} rows, up to ${m} beads per row.`,(n,m)=>`${n} filas, hasta ${m} por fila.`,(n,m)=>`${n} linhas, até ${m} por linha.`,(n,m)=>`${n} rangs, jusqu'à ${m} par rang.`,(n,m)=>`${n} Reihen, bis ${m} pro Reihe.`,(n,m)=>`${n} file, fino a ${m} per fila.`,(n,m)=>`${n} рядов, до ${m} в ряду.`,(n,m)=>`${n} صفوف، حتى ${m} في الصف.`],
@@ -740,6 +781,9 @@ function renderPal(){
   grid.pal.forEach((c,j)=>add(j,`<span class="dot" style="background:${hex(c)}"></span>${j+1}${dbOf(j)?' · '+dbOf(j):''} · ${cnt[j]} ${T('pcs')}${grid.lock&&grid.lock.includes(j)?' · '+T('lockedW'):''}`));
   $('lockCol').setAttribute('aria-pressed',sel>=0&&!!grid.lock&&grid.lock.includes(sel));
   add(-1,T('eraser'));
+  // Renk şeridi: tuvalin hemen altında büyük, dokunması kolay renk kutucukları
+  $('palStrip').innerHTML=grid.pal.map((c,j)=>`<button class="psw" data-j="${j}" aria-pressed="${sel===j}" aria-label="${j+1} ${dbOf(j)} ${cnt[j]} ${T('pcs')}" style="--c:${hex(c)}"><span>${j+1}</span></button>`).join('')+
+    `<button class="psw er" data-j="-1" aria-pressed="${sel<0}" aria-label="${T('eraser')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 20h12M5 15l9-9 5 5-8 8H8z"/></svg></button><button class="psw add" data-j="add" aria-label="${T('addcol')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button>`;
   if(sel>=0)$('recolor').value=hex(grid.pal[sel]);
   if(DB)renderNear();else if(grid)loadDB().then(renderNear).catch(()=>{});
   const b=BEAD[grid.stitch],tot=cnt.reduce((a,v)=>a+v,0);
@@ -855,13 +899,14 @@ const v3={model:'bracelet',yaw:.5,pitch:.45,zoom:1,raf:0};
 const vsub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],vadd=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],vmul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k],vcross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 function beads3D(model,st=1){const s=grid.stitch,b=BEAD[s],cols=grid.cols,Lh=grid.rows*b.h+(s==='peyote'?b.h/2:0),Wd=cols*b.w+(s==='brick'?b.w/2:0),out=[];
   const R=Lh/(2*Math.PI),th=Math.min(Math.PI*1.1,Math.max(.6,Lh/60)),Rn=Lh/th;
-  grid.cells.forEach((p,i)=>{if(p<0)return;const r0=Math.floor(i/cols),q0=i%cols;if(st>1&&(r0%st||q0%st))return;// düşük ayrıntı: st×st blokta bir boncuk
+  const ghost=grid.cells.length<=20000;// boş yerler soluk gösterilir: takının bütün şekli anlaşılsın
+  grid.cells.forEach((p,i)=>{if(p<0&&!ghost)return;const r0=Math.floor(i/cols),q0=i%cols;if(st>1&&(r0%st||q0%st))return;// düşük ayrıntı: st×st blokta bir boncuk
     const[cx,cy]=ctr(r0,q0,s),x=(cx+(st-1)/2)*b.w-Wd/2,y=(cy+(st-1)/2)*b.h;let P,N,U;
     if(model==='bracelet'||model==='ring'){const a=y/R;P=[x,-R*Math.cos(a),R*Math.sin(a)];N=[0,-Math.cos(a),Math.sin(a)];U=[1,0,0]}
     else if(model==='necklace'){const a=-Math.PI/2-th/2+y/Rn,rr=Rn+x;P=[rr*Math.cos(a),-rr*Math.sin(a)-Rn*.75,0];N=[0,0,-1];U=[Math.cos(a),-Math.sin(a),0]}
     else{P=[x,y-Lh/2,0];// ekranda aşağı +y
       N=[0,0,-1];U=[1,0,0]}
-    out.push({P,N,U,V:vcross(N,U),c:grid.pal[p]})});
+    out.push({P,N,U,V:vcross(N,U),c:p<0?null:grid.pal[p]})});
   return{out,b,hole:s==='brick'?'V':'U',Lh,Wd,R}}
 function v3Req(){if(!$('v3Box').open||v3.raf)return;v3.raf=requestAnimationFrame(()=>{v3.raf=0;v3Draw()})}
 function v3Draw(){if(!grid)return;const cv=$('v3'),dpr=Math.min(2,devicePixelRatio||1),Wc=cv.clientWidth,Hc=cv.clientHeight;cv.width=Wc*dpr;cv.height=Hc*dpr;
@@ -875,7 +920,8 @@ function v3Draw(){if(!grid)return;const cv=$('v3'),dpr=Math.min(2,devicePixelRat
   if(M==='earring'){const t=Lh/2+1;line(Array.from({length:13},(_,k)=>{const a=Math.PI*k/12;return[3*Math.cos(a)-3,-t-4-6*Math.sin(a),0]}).concat([[0,-t,0]]))}
   if(M==='pendant'){const t=Lh/2+1;line(Array.from({length:17},(_,k)=>{const a=2*Math.PI*k/16;return[2.5*Math.cos(a),-t-2.5+2.5*Math.sin(a),0]}));line([[-2,-t-5,0],[-Wd*1.2,-t-Lh*.9,0]]);line([[2,-t-5,0],[Wd*1.2,-t-Lh*.9,0]])}
   const L=out.map(o=>{const c=rot(o.P);return[c[2],o,c]}).sort((a,b2)=>b2[0]-a[0]),hw=b.w/2*.93*ST,hh=b.h/2*.93*ST,fine=out.length<6000&&!v3.drag;
-  for(const[,o,c]of L){const n=rot(o.N),u=rot(o.U),v=rot(o.V),front=n[2]<0,lam=Math.abs(n[0]*Lt[0]+n[1]*Lt[1]+n[2]*Lt[2]),k=(front?.55+.5*lam:.35+.25*lam);
+  for(const[,o,c]of L){if(!o.c){const q=[[1,1],[-1,1],[-1,-1],[1,-1]].map(([a,d])=>prj(vadd(c,vadd(vmul(rot(o.U),a*hw),vmul(rot(o.V),d*hh)))));x.fillStyle='rgba(140,110,80,.09)';x.beginPath();q.forEach(([a,d],j)=>j?x.lineTo(a,d):x.moveTo(a,d));x.fill();continue}
+    const n=rot(o.N),u=rot(o.U),v=rot(o.V),front=n[2]<0,lam=Math.abs(n[0]*Lt[0]+n[1]*Lt[1]+n[2]*Lt[2]),k=(front?.55+.5*lam:.35+.25*lam);
     const q=[[1,1],[-1,1],[-1,-1],[1,-1]].map(([a,d])=>prj(vadd(c,vadd(vmul(u,a*hw),vmul(v,d*hh)))));
     x.fillStyle=`rgb(${o.c.map(t=>Math.min(255,Math.round(t*k))).join()})`;x.beginPath();q.forEach(([a,d],j)=>j?x.lineTo(a,d):x.moveTo(a,d));x.closePath();x.fill();
     if(fine){x.strokeStyle='rgba(0,0,0,.25)';x.lineWidth=.6;x.stroke();
@@ -1048,7 +1094,7 @@ $('zi').onclick=()=>zoomBy(2);$('zo').onclick=()=>zoomBy(-2);
 // Araçlar: Dokun (sayfa kayar, tek boncuk boyanır), Parmakla boya (sürükleyerek boyar, sayfa kaymaz), Doldur (aynı renkli bitişik alanı boyar)
 let tool='tap',painting=false;
 function setTool(t){tool=t;$('faceKinds').hidden=t!=='face';$('textOpts').hidden=t!=='text';if(t==='text'&&grid&&grid.pal.length){sel=grid.pal.reduce((j,c,k)=>lum(c)<lum(grid.pal[j])?k:j,0);renderPal()}/* yazı için en koyu renk hazır seçilsin */[...$('tools').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));$('cv').style.touchAction=t==='draw'||t==='sel'?'none':'pan-x pan-y';if(t!=='sel'&&t!=='paste')selR=null;updSel()}
-$('tools').onclick=e=>{const t=e.target.dataset.t;if(t)setTool(t)};
+$('tools').onclick=e=>{const t=e.target.closest('[data-t]')?.dataset.t;if(t)setTool(t)};
 function cellAtEvent(e){const g=geom(st.zoom),rc=$('cv').getBoundingClientRect(),x=e.clientX-rc.left,y=e.clientY-rc.top;let r,q;
   if(g.hr){r=Math.floor(y/g.h);q=Math.floor((x-(g.br&&r%2?g.w/2:0))/g.w)}else{q=Math.floor(x/g.w);r=Math.floor((y-(q%2?g.h/2:0))/g.h)}
   return r<0||q<0||r>=grid.rows||q>=grid.cols?-1:r*grid.cols+q}
@@ -1237,10 +1283,11 @@ const rle=c=>{const o=[];for(let i=0;i<c.length;){let j=i;while(j<c.length&&c[j]
 const unrle=t=>t?t.split(',').flatMap(x=>{const[v,n]=x.split('*');return Array(+n).fill(+v)}):[];
 const verOf=o=>({date:o.date,cols:o.cols,rows:o.rows,stitch:o.stitch,jt:o.jt||'',pal:o.pal,db:o.db||[],cells:rle(Array.from(o.cells))});
 const esc=t=>String(t||'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
-function renderProjects(){const a=loadProjects();$('projCard').hidden=!a.length;const fs=[...new Set(a.map(p=>p.folder||''))].filter(Boolean).sort(),f=$('projFolder'),cur=f.value;
+function renderProjects(){const a=loadProjects();$('projCard').hidden=!a.length;const fs=[...new Set(a.map(p=>p.folder||''))].filter(Boolean).sort(),f=$('projFolder'),cur=f.dataset.v??'*';
   f.innerHTML=`<option value="*">${T('allFolders')}</option>`+fs.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('')+(fs.length?`<option value="">${T('noFolder')}</option>`:'');f.hidden=!fs.length;f.value=[...f.options].some(o=>o.value===cur)?cur:'*';
-  $('projList').innerHTML=a.filter(p=>f.value==='*'||(p.folder||'')===f.value).map(p=>{const pr=progOf({...p,cells:p.cells});return`<div class="pi"><img src="${p.thumb}" alt=""><div class="grow"><b>${esc(p.name)||new Date(p.date).toLocaleDateString(L)}</b><div class="muted">${p.folder?esc(p.folder)+' · ':''}${p.jt&&JT[p.jt]?jtName(p.jt)+' · ':''}${p.cols} × ${p.rows} · %${pr.p} · ${T('lastEd',new Date(p.date).toLocaleString(L,{dateStyle:'short',timeStyle:'short'}))}</div></div><button data-open="${p.id}">${T('open')}</button><button data-ren="${p.id}">${T('rename')}</button><button data-cp="${p.id}">${T('sCopy')}</button><button data-fo="${p.id}">${T('folderB')}</button><button data-hi="${p.id}">${T('histB')}</button><button data-del="${p.id}">${T('del')}</button></div>`}).join('')}
-$('projFolder').onchange=renderProjects;
+  $('projList').innerHTML=a.filter(p=>f.value==='*'||(p.folder||'')===f.value).map(p=>{const pr=progOf({...p,cells:p.cells});return`<div class="pi"><img src="${p.thumb}" alt=""><div class="grow"><b>${esc(p.name)||new Date(p.date).toLocaleDateString(L)}</b><div class="muted">${p.folder?esc(p.folder)+' · ':''}${p.jt&&JT[p.jt]?jtName(p.jt)+' · ':''}${p.cols} × ${p.rows} · %${pr.p}<br>${T('lastEd',new Date(p.date).toLocaleString(L,{dateStyle:'short',timeStyle:'short'}))}</div></div><button class="primary" data-open="${p.id}">${T('open')}</button><details class="pmore"><summary aria-label="…">⋯</summary><div class="row"><button data-ren="${p.id}">${T('rename')}</button><button data-cp="${p.id}">${T('sCopy')}</button><button data-fo="${p.id}">${T('folderB')}</button><button data-hi="${p.id}">${T('histB')}</button><button data-del="${p.id}">${T('del')}</button></div></details></div>`}).join('');
+  if(a.length&&!renderProjects.once){renderProjects.once=1;$('projBox').open=true}}
+$('projFolder').onchange=e=>{e.target.dataset.v=e.target.value;renderProjects()};
 $('histPanel').onclick=e=>{const b=e.target.closest('[data-hres]');if(!b||!confirm(T('histQ')))return;const a=loadProjects(),p=a.find(x=>x.id===b.dataset.hres);if(!p)return;
   const v=p.hist[+b.dataset.k],now=verOf(p);Object.assign(p,{cols:v.cols,rows:v.rows,stitch:v.stitch,jt:v.jt,pal:v.pal,db:v.db,cells:unrle(v.cells),done:[],bd:[],cur:0,date:Date.now()});
   p.hist=p.hist.filter((_,k)=>k!==+b.dataset.k).concat([now]).slice(-3);storeProjects(a);$('histPanel').hidden=true;if(curId===p.id)curId=null;
@@ -1314,12 +1361,18 @@ async function makePDF(){if(!grid)return;await loadDB().catch(()=>{});const o={b
   document.body.classList.add('pdf');window.print()}
 addEventListener('afterprint',()=>{document.body.classList.remove('pdf');$('printArea').innerHTML=''});
 $('pdfGo').onclick=makePDF;
+$('palStrip').onclick=e=>{const b=e.target.closest('[data-j]');if(!b)return;if(b.dataset.j==='add'){$('addcol').click();return}sel=+b.dataset.j;renderPal()};
+$('fit').onclick=()=>{fitZoom();renderAll()};
+// Sekmeler: tasarım altındaki bölümlerden yalnız biri açık (sayfa kısa kalır, kapalı bölüm çizim yapmaz)
+function showTab(id){[...$('ptabs').children].forEach(b=>b.setAttribute('aria-selected',b.dataset.p===id));
+  document.querySelectorAll('#app .panel').forEach(p=>{const on=p.id===id;p.hidden=!on;p.querySelectorAll('details[id]').forEach(d=>{if(d.open!==on&&d.id!=='rowsBox')d.open=on})});v3Req()}
+$('ptabs').onclick=e=>{const b=e.target.closest('[data-p]');if(b)showTab(b.dataset.p)};showTab('palCard');
 // Ana menü: bölümlere götürür (tek sayfa, ağır yönlendirme yok)
 {const hero=document.querySelector('.hero'),go=(el,box)=>{if(box)box.open=true;el.scrollIntoView({behavior:'smooth',block:'start'})};
  $('nav').onclick=e=>{const k=e.target.closest('[data-go]')?.dataset.go;if(!k)return;
   if(k==='home')scrollTo({top:0,behavior:'smooth'});else if(k==='new'){$('blankForm').hidden=false;go(hero)}
   else if(k==='studio')go(grid?$('app'):hero);else if(k==='cat')go($('catCard'),$('catBox'));else if(k==='stock')go($('stockCard'),$('stockBox'));else if(k==='set')go($('setsCard'));
-  else if(k==='proj'||(k==='asst'&&!grid)){if($('projCard').hidden){alert(T('noProj'));go(hero)}else go($('projCard'),$('projBox'))}else if(k==='asst')go($('asstCard'))}}
+  else if(k==='proj'||(k==='asst'&&!grid)){if($('projCard').hidden){alert(T('noProj'));go(hero)}else go($('projCard'),$('projBox'))}else if(k==='asst'){showTab('asstCard');go($('ptabs'))}}}
 $('notes').oninput=e=>{if(grid){grid.notes=e.target.value;autosave()}};
 function doSave(share){if(!grid)return;
   // sabit boyutta çiz: telefonun ekran keskinliğiyle çarpınca iPhone sınırını aşıp bozuk resim çıkıyordu
