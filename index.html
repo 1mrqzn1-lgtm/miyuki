@@ -95,6 +95,10 @@ select,#shapeTxt{font:inherit;padding:8px;border-radius:8px;border:1px solid var
         <button data-v="50" aria-pressed="true" data-i18n="medium">Orta</button>
         <button data-v="70" aria-pressed="false" data-i18n="large">Büyük</button>
       </div>
+      <div class="row seg" id="style" style="margin-top:8px">
+        <button data-v="0" aria-pressed="true" data-i18n="colorful">Renkli</button>
+        <button data-v="1" aria-pressed="false" data-i18n="duo">Siyah-beyaz</button>
+      </div>
       <details style="margin-top:12px"><summary class="muted" data-i18n="more">Diğer ayarlar</summary>
         <div class="row seg" id="stitch" style="margin-top:10px">
           <button data-v="brick" aria-pressed="true">Brick</button>
@@ -155,7 +159,9 @@ de:{name:'Deutsch',title:'Perlenvorlage',sub:'Bild wählen, Miyuki-Delica-Vorlag
 it:{name:'Italiano',title:'Schema perline',sub:"Scegli un'immagine, ottieni uno schema Miyuki Delica",pick:'Scegli immagine',tapH:'Tocca il personaggio',tapP:'Tocca una volta il personaggio da mettere nello schema. Lo sfondo viene rimosso automaticamente.',useAll:"Usa tutta l'immagine",size:'Dimensione',small:'Piccolo',medium:'Medio',large:'Grande',more:'Altre impostazioni',colors:'Numero di colori:',zoom:'Zoom',outline:'Bordo nero intorno',bg:'Rimuovi sfondo uniforme',nums:'Mostra numeri sulle perline',reset:"Cambiando un'impostazione lo schema viene rifatto e le modifiche manuali si perdono.",pattern:'Schema',tapBead:'Tocca una perlina per colorarla con il colore scelto sotto.',palH:'Colori e materiali',recolor:'Cambia colore scelto',addcol:'+ Nuovo colore',rowsH:'Lista di lettura fila per fila',save:'Salva schema in Foto',saveHint:'Nel menu che si apre, tocca "Salva immagine". Se il menu non si apre, tieni premuta l\'immagine sotto e scegli "Aggiungi a Foto".',total:(n,c)=>`Totale ${n} perline, ${c} colori.`,info:(c,r,w,h)=>`${c} × ${r} perline, circa ${w} × ${h} cm`,row:'Fila',col:'Colonna',empty:k=>`vuoto ${k}`,pcs:'pz',eraser:'Gomma',seg1:'Separazione del personaggio, la prima volta può richiedere un momento...',seg2:'Fatto. Se è stata scelta la parte sbagliata, tocca un altro punto del personaggio.',segErr:"Impossibile separare il personaggio. Viene usata tutta l'immagine.",outAlt:'Schema di perline e lista colori'},
 ru:{name:'Русский',title:'Схема из бисера',sub:'Выберите картинку и получите схему Miyuki Delica',pick:'Выбрать картинку',tapH:'Коснитесь персонажа',tapP:'Коснитесь один раз персонажа, который должен попасть в схему. Фон удалится автоматически.',useAll:'Использовать всю картинку',size:'Размер',small:'Маленький',medium:'Средний',large:'Большой',more:'Другие настройки',colors:'Количество цветов:',zoom:'Масштаб',outline:'Чёрная обводка по краю',bg:'Удалить однотонный фон',nums:'Показывать номера на бисеринах',reset:'При изменении настройки схема создаётся заново, ручные правки удаляются.',pattern:'Схема',tapBead:'Коснитесь бисерины, чтобы закрасить её выбранным ниже цветом.',palH:'Цвета и материалы',recolor:'Изменить выбранный цвет',addcol:'+ Новый цвет',rowsH:'Список по рядам',save:'Сохранить схему в Фото',saveHint:'В открывшемся меню нажмите «Сохранить изображение». Если меню не открылось, нажмите и удерживайте картинку ниже и выберите «Добавить в Фото».',total:(n,c)=>`Всего бисерин: ${n}, цветов: ${c}.`,info:(c,r,w,h)=>`${c} × ${r} бисерин, примерно ${w} × ${h} см`,row:'Ряд',col:'Столбец',empty:k=>`пусто ${k}`,pcs:'шт.',eraser:'Ластик',seg1:'Отделяем персонажа, в первый раз это может занять время...',seg2:'Готово. Если выбрана не та часть, коснитесь другого места персонажа.',segErr:'Не удалось отделить персонажа. Используется вся картинка.',outAlt:'Схема из бисера и список цветов'},
 ar:{name:'العربية',title:'نموذج الخرز',sub:'اختر صورة واحصل على نموذج ميوكي ديليكا',pick:'اختر صورة',tapH:'المس الشخصية',tapP:'المس مرة واحدة الشخصية التي تريدها في النموذج. ستُزال الخلفية تلقائيًا.',useAll:'استخدم الصورة كاملة',size:'الحجم',small:'صغير',medium:'متوسط',large:'كبير',more:'إعدادات أخرى',colors:'عدد الألوان:',zoom:'تكبير',outline:'إطار أسود حول الحافة',bg:'إزالة الخلفية السادة',nums:'إظهار الأرقام على الخرز',reset:'عند تغيير أي إعداد يُعاد إنشاء النموذج وتُحذف تعديلاتك اليدوية.',pattern:'النموذج',tapBead:'المس خرزة لتلوينها باللون المختار في الأسفل.',palH:'الألوان والمواد',recolor:'غيّر اللون المختار',addcol:'+ لون جديد',rowsH:'قائمة القراءة صفًا بصف',save:'احفظ النموذج في الصور',saveHint:'في القائمة التي تظهر، المس "حفظ الصورة". إن لم تظهر القائمة، اضغط مطولًا على الصورة في الأسفل واختر "إضافة إلى الصور".',total:(n,c)=>`المجموع ${n} خرزة، ${c} ألوان.`,info:(c,r,w,h)=>`${c} × ${r} خرزة، حوالي ${w} × ${h} سم`,row:'صف',col:'عمود',empty:k=>`فارغ ${k}`,pcs:'قطعة',eraser:'ممحاة',seg1:'جارٍ فصل الشخصية، قد تستغرق المرة الأولى بعض الوقت...',seg2:'تم. إن اختير الجزء الخطأ، المس مكانًا آخر من الشخصية.',segErr:'تعذّر فصل الشخصية. تُستخدم الصورة كاملة.',outAlt:'نموذج الخرز وقائمة الألوان'}};
-const NEWT={mirror:['Ayna','Mirror','Espejo','Espelho','Miroir','Spiegeln','Specchio','Зеркало','مرآة'],
+const NEWT={duo:['Siyah-beyaz','Black & white','Blanco y negro','Preto e branco','Noir et blanc','Schwarz-weiß','Bianco e nero','Чёрно-белый','أبيض وأسود'],
+colorful:['Renkli','Colour','Color','Colorido','Couleur','Farbig','A colori','Цветной','ملوّن'],
+mirror:['Ayna','Mirror','Espejo','Espelho','Miroir','Spiegeln','Specchio','Зеркало','مرآة'],
 backup:['Yedekle','Back up','Copia de seguridad','Fazer backup','Sauvegarder','Sichern','Backup','Резервная копия','نسخ احتياطي'],
 restore:['Yedekten yükle','Restore backup','Restaurar copia','Restaurar backup','Restaurer','Wiederherstellen','Ripristina','Восстановить','استعادة'],
 rename:['Ad ver','Rename','Renombrar','Renomear','Renommer','Umbenennen','Rinomina','Переименовать','إعادة تسمية'],
@@ -204,7 +210,7 @@ function initLang(){let saved=null;try{saved=localStorage.getItem('lang')}catch(
 // Delica 11/0 yaklaşık ölçü (mm). Brick'te boncuk yatık görünür, peyote'de dik.
 const BEAD={brick:{w:1.6,h:1.3},peyote:{w:1.3,h:1.6},loom:{w:1.6,h:1.3}};// shortcut: loom'da boncuk yatay (delik dikey iplerle), ölçü brick ile aynı 1.6x1.3 alındı; gerçek tezgah aralığı doğrulanmadı
 const nmode=s=>s==='loom'?'loom':s==='brick';// nbrs için: true=brick, false=peyote, 'loom'=kaymasız ızgara
-const st={stitch:'brick',cols:50,k:12,bg:true,outline:true,face:true,nums:false,zoom:10};
+const st={stitch:'brick',cols:50,k:12,bg:true,outline:true,face:true,nums:false,zoom:10,duo:false};
 let img=null,src=null,grid=null,sel=0,srcBox={x0:0,y0:0,w:1,h:1},faces=null,hist=[],curId=null,curName='',mirror=false;
 
 const hex=c=>'#'+c.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
@@ -227,6 +233,9 @@ function nbrs(r,q,rows,cols,brick){const o=[],add=(rr,qq)=>{if(rr>=0&&qq>=0&&rr<
   else if(brick){add(r,q-1);add(r,q+1);const s=r%2?0:-1;for(const rr of[r-1,r+1]){add(rr,q+s);add(rr,q+s+1)}}
   else{add(r-1,q);add(r+1,q);const s=q%2?0:-1;for(const qq of[q-1,q+1]){add(r+s,qq);add(r+s+1,qq)}}return o}
 // Tek kalmış, çevresine yakın renkteki boncuğu çevresinin rengine çevir (göz gibi belirgin noktalar kalır)
+// Otsu: iki grubu en iyi ayıran parlaklık eşiği
+function otsu(v){const h=new Array(101).fill(0);v.forEach(x=>h[Math.max(0,Math.min(100,Math.round(x)))]++);const n=v.length;let sum=0;h.forEach((c,i)=>sum+=c*i);
+  let wB=0,sB=0,best=-1,t=50;for(let i=0;i<101;i++){wB+=h[i];if(!wB)continue;const wF=n-wB;if(!wF)break;sB+=i*h[i];const mB=sB/wB,mF=(sum-sB)/wF,b=wB*wF*(mB-mF)**2;if(b>best){best=b;t=i}}return t+.5}
 function cleanup(cells,lab,rows,cols,brick){for(let pass=0;pass<2;pass++){const out=cells.slice();
   for(let i=0;i<cells.length;i++){const p=cells[i];if(p<0)continue;
     const n=nbrs(Math.floor(i/cols),i%cols,rows,cols,brick).map(j=>cells[j]).filter(v=>v>=0);if(n.length<3||n.includes(p))continue;
@@ -285,15 +294,34 @@ function build(){
     }}
   const keep=[];px.forEach((p,i)=>{if(!empty[i])keep.push(i)});
   // renkler insan gözüne göre (CIELAB) seçilir; doygunluk biraz artar, fotoğraflar soluk kalmaz
+  let km,cells;
+  if(st.duo){// iki renk portre (eşinin Atatürk broşları gibi): parlaklık eşiği, siyah + beyaz, ten/yüz ayarı yok
+    const Ls=keep.map(i=>rgb2lab(px[i])[0]),t=otsu(Ls);cells=new Int16Array(px.length).fill(-1);
+    keep.forEach((i,n)=>cells[i]=Ls[n]>t?1:0);km={cent:[[20,20,24],[240,240,236]]};
+    // yüz bölgesinde eşik ayrıca hesaplanır: göz, kaş, ağız ve gölgeler yüzün kendi ışığına göre ayrılır
+    if(faces){const br=st.stitch==='brick',pe=st.stitch==='peyote',Lm=new Map(keep.map((i,n)=>[i,Ls[n]]));
+      const ctr=i=>{const r=Math.floor(i/cols),q=i%cols;return[srcBox.x0+(q+.5+(br&&r%2?.5:0))/cols*srcBox.w,srcBox.y0+(r+.5+(pe&&q%2?.5:0))/rows*srcBox.h]};
+      for(const lm of faces){const xs=lm.map(p=>p.x),ys=lm.map(p=>p.y),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),w=x1-x0,h=y1-y0;
+        const inF=keep.filter(i=>{const[x,y]=ctr(i);return x>x0-w*.2&&x<x1+w*.2&&y>y0-h*.3&&y<y1+h*.1});
+        if(inF.length<20)continue;const tf=otsu(inF.map(i=>Lm.get(i))),R=Math.max(2,Math.round(w/srcBox.w*cols/6));
+        /* yerel karşılaştırma: boncuk çevresinden belirgin koyuysa siyah (göz, kaş, dudak, gölge); çok koyu olan (saç) her zaman siyah */
+        inF.forEach(i=>{const r=Math.floor(i/cols),q=i%cols;let s=0,n=0;
+          for(let rr=Math.max(0,r-R);rr<=Math.min(rows-1,r+R);rr++)for(let qq=Math.max(0,q-R);qq<=Math.min(cols-1,q+R);qq++){const v=Lm.get(rr*cols+qq);if(v!==undefined){s+=v;n++}}
+          const L=Lm.get(i);cells[i]=L<tf-8||L<s/n-2?0:1})}}
+    const md=nmode(st.stitch);// tek kalan boncuk komşularının rengine döner (gürültü yerine net şekil)
+    for(let pass=0;pass<2;pass++){const out=cells.slice();for(const i of keep){const ns=nbrs(Math.floor(i/cols),i%cols,rows,cols,md).filter(j=>cells[j]>=0);
+      if(ns.length>=4&&ns.filter(j=>cells[j]===cells[i]).length<=1)out[i]=1-cells[i]}cells.set(out)}
+  }else{
   const lab=keep.map(i=>{const[L,a,bb]=rgb2lab(px[i]);return[L,a*1.3,bb*1.3]});
   // Otomatik parlaklık: bulutlu/gölgeli fotoğraflarda figürün açık-koyu aralığını genişlet (sarı zeytin yeşili kalmasın)
   if(lab.length>20){const Ls=lab.map(c=>c[0]).sort((x,y)=>x-y),lo=Ls[Math.floor(Ls.length*.02)],hi=Ls[Math.floor(Ls.length*.98)];
     if(hi-lo>10){const k=Math.max(1,Math.min(1.6,88/(hi-lo)));lab.forEach(c=>{c[0]=Math.max(0,Math.min(100,(c[0]-lo)*k+Math.min(lo,8)))})}}
-  const km=kmeans(lab,st.k),cells=new Int16Array(px.length).fill(-1);
+  km=kmeans(lab,st.k);cells=new Int16Array(px.length).fill(-1);
   keep.forEach((i,n)=>cells[i]=km.assign[n]);
   cleanup(cells,km.cent,rows,cols,nmode(st.stitch));
   km.cent=km.cent.map(lab2rgb);
   if(st.face&&faces&&faceDet)try{faceFix(px,cells,km.cent,cols,rows)}catch(e){console.error(e)}
+  }
   if(st.outline&&keep.length){// figürün dışına bir sıra siyah boncuk
     let oi=km.cent.findIndex(c=>Math.max(...c)<50);if(oi<0){km.cent.push([22,22,26]);oi=km.cent.length-1}
     const ring=[];for(let i=0;i<cells.length;i++){if(cells[i]>=0)continue;const r=Math.floor(i/cols),q=i%cols;
@@ -324,15 +352,19 @@ function faceFix(px,cells,pal,cols,rows){
     if(fc.length<6)continue;// yüz bu boyutta çok küçük
     const labs=fc.map(i=>rgb2lab(px[i])),med=k=>labs.map(c=>c[k]).sort((a,b)=>a-b)[labs.length>>1],m0=[med(0),med(1),med(2)];
     let sk=m0.slice();if(Math.hypot(sk[1],sk[2])<12)sk=[Math.max(sk[0],60),14,18];// gölgede gri kalan ten
-    sk[0]=Math.min(92,sk[0]+5);const si=addCol(lab2rgb(sk));
+    sk[0]=Math.min(92,sk[0]+(Math.hypot(m0[1],m0[2])<12?5:0));/* yalnız gri kalan tende aydınlat, gerçek ten rengini koru */const si=addCol(lab2rgb(sk));
     fc.forEach((i,n)=>{if(d2(labs[n],m0)<625)cells[i]=si});// sadece tene benzeyenler (saç, atkı, kapüşon kalır)
     const fwB=bd(lm[234],lm[454]),big=fwB>=14,fcSet=new Set(fc);// büyük yüzde ayrıntı çizilir, küçükte eski sade hâl
     // ten iki ton: açık + gölge (kopuk tek gölge boncukları açığa döner)
-    if(big){const lv=new Map(fc.filter(i=>cells[i]===si).map(i=>[i,rgb2lab(px[i])[0]]));
-      if(lv.size>=12){const Ls=[...lv.values()].sort((a,b)=>a-b),M=Ls[Ls.length>>1],low=[...lv].filter(([,l])=>l<M-6);
-        if(low.length>=lv.size*.06){const sl=low.reduce((s,[,l])=>s+l,0)/low.length,shade=addCol(lab2rgb([Math.min(sl,sk[0]-8),sk[1]+3,sk[2]]));
-          if(shade!==si){const sh=new Set(low.map(([i])=>i));
-            for(const i of sh)if(nbrs(Math.floor(i/cols),i%cols,rows,cols,md).filter(j=>sh.has(j)).length>=2)cells[i]=shade}}}}
+    // ten iki ton: parlaklık komşularla yumuşatılır, böylece gölge lekeler değil bütün bölgeler olur
+    if(big){const sk2=fc.filter(i=>cells[i]===si||d2(rgb2lab(px[i]),m0)<1600);sk2.forEach(i=>cells[i]=si);// tene yakın kahve lekeler de ten sayılır (saç ΔE>40 kalır)
+      const S=new Set(sk2),L0=new Map(sk2.map(i=>[i,rgb2lab(px[i])[0]]));
+      const Lb=new Map(sk2.map(i=>{const ns=nbrs(Math.floor(i/cols),i%cols,rows,cols,md).filter(j=>S.has(j));return[i,(L0.get(i)*2+ns.reduce((s,j)=>s+L0.get(j),0))/(2+ns.length)]}));
+      if(Lb.size>=12){const Ls=[...Lb.values()].sort((a,b)=>a-b),M=Ls[Ls.length>>1],low=sk2.filter(i=>Lb.get(i)<M-5);
+        if(low.length>=Lb.size*.06){const shade=addCol(lab2rgb([sk[0]-11,sk[1]+3,sk[2]+1]));
+          if(shade!==si){const sh=new Set(low);
+            for(let pass=0;pass<2;pass++)for(const i of [...sh])if(nbrs(Math.floor(i/cols),i%cols,rows,cols,md).filter(j=>sh.has(j)).length<2)sh.delete(i);
+            sh.forEach(i=>cells[i]=shade)}}}}
     // göz ve ağız: tahmin eğik ya da orantısızsa (yüz kapalı/yarım görünüyorsa) dokunma, fotoğraftaki kalsın
     const avg=ks=>({x:ks.reduce((a,k)=>a+lm[k].x,0)/ks.length,y:ks.reduce((a,k)=>a+lm[k].y,0)/ks.length});
     const e1=avg([33,133,159,145]),e2=avg([362,263,386,374]),fw=Math.hypot(lm[234].x-lm[454].x,lm[234].y-lm[454].y),ed=Math.hypot(e2.x-e1.x,e2.y-e1.y);
@@ -357,9 +389,13 @@ function faceFix(px,cells,pal,cols,rows){
       [98,327].forEach(k=>{const i=cellAt(lm[k].x,lm[k].y);if(i>=0&&fcSet.has(i)&&cells[i]>=0)cells[i]=ns})}
     // ağız: büyük yüzde dış dudak poligonu fotoğraftaki dudak rengiyle dolar; küçükte kısa çizgi (yüzün eğimini izler)
     const cs=big?inside([61,185,40,39,37,0,267,269,270,409,291,375,321,405,314,17,84,181,91,146]):[];
-    if(cs.length>=2){const ls=cs.map(i=>rgb2lab(px[i])),m3=k=>ls.map(c=>c[k]).sort((a,b)=>a-b)[ls.length>>1];let L=m3(0),A=m3(1),B=m3(2);
+    if(cs.length>=2){const inn=new Set(inside([78,191,80,81,82,13,312,311,310,415,308,324,318,402,317,14,87,178,88,95]));
+      const ring=cs.filter(i=>!inn.has(i)),src=ring.length>=2?ring:cs,ls=src.map(i=>rgb2lab(px[i])),m3=k=>ls.map(c=>c[k]).sort((a,b)=>a-b)[ls.length>>1];let L=m3(0),A=m3(1),B=m3(2);
       if(L>22){if(Math.hypot(L-sk[0],A-sk[1],B-sk[2])<18){L=sk[0]-16;A=Math.max(A+8,22)}// tene çok yakınsa koyulaştır/kırmızılaştır
-        const lip=addCol(lab2rgb([L,A,B]));cs.forEach(i=>cells[i]=lip)}}
+        const lip=addCol(lab2rgb([Math.min(L,sk[0]-8),A,B]));cs.forEach(i=>cells[i]=lip);
+        // açık ağız: içi parlaksa diş (gülümseme), koyuysa ağız boşluğu; dudak rengi çevrede kalır
+        if(inn.size){const il=[...inn].map(i=>rgb2lab(px[i])[0]).sort((a,b)=>a-b),iL=il[il.length>>1];
+          const col=iL>sk[0]-5?addCol([242,238,228]):iL<35?addCol([60,22,26]):-1;if(col>=0)inn.forEach(i=>cells[i]=col)}}}
     else{const mc=new Set();
       for(let t=0;t<=1.001;t+=.1){const i=cellAt(lm[61].x+(lm[291].x-lm[61].x)*t,lm[61].y+(lm[291].y-lm[61].y)*t+((lm[13].y+lm[14].y)/2-(lm[61].y+lm[291].y)/2));if(i>=0&&cells[i]>=0)mc.add(i)}
       const mL=[...mc].map(i=>rgb2lab(px[i])[0]).sort((a,b)=>a-b)[mc.size>>1];
@@ -480,6 +516,8 @@ $('lasso').onclick=async e=>{if(busy)return;busy=true;setTimeout(()=>busy=false,
 $('lassoAll').onclick=()=>{mask=null;drawLasso();makeSrc()};
 $('outline').onchange=e=>{st.outline=e.target.checked;build()};
 $('face').onchange=e=>{st.face=e.target.checked;build()};
+$('style').onclick=e=>{const v=e.target.dataset.v;if(!v)return;st.duo=v==='1';
+  [...$('style').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));build()};
 $('file').onchange=e=>{const f=e.target.files[0];if(f)loadImg(URL.createObjectURL(f))};
 $('stitch').onclick=e=>{const v=e.target.dataset.v;if(!v)return;st.stitch=v;
   [...$('stitch').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));build()};
