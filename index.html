@@ -404,9 +404,10 @@ function faceFix(px,cells,pal,cols,rows){
     for(let i=0;i<cells.length;i++){if(cells[i]<0)continue;const[x,y]=center(i);if(polyIn(x,y,P))fc.push(i)}
     if(fc.length<6)continue;// yüz bu boyutta çok küçük
     const labs=fc.map(i=>rgb2lab(px[i])),med=k=>labs.map(c=>c[k]).sort((a,b)=>a-b)[labs.length>>1],m0=[med(0),med(1),med(2)];
-    let sk=m0.slice();if(Math.hypot(sk[1],sk[2])<12)sk=[Math.max(sk[0],60),14,18];// gölgede gri kalan ten
+    let sk=m0.slice();{const Ls=labs.map(c=>c[0]).sort((a,b)=>a-b);sk[0]=Ls[Math.floor(Ls.length*.62)]}/* ten tonu aydınlık tene göre (gölgeler ortancayı koyulaştırıyor) */if(Math.hypot(sk[1],sk[2])<12)sk=[Math.max(sk[0],60),14,18];// gölgede gri kalan ten
     sk[0]=Math.min(92,sk[0]+(Math.hypot(m0[1],m0[2])<12?5:0));/* yalnız gri kalan tende aydınlat, gerçek ten rengini koru */const si=addCol(lab2rgb(sk));
-    fc.forEach((i,n)=>{if(d2(labs[n],m0)<625)cells[i]=si});// sadece tene benzeyenler (saç, atkı, kapüşon kalır)
+    fc.forEach((i,n)=>{if(d2(labs[n],m0)<625)cells[i]=si});
+    {const F=new Set(fc);for(let i=0;i<cells.length;i++)if(cells[i]>=0&&!F.has(i)&&d2(rgb2lab(px[i]),m0)<400)cells[i]=si}/* yüz çizgisi dışındaki ten (alın üstü, boyun, kulak, el) aynı ten: sınırda leke kalmasın */// sadece tene benzeyenler (saç, atkı, kapüşon kalır)
     const fwB=bd(lm[234],lm[454]),big=fwB>=14,fcSet=new Set(fc);// büyük yüzde ayrıntı çizilir, küçükte eski sade hâl
     // ten iki ton: açık + gölge (kopuk tek gölge boncukları açığa döner)
     // ten iki ton: parlaklık komşularla yumuşatılır, böylece gölge lekeler değil bütün bölgeler olur
@@ -445,7 +446,8 @@ function faceFix(px,cells,pal,cols,rows){
         if(!set.size)return;const ls=[...set].map(i=>rgb2lab(px[i])).sort((p,q)=>p[0]-q[0]),m=ls[ls.length>>1];
         const col=addCol(lab2rgb([Math.max(10,Math.min(m[0],sk[0]-30)),m[1],m[2]]));set.forEach(i=>cells[i]=col)});
       const ns=addCol(lab2rgb([sk[0]-14,sk[1]+4,sk[2]+2]));// burun delikleri: gölge ten
-      [98,327].forEach(k=>{const i=cellAt(lm[k].x,lm[k].y);if(i>=0&&fcSet.has(i)&&cells[i]>=0)cells[i]=ns})}
+      [98,327].forEach(k=>{const i=cellAt(lm[k].x,lm[k].y);if(i>=0&&fcSet.has(i)&&cells[i]>=0)cells[i]=ns});
+      if(fwB>=24)[[98,2],[2,327]].forEach(([p,q])=>{const a=lm[p],c=lm[q],m=Math.max(1,Math.ceil(bd(a,c)*2));for(let t=0;t<=m;t++){const i=cellAt(a.x+(c.x-a.x)*t/m,a.y+(c.y-a.y)*t/m);if(i>=0&&fcSet.has(i)&&cells[i]>=0)cells[i]=ns}})/* büyük yüzde burun altı gölge çizgisi */}
     // ağız: büyük yüzde dış dudak poligonu fotoğraftaki dudak rengiyle dolar; küçükte kısa çizgi (yüzün eğimini izler)
     const cs=bd(lm[61],lm[291])>=7?inside([61,185,40,39,37,0,267,269,270,409,291,375,321,405,314,17,84,181,91,146]):[];
     if(cs.length>=2){const inn=new Set(inside([78,191,80,81,82,13,312,311,310,415,308,324,318,402,317,14,87,178,88,95]));
