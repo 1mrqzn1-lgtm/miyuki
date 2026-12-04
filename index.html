@@ -112,6 +112,8 @@ button:active,.btn:active{transform:scale(.97)}
     <input id="file" type="file" accept="image/*" hidden>
     <br><button id="blank" style="margin-top:10px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9h18M3 15h18M9 3v6M15 9v6M9 15v6"/><rect x="3" y="3" width="18" height="18" rx="3"/></svg><span data-i18n="blank">Boş şablon (elle çiz)</span></button>
     <div id="blankForm" hidden style="margin-top:10px">
+      <div class="row" style="margin-bottom:8px"><label for="jtype" style="margin:0" data-i18n="jtL">Takı türü</label><select id="jtype"></select></div>
+      <p id="jtHint" class="muted" style="margin:0 0 8px"></p>
       <div class="row">
         <label style="margin:0"><span data-i18n="bw">En (boncuk)</span><br><input id="bw" type="number" min="3" max="150" value="25" inputmode="numeric" style="font:inherit;width:6em;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)"></label>
         <label style="margin:0"><span data-i18n="bh">Boy (sıra)</span><br><input id="bh" type="number" min="3" max="400" value="90" inputmode="numeric" style="font:inherit;width:6em;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)"></label>
@@ -180,11 +182,21 @@ button:active,.btn:active{transform:scale(.97)}
     <section class="card">
       <h2 data-i18n="pattern">Şablon</h2>
       <p id="info" class="muted"></p>
+      <div class="row" style="margin-bottom:8px"><label for="jtCur" class="muted" style="margin:0" data-i18n="jtL">Takı türü</label><select id="jtCur"></select></div>
+      <div id="jtPrev" hidden style="margin-bottom:8px;padding:8px;border:1px solid var(--line);border-radius:10px"><p id="jtPrevT" style="margin:0 0 6px"></p><img id="jtPrevI" alt="" style="max-width:100%;max-height:200px;display:block;margin-bottom:6px;background:#fff;border-radius:6px"><div class="row"><button id="jtApply" class="primary" data-i18n="jtApply">Ölçüyü uygula</button><button id="jtOnly" data-i18n="jtOnly">Yalnız türü değiştir</button><button id="jtCancel" data-i18n="jtCancel">Vazgeç</button></div></div>
       <div class="row" style="margin-bottom:8px"><span class="muted" data-i18n="convL">Tekniği değiştir:</span><div class="row seg" id="convSt"><button data-s="brick" aria-pressed="false">Brick</button><button data-s="peyote" aria-pressed="false">Peyote</button><button data-s="loom" aria-pressed="false" data-i18n="loom">Loom</button></div></div>
       <p class="muted" data-i18n="tapBead">Bir boncuğa dokun: aşağıda seçili renge boyanır.</p>
       <div class="row" style="margin-bottom:8px"><div class="row seg" id="tools"><button data-t="tap" aria-pressed="true" data-i18n="toolTap">Dokun</button><button data-t="draw" aria-pressed="false" data-i18n="toolDraw">Parmakla boya</button><button data-t="fill" aria-pressed="false" data-i18n="toolFill">Doldur</button><button data-t="face" aria-pressed="false" data-i18n="toolFace">Yüz</button><button data-t="text" aria-pressed="false" data-i18n="toolText">Yazı</button><button data-t="sel" aria-pressed="false" data-i18n="toolSel">Seç</button><button data-t="swap" aria-pressed="false" data-i18n="toolSwap">Hepsini değiştir</button></div><button id="undo" disabled data-i18n="undo">Geri al</button><button id="redo" disabled data-i18n="redo">İleri al</button><button id="flipH" data-i18n="flipH">Yatay çevir</button><button id="flipV" data-i18n="flipV">Dikey çevir</button><button id="mir" aria-pressed="false" data-i18n="mirror">Ayna</button><div class="row seg" id="faceKinds" hidden><button data-k="eye" aria-pressed="true" data-i18n="fEye">Göz</button><button data-k="mouth" aria-pressed="false" data-i18n="fMouth">Ağız</button><button data-k="brow" aria-pressed="false" data-i18n="fBrow">Kaş</button></div><button id="zo" data-aria="zoomOut" aria-label="-">−</button><button id="zi" data-aria="zoomIn" aria-label="+">+</button></div>
       <div id="selBar" hidden style="margin-bottom:8px"><p class="muted" data-i18n="selTip" style="margin:0 0 6px"></p><div class="row"><button id="sCopy" data-i18n="sCopy">Kopyala</button><button id="sCut" data-i18n="sCut">Taşı</button><button id="sPaste" data-i18n="sPaste">Yapıştır</button><button id="sRot" data-i18n="sRot">Döndür</button><button id="sFill" data-i18n="sFill">Seçili renkle doldur</button><button id="sDel" data-i18n="sDel">Sil</button><button id="sNone" data-i18n="sNone">Seçimi kaldır</button></div></div>
       <div id="textOpts" hidden style="margin-bottom:8px"><p class="muted" data-i18n="txtTip" style="margin:0 0 6px"></p><p id="txtNote" hidden data-i18n="txtSmall" style="margin:0 0 6px;color:#e0a040"></p><div class="row"><textarea id="txtIn" rows="2" maxlength="80" data-aria="toolText" aria-label="Text" style="font:inherit;flex:1;min-width:10em;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)">Ayşe</textarea><label style="margin:0"><span data-i18n="txtH">Yazı boyu (sıra)</span><br><input id="txtH" type="number" min="5" max="60" value="10" inputmode="numeric" style="font:inherit;width:5em;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)"></label></div></div><div id="wrap"><canvas id="cv" role="img" data-aria="pattern" aria-label="Pattern"></canvas><div id="selBox" hidden></div><div id="rowBox" hidden style="position:absolute;border:3px solid #2a9d8f;pointer-events:none;box-sizing:border-box"></div></div>
+    </section>
+
+    <section class="card" id="v3Card">
+      <details id="v3Box"><summary><b data-i18n="v3H">3D takı önizleme</b></summary>
+        <div class="row seg" id="v3Model" style="margin:8px 0"><button data-m="bracelet" aria-pressed="true" data-i18n="mBracelet">Bileklik</button><button data-m="necklace" aria-pressed="false" data-i18n="mNecklace">Kolye</button><button data-m="earring" aria-pressed="false" data-i18n="mEarring">Küpe</button><button data-m="ring" aria-pressed="false" data-i18n="mRing">Yüzük</button><button data-m="pendant" aria-pressed="false" data-i18n="mPendant">Kolye ucu</button></div>
+        <canvas id="v3" role="img" data-aria="v3H" aria-label="3D" style="width:100%;height:360px;touch-action:none;border-radius:10px;background:radial-gradient(#fffaf3,#e9dccb);display:block"></canvas>
+        <p id="v3Info" class="muted" style="margin:6px 0 0"></p><p class="muted" data-i18n="v3Tip"></p>
+      </details>
     </section>
 
     <section class="card">
@@ -402,6 +414,32 @@ asTip:['Dizdiğin boncuğa dokun, işaretlensin. İlerleme bu telefonda kaydedil
 asRow:[(k,i,n)=>`${k} ${i} / ${n}`,(k,i,n)=>`${k} ${i} / ${n}`,(k,i,n)=>`${k} ${i} / ${n}`,(k,i,n)=>`${k} ${i} / ${n}`,(k,i,n)=>`${k} ${i} / ${n}`,(k,i,n)=>`${k} ${i} / ${n}`,(k,i,n)=>`${k} ${i} / ${n}`,(k,i,n)=>`${k} ${i} / ${n}`,(k,i,n)=>`${k} ${i} / ${n}`],
 asProg:[(p,d,t)=>`%${p} tamam · ${d} / ${t} boncuk`,(p,d,t)=>`${p}% done · ${d} / ${t} beads`,(p,d,t)=>`${p}% hecho · ${d} / ${t} cuentas`,(p,d,t)=>`${p}% feito · ${d} / ${t} contas`,(p,d,t)=>`${p} % fait · ${d} / ${t} perles`,(p,d,t)=>`${p} % fertig · ${d} / ${t} Perlen`,(p,d,t)=>`${p}% fatto · ${d} / ${t} perline`,(p,d,t)=>`Готово ${p}% · ${d} / ${t} бисерин`,(p,d,t)=>`تم ${p}% · ${d} / ${t} خرزة`],
 asFin:['Tebrikler, bütün sıralar bitti!','Well done, all rows are finished!','¡Bien hecho, todas las filas terminadas!','Parabéns, todas as linhas prontas!','Bravo, tous les rangs sont finis !','Super, alle Reihen fertig!','Brava, tutte le file finite!','Отлично, все ряды готовы!','أحسنت، انتهت كل الصفوف!'],
+v3H:['3D takı önizleme','3D jewelry preview','Vista previa 3D','Pré-visualização 3D','Aperçu 3D','3D-Vorschau','Anteprima 3D','3D-просмотр','معاينة ثلاثية الأبعاد'],
+v3Tip:['Parmakla çevir, iki parmakla yakınlaştır. Model tasarımın kendisinden hesaplanır; her boncuk gerçek yerindedir.','Drag to turn, pinch to zoom. The model is computed from your design; every bead is in its real place.','Arrastra para girar, pellizca para acercar. El modelo sale de tu diseño; cada cuenta está en su sitio.','Arraste para girar, pince para ampliar. O modelo vem do seu design; cada conta no seu lugar.','Glisse pour tourner, pince pour zoomer. Le modèle vient de ton motif ; chaque perle est à sa place.','Ziehen zum Drehen, zwei Finger zum Zoomen. Modell aus deinem Muster; jede Perle an ihrem Platz.','Trascina per ruotare, pizzica per zoom. Il modello viene dal tuo schema; ogni perlina al suo posto.','Крути пальцем, увеличивай двумя. Модель строится из схемы; каждая бисерина на своём месте.','اسحب للتدوير وقرّب بإصبعين. النموذج من تصميمك وكل خرزة في مكانها.'],
+mBracelet:['Bileklik','Bracelet','Pulsera','Pulseira','Bracelet','Armband','Bracciale','Браслет','سوار'],
+mNecklace:['Kolye','Necklace','Collar','Colar','Collier','Kette','Collana','Колье','قلادة'],
+mEarring:['Küpe','Earring','Pendiente','Brinco','Boucle d\'oreille','Ohrring','Orecchino','Серьга','قرط'],
+mRing:['Yüzük','Ring','Anillo','Anel','Bague','Ring','Anello','Кольцо','خاتم'],
+mPendant:['Kolye ucu','Pendant','Colgante','Pingente','Pendentif','Anhänger','Ciondolo','Кулон','دلاية'],
+v3Circ:[(c,d)=>`Çevre ${c} cm · iç çap yaklaşık ${d} mm (şablon uzunluğundan)`,(c,d)=>`Circumference ${c} cm · inner diameter about ${d} mm (from pattern length)`,(c,d)=>`Contorno ${c} cm · diámetro interior aprox. ${d} mm`,(c,d)=>`Circunferência ${c} cm · diâmetro interno aprox. ${d} mm`,(c,d)=>`Tour ${c} cm · diamètre intérieur env. ${d} mm`,(c,d)=>`Umfang ${c} cm · Innendurchmesser ca. ${d} mm`,(c,d)=>`Circonferenza ${c} cm · diametro interno circa ${d} mm`,(c,d)=>`Окружность ${c} см · внутр. диаметр около ${d} мм`,(c,d)=>`المحيط ${c} سم · القطر الداخلي نحو ${d} مم`],
+jtL:['Takı türü','Jewelry type','Tipo de joya','Tipo de joia','Type de bijou','Schmuckart','Tipo di gioiello','Вид украшения','نوع الحلي'],
+mTassel:['Püsküllü küpe','Tassel earring','Pendiente con borla','Brinco com franja','Boucle à franges','Quastenohrring','Orecchino con nappa','Серьга с кистью','قرط بشراشيب'],
+mAnklet:['Halhal','Anklet','Tobillera','Tornozeleira','Chaîne de cheville','Fußkettchen','Cavigliera','Браслет на ногу','خلخال'],
+mCustom:['Özel tasarım','Custom','Personalizado','Personalizado','Personnalisé','Eigene','Personalizzato','Свой размер','مخصص'],
+jtHint:[(w,h,t)=>`Yaklaşık ${w} × ${h} cm · önerilen teknik: ${t}. Ölçüyü değiştirebilirsin.`,(w,h,t)=>`About ${w} × ${h} cm · suggested technique: ${t}. You can change the size.`,(w,h,t)=>`Aprox. ${w} × ${h} cm · técnica sugerida: ${t}. Puedes cambiar el tamaño.`,(w,h,t)=>`Aprox. ${w} × ${h} cm · técnica sugerida: ${t}. Pode mudar o tamanho.`,(w,h,t)=>`Env. ${w} × ${h} cm · technique conseillée : ${t}. Taille modifiable.`,(w,h,t)=>`Ca. ${w} × ${h} cm · empfohlene Technik: ${t}. Größe änderbar.`,(w,h,t)=>`Circa ${w} × ${h} cm · tecnica consigliata: ${t}. Puoi cambiare misura.`,(w,h,t)=>`Около ${w} × ${h} см · техника: ${t}. Размер можно изменить.`,(w,h,t)=>`نحو ${w} × ${h} سم · التقنية المقترحة: ${t}. يمكنك تغيير المقاس.`],
+jtQ:[(a,b,c,d,l)=>`Şablon ${a}×${b} → ${c}×${d} boncuk olacak, desen ortalanacak${l?`; kenarda ${l} boncuk dışarıda kalacak`:``}. Geri al ile dönebilirsin.`,(a,b,c,d,l)=>`Pattern ${a}×${b} → ${c}×${d} beads, design centered${l?`; ${l} edge bead(s) will be cut`:``}. Undo brings it back.`,(a,b,c,d,l)=>`Patrón ${a}×${b} → ${c}×${d}, diseño centrado${l?`; se cortan ${l} cuentas del borde`:``}. Deshacer lo recupera.`,(a,b,c,d,l)=>`Padrão ${a}×${b} → ${c}×${d}, design centralizado${l?`; ${l} contas da borda serão cortadas`:``}. Desfazer recupera.`,(a,b,c,d,l)=>`Motif ${a}×${b} → ${c}×${d}, dessin centré${l?` ; ${l} perle(s) du bord coupée(s)`:``}. Annuler le rétablit.`,(a,b,c,d,l)=>`Muster ${a}×${b} → ${c}×${d}, Motiv zentriert${l?`; ${l} Randperle(n) fallen weg`:``}. Rückgängig stellt es wieder her.`,(a,b,c,d,l)=>`Schema ${a}×${b} → ${c}×${d}, disegno centrato${l?`; ${l} perline del bordo tagliate`:``}. Annulla lo ripristina.`,(a,b,c,d,l)=>`Схема ${a}×${b} → ${c}×${d}, рисунок по центру${l?`; ${l} крайних бисерин обрежется`:``}. «Отменить» вернёт.`,(a,b,c,d,l)=>`النموذج ${a}×${b} → ${c}×${d}، التصميم في المنتصف${l?`؛ ستُقص ${l} خرزة من الحافة`:``}. التراجع يعيده.`],
+jtApply:['Ölçüyü uygula','Apply size','Aplicar tamaño','Aplicar tamanho','Appliquer la taille','Größe übernehmen','Applica misura','Применить размер','تطبيق المقاس'],
+jtOnly:['Yalnız türü değiştir','Change type only','Solo cambiar tipo','Só mudar o tipo','Changer seulement le type','Nur Art ändern','Cambia solo il tipo','Только сменить вид','تغيير النوع فقط'],
+jtCancel:['Vazgeç','Cancel','Cancelar','Cancelar','Annuler','Abbrechen','Annulla','Отмена','إلغاء'],
+pairNote:['Küpe çift yapılır: boncuk sayıları 2 ile çarpıldı.','Earrings come in pairs: bead counts are doubled.','Los pendientes van en par: cantidades ×2.','Brincos em par: quantidades ×2.','Boucles en paire : quantités ×2.','Ohrringe als Paar: Anzahl ×2.','Orecchini in coppia: quantità ×2.','Серьги парные: количество ×2.','الأقراط زوج: الأعداد ×2.'],
+findH:['Ek malzeme','Findings','Fornituras','Acessórios','Apprêts','Zubehör','Minuteria','Фурнитура','ملحقات'],
+find_bracelet:['1 kilit (klips), ip','1 clasp, thread','1 cierre, hilo','1 fecho, fio','1 fermoir, fil','1 Verschluss, Faden','1 chiusura, filo','1 замок, нить','قفل واحد، خيط'],
+find_necklace:['1 kilit, 2 halka, ip','1 clasp, 2 jump rings, thread','1 cierre, 2 anillas, hilo','1 fecho, 2 argolas, fio','1 fermoir, 2 anneaux, fil','1 Verschluss, 2 Biegeringe, Faden','1 chiusura, 2 anellini, filo','1 замок, 2 колечка, нить','قفل، حلقتان، خيط'],
+find_earring:['2 küpe kancası, 2 halka, ip','2 ear hooks, 2 jump rings, thread','2 ganchos, 2 anillas, hilo','2 ganchos, 2 argolas, fio','2 crochets, 2 anneaux, fil','2 Ohrhaken, 2 Biegeringe, Faden','2 ganci, 2 anellini, filo','2 швензы, 2 колечка, нить','خطافان، حلقتان، خيط'],
+find_tassel:['2 küpe kancası, 2 halka, püskül için ek boncuk ve ip','2 ear hooks, 2 jump rings, extra beads and thread for the fringe','2 ganchos, 2 anillas, cuentas e hilo para la borla','2 ganchos, 2 argolas, contas e fio para a franja','2 crochets, 2 anneaux, perles et fil pour les franges','2 Ohrhaken, 2 Biegeringe, Perlen und Faden für Fransen','2 ganci, 2 anellini, perline e filo per la frangia','2 швензы, 2 колечка, бисер и нить для бахромы','خطافان، حلقتان، خرز وخيط للشراشيب'],
+find_ring:['ip (uçlar birleştirilir)','thread (ends joined)','hilo (extremos unidos)','fio (pontas unidas)','fil (extrémités jointes)','Faden (Enden verbunden)','filo (estremità unite)','нить (концы соединяются)','خيط (توصل الأطراف)'],
+find_pendant:['1 halka, zincir ya da ip','1 bail ring, chain or cord','1 anilla, cadena o cordón','1 argola, corrente ou cordão','1 bélière, chaîne ou cordon','1 Öse, Kette oder Band','1 anellino, catena o cordino','1 колечко, цепочка или шнур','حلقة، سلسلة أو حبل'],
+find_anklet:['1 kilit, uzatma zinciri, ip','1 clasp, extender chain, thread','1 cierre, cadena extensora, hilo','1 fecho, extensor, fio','1 fermoir, chaînette, fil','1 Verschluss, Verlängerung, Faden','1 chiusura, catenella, filo','1 замок, удлинитель, нить','قفل، سلسلة تمديد، خيط'],
 cPack:['paket','packs','paquetes','pacotes','sachets','Pack.','conf.','пак.','عبوات'],
 cSum:[(t,w,n)=>`Toplam ${t} boncuk, fire ile ${w}, ${n} renk.`,(t,w,n)=>`Total ${t} beads, ${w} with spare, ${n} colors.`,(t,w,n)=>`Total ${t} cuentas, ${w} con extra, ${n} colores.`,(t,w,n)=>`Total ${t} contas, ${w} com extra, ${n} cores.`,(t,w,n)=>`Total ${t} perles, ${w} avec marge, ${n} couleurs.`,(t,w,n)=>`Gesamt ${t} Perlen, ${w} mit Reserve, ${n} Farben.`,(t,w,n)=>`Totale ${t} perline, ${w} con scorta, ${n} colori.`,(t,w,n)=>`Всего ${t} бисерин, с запасом ${w}, цветов: ${n}.`,(t,w,n)=>`المجموع ${t} خرزة، ${w} مع الاحتياط، ${n} ألوان.`],
 cRows:[(n,m)=>`${n} sıra, sırada en çok ${m} boncuk.`,(n,m)=>`${n} rows, up to ${m} beads per row.`,(n,m)=>`${n} filas, hasta ${m} por fila.`,(n,m)=>`${n} linhas, até ${m} por linha.`,(n,m)=>`${n} rangs, jusqu'à ${m} par rang.`,(n,m)=>`${n} Reihen, bis ${m} pro Reihe.`,(n,m)=>`${n} file, fino a ${m} per fila.`,(n,m)=>`${n} рядов, до ${m} в ряду.`,(n,m)=>`${n} صفوف، حتى ${m} في الصف.`],
@@ -413,6 +451,7 @@ let L='en';
 const T=(k,...a)=>{const v=I18N[L][k]??I18N.en[k];return typeof v==='function'?v(...a):v};
 function applyLang(l){L=I18N[l]?l:'en';const h=document.documentElement;h.lang=L;h.dir=L==='ar'?'rtl':'ltr';
   document.querySelectorAll('[data-i18n]').forEach(e=>e.textContent=T(e.dataset.i18n));document.querySelectorAll('[data-aria]').forEach(e=>e.setAttribute('aria-label',T(e.dataset.aria)));$('shapeTxt').setAttribute('aria-label',T('shText'));$('out').alt=T('outAlt');$('lang').value=L;
+  if(typeof JT!=='undefined'){fillJt($('jtype'),$('jtype').value||'bracelet');if(grid)fillJt($('jtCur'),grid.jt||'custom');jtHint()}// türler seçili dilde
   try{localStorage.setItem('lang',L)}catch(e){}
   if(typeof grid!=='undefined'&&grid)renderAll();if(typeof renderProjects==='function')renderProjects()}
 function initLang(){let saved=null;try{saved=localStorage.getItem('lang')}catch(e){}
@@ -671,7 +710,7 @@ function renderRows(){
     const dn=done.includes(a);out.push(`<div class="r${dn?' done':''}"><button class="rb" data-a="${a}">${dn?'✓ ':''}${T(br?'row':'col')} ${a+1}</button>`+runs.map(([p,k])=>p<0?`<span class="muted">${T('empty',k)}</span>`:`<span class="chip"><span class="dot" style="background:${hex(grid.pal[p])}"></span>${k}×(${p+1})</span>`).join(' ')+'</div>')}
   $('rows').innerHTML=out.join('');
 }
-function renderAll(){draw($('cv'),st.zoom,st.nums);updSel();renderAsst();renderNeed();[...$('convSt').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===grid.stitch));renderPal();renderRows();renderCalc()}
+function renderAll(){if($('jtCur').value!==(grid.jt||'custom')&&!jtPend)fillJt($('jtCur'),grid.jt||'custom');[...$('v3Model').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===v3.model));draw($('cv'),st.zoom,st.nums);updSel();v3Req();renderAsst();renderNeed();[...$('convSt').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===grid.stitch));renderPal();renderRows();renderCalc()}
 // Miyuki Delica DB kataloğu: kodlar resmi listeden, renk resmi numune kartı fotoğrafından (yaklaşık). Uydurma kod yok.
 let DB=null,catFam='';const FAM=['red','orange','yellow','green','blue','purple','pink','brown','black','gray','white'];
 function famOf(c){const[r,g,b]=c.map(v=>v/255),mx=Math.max(r,g,b),mn=Math.min(r,g,b),s=mx?(mx-mn)/mx:0;let h=0;
@@ -765,9 +804,75 @@ $('asDone').onclick=()=>{const a=grid.cur||0,line=new Set(lineCells(a)),br=grid.
   draw($('cv'),st.zoom,st.nums);asSave();asScroll()};
 $('asBeads').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;const i=+b.dataset.b,bd=grid.bd=grid.bd||[],k=bd.indexOf(i);
   if((grid.done||[]).includes(grid.cur))return;if(k<0)bd.push(i);else bd.splice(k,1);asSave()};
+// 3D önizleme: kütüphanesiz. Her boncuk şablondaki gerçek yerinden (ctr, BEAD mm) 3D'ye taşınır, silindir yüzü gölgeli dörtgen olarak çizilir.
+// Bileklik/yüzük: şablon uzunluğu çember olur (çap uzunluktan). Kolye: uzunluk sarkan bir yay boyunca. Küpe/kolye ucu: düz panel + kanca/halka.
+const v3={model:'bracelet',yaw:.5,pitch:.45,zoom:1,raf:0};
+const vsub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],vadd=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],vmul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k],vcross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+function beads3D(model){const s=grid.stitch,b=BEAD[s],cols=grid.cols,Lh=grid.rows*b.h+(s==='peyote'?b.h/2:0),Wd=cols*b.w+(s==='brick'?b.w/2:0),out=[];
+  const R=Lh/(2*Math.PI),th=Math.min(Math.PI*1.1,Math.max(.6,Lh/60)),Rn=Lh/th;
+  grid.cells.forEach((p,i)=>{if(p<0)return;const[cx,cy]=ctr(Math.floor(i/cols),i%cols,s),x=cx*b.w-Wd/2,y=cy*b.h;let P,N,U;
+    if(model==='bracelet'||model==='ring'){const a=y/R;P=[x,-R*Math.cos(a),R*Math.sin(a)];N=[0,-Math.cos(a),Math.sin(a)];U=[1,0,0]}
+    else if(model==='necklace'){const a=-Math.PI/2-th/2+y/Rn,rr=Rn+x;P=[rr*Math.cos(a),-rr*Math.sin(a)-Rn*.75,0];N=[0,0,-1];U=[Math.cos(a),-Math.sin(a),0]}
+    else{P=[x,y-Lh/2,0];// ekranda aşağı +y
+      N=[0,0,-1];U=[1,0,0]}
+    out.push({P,N,U,V:vcross(N,U),c:grid.pal[p]})});
+  return{out,b,hole:s==='brick'?'V':'U',Lh,Wd,R}}
+function v3Req(){if(!$('v3Box').open||v3.raf)return;v3.raf=requestAnimationFrame(()=>{v3.raf=0;v3Draw()})}
+function v3Draw(){if(!grid)return;const cv=$('v3'),dpr=Math.min(2,devicePixelRatio||1),Wc=cv.clientWidth,Hc=cv.clientHeight;cv.width=Wc*dpr;cv.height=Hc*dpr;
+  const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,Wc,Hc);const M=v3.model,{out,b,hole,Lh,Wd,R}=beads3D(M);
+  const cy=Math.cos(v3.yaw),sy=Math.sin(v3.yaw),cp=Math.cos(v3.pitch),sp=Math.sin(v3.pitch);
+  const rot=v=>{const x1=v[0]*cy+v[2]*sy,z1=-v[0]*sy+v[2]*cy;return[x1,v[1]*cp-z1*sp,v[1]*sp+z1*cp]};
+  const size=Math.max(M==='bracelet'||M==='ring'?R*1.15:(M==='necklace'?Lh/Math.min(Math.PI*1.1,Math.max(.6,Lh/60))*.75:Lh*.6),Wd*.6,10),f=Math.min(Wc,Hc)*.42*v3.zoom/size,D=size*6;
+  const prj=v=>{const k=D/(D+v[2]);return[Wc/2+v[0]*f*k,Hc/2+v[1]*f*k]},Lt=[-.35,-.55,-.76];
+  // kanca / halka / zincir (arkada)
+  x.strokeStyle='#b8995a';x.lineWidth=Math.max(1.5,.5*f);x.lineCap='round';const line=pts=>{x.beginPath();pts.map(p=>prj(rot(p))).forEach(([a,c],k)=>k?x.lineTo(a,c):x.moveTo(a,c));x.stroke()};
+  if(M==='earring'){const t=Lh/2+1;line(Array.from({length:13},(_,k)=>{const a=Math.PI*k/12;return[3*Math.cos(a)-3,-t-4-6*Math.sin(a),0]}).concat([[0,-t,0]]))}
+  if(M==='pendant'){const t=Lh/2+1;line(Array.from({length:17},(_,k)=>{const a=2*Math.PI*k/16;return[2.5*Math.cos(a),-t-2.5+2.5*Math.sin(a),0]}));line([[-2,-t-5,0],[-Wd*1.2,-t-Lh*.9,0]]);line([[2,-t-5,0],[Wd*1.2,-t-Lh*.9,0]])}
+  const L=out.map(o=>{const c=rot(o.P);return[c[2],o,c]}).sort((a,b2)=>b2[0]-a[0]),hw=b.w/2*.93,hh=b.h/2*.93,fine=out.length<6000;
+  for(const[,o,c]of L){const n=rot(o.N),u=rot(o.U),v=rot(o.V),front=n[2]<0,lam=Math.abs(n[0]*Lt[0]+n[1]*Lt[1]+n[2]*Lt[2]),k=(front?.55+.5*lam:.35+.25*lam);
+    const q=[[1,1],[-1,1],[-1,-1],[1,-1]].map(([a,d])=>prj(vadd(c,vadd(vmul(u,a*hw),vmul(v,d*hh)))));
+    x.fillStyle=`rgb(${o.c.map(t=>Math.min(255,Math.round(t*k))).join()})`;x.beginPath();q.forEach(([a,d],j)=>j?x.lineTo(a,d):x.moveTo(a,d));x.closePath();x.fill();
+    if(fine){x.strokeStyle='rgba(0,0,0,.25)';x.lineWidth=.6;x.stroke();
+      if(front){const ax=hole==='V'?v:u,ac=hole==='V'?u:v,e=hole==='V'?hh:hw,o2=(hole==='V'?hw:hh)*.35,p1=prj(vadd(c,vadd(vmul(ac,o2),vmul(ax,-e*.8)))),p2=prj(vadd(c,vadd(vmul(ac,o2),vmul(ax,e*.8))));
+        x.strokeStyle='rgba(255,255,255,.4)';x.lineWidth=Math.max(.6,(hole==='V'?hw:hh)*f*.25);x.beginPath();x.moveTo(...p1);x.lineTo(...p2);x.stroke()}}}
+  $('v3Info').textContent=M==='bracelet'||M==='ring'?T('v3Circ',(Lh/10).toFixed(1),(2*R).toFixed(0)):T('cSize',(Wd/10).toFixed(1),(Lh/10).toFixed(1))}
+$('v3Box').ontoggle=v3Req;addEventListener('resize',v3Req);
+$('v3Model').onclick=e=>{const m=e.target.closest('[data-m]')?.dataset.m;if(!m)return;v3.model=m;v3.yaw=m==='bracelet'||m==='ring'?.5:0;v3.pitch=m==='bracelet'||m==='ring'?.45:0;v3.zoom=1;
+  [...$('v3Model').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));v3Req()};
+{const pts=new Map();let d0=0,z0=1;const c=$('v3');
+  c.onpointerdown=e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);try{c.setPointerCapture(e.pointerId)}catch(er){}if(pts.size===2){const[a,b]=[...pts.values()];d0=Math.hypot(a[0]-b[0],a[1]-b[1]);z0=v3.zoom}};
+  c.onpointermove=e=>{const o=pts.get(e.pointerId);if(!o)return;const nw=[e.clientX,e.clientY];pts.set(e.pointerId,nw);
+    if(pts.size===2){const[a,b]=[...pts.values()];v3.zoom=Math.max(.3,Math.min(5,z0*Math.hypot(a[0]-b[0],a[1]-b[1])/(d0||1)))}else{v3.yaw+=(nw[0]-o[0])*.01;v3.pitch=Math.max(-1.5,Math.min(1.5,v3.pitch+(nw[1]-o[1])*.01))}v3Req()};
+  c.onpointerup=c.onpointercancel=e=>pts.delete(e.pointerId);
+  c.onwheel=e=>{e.preventDefault();v3.zoom=Math.max(.3,Math.min(5,v3.zoom*(e.deltaY<0?1.1:.9)));v3Req()}}
+// Takı türleri: önerilen fiziksel ölçü (mm, en × boy), teknikler (ilki varsayılan), 3D modeli, çift mi (küpe)
+const JT={bracelet:{mm:[20,170],st:['brick','peyote','loom'],m:'bracelet'},necklace:{mm:[12,380],st:['peyote','brick','loom'],m:'necklace'},earring:{mm:[22,36],st:['brick','peyote'],m:'earring',pair:1},
+  tassel:{mm:[20,22],st:['brick'],m:'earring',pair:1},ring:{mm:[7,56],st:['peyote','loom','brick'],m:'ring'},pendant:{mm:[28,38],st:['brick','peyote'],m:'pendant'},anklet:{mm:[12,240],st:['loom','peyote','brick'],m:'bracelet'},custom:{mm:null,st:['brick','peyote','loom'],m:'pendant'}};
+const jtName=k=>T({bracelet:'mBracelet',necklace:'mNecklace',earring:'mEarring',tassel:'mTassel',ring:'mRing',pendant:'mPendant',anklet:'mAnklet',custom:'mCustom'}[k]);
+const stName=s=>s==='loom'?T('loom'):s[0].toUpperCase()+s.slice(1);
+// mm ölçüden boncuk sayısı (seçili teknik ve kullanıcının boncuk ölçüsüyle değil, şablon geometrisiyle)
+const jtDims=(k,s)=>{const b=BEAD[s],m=JT[k].mm;return m?[Math.max(3,Math.round(m[0]/b.w)),Math.max(3,Math.round(m[1]/b.h))]:null};
+function fillJt(sel,v){sel.innerHTML=Object.keys(JT).map(k=>`<option value="${k}"${k===v?' selected':''}>${jtName(k)}</option>`).join('')}
+function jtHint(){const k=$('jtype').value,b=BEAD[bst];$('jtHint').textContent=T('jtHint',(+$('bw').value*b.w/10).toFixed(1),(+$('bh').value*b.h/10).toFixed(1),JT[k].st.map(stName).join(' / '))}
+$('jtype').onchange=()=>{const k=$('jtype').value,t=JT[k];if(t.mm){bst=t.st[0];[...$('bst').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===bst));const d=jtDims(k,bst);$('bw').value=d[0];$('bh').value=d[1]}jtHint()};
+$('bw').oninput=$('bh').oninput=jtHint;
+// Türü değiştir: önce önizleme; "uygula" deseni yeni ölçüye ortalar (sıra kayması korunur), "yalnız tür" deseni hiç değiştirmez
+let jtPend=null;
+function resizeCentered(c2,r2){const{cols,rows,stitch:s}=grid;let dr=Math.floor((r2-rows)/2),dq=Math.floor((c2-cols)/2);
+  if(s==='brick'&&dr%2)dr--;if(s==='peyote'&&dq%2)dq--;// kaymalı sıra/sütun paritesi aynı kalsın
+  const cells=new Int16Array(c2*r2).fill(-1);let lost=0;
+  grid.cells.forEach((p,i)=>{if(p<0)return;const r=Math.floor(i/cols)+dr,q=i%cols+dq;if(r<0||q<0||r>=r2||q>=c2)lost++;else cells[r*c2+q]=p});return{cells,lost}}
+$('jtCur').onchange=()=>{const k=$('jtCur').value;if(!grid)return;const d=jtDims(k,grid.stitch);
+  if(!d){grid.jt=k;autosave();renderAll();return}const{cells,lost}=resizeCentered(d[0],d[1]);jtPend={k,d,cells};
+  const g0={...grid};grid={...grid,cols:d[0],rows:d[1],cells};const cv=document.createElement('canvas');const b=BEAD[grid.stitch];draw(cv,Math.max(1,Math.min(6,600/((d[0]+.5)*b.w),400/((d[1]+.5)*b.h))),false,1,true);grid=g0;
+  $('jtPrevI').src=cv.toDataURL();$('jtPrevT').textContent=jtName(k)+': '+T('jtQ',grid.cols,grid.rows,d[0],d[1],lost);$('jtPrev').hidden=false};
+const jtClose=()=>{jtPend=null;$('jtPrev').hidden=true;fillJt($('jtCur'),grid.jt||'custom')};
+$('jtCancel').onclick=jtClose;
+$('jtOnly').onclick=()=>{if(!jtPend)return;pushHist();grid.jt=jtPend.k;v3.model=JT[grid.jt].m;jtClose();renderAll();autosave()};
+$('jtApply').onclick=()=>{if(!jtPend)return;pushHist();Object.assign(grid,{cols:jtPend.d[0],rows:jtPend.d[1],cells:jtPend.cells,jt:jtPend.k,done:[],bd:[],cur:0});v3.model=JT[grid.jt].m;selR=null;jtClose();fitZoom();renderAll();autosave()};
 // Boncuk ve maliyet: yalnız şablon verisinden. Ölçü kullanıcının girdiği boncuk ölçüsüdür (varsayılan tahmin).
 const CK='miyuki-calib',calib=(()=>{try{return JSON.parse(localStorage.getItem(CK))||{}}catch(e){return{}}})();
-function calcData(g,c){const cnt=g.pal.map(()=>0);g.cells.forEach(p=>{if(p>=0)cnt[p]++});
+function calcData(g,c){const cnt=g.pal.map(()=>0),mul=JT[g.jt]&&JT[g.jt].pair?2:1;g.cells.forEach(p=>{if(p>=0)cnt[p]+=mul});
   const bw=+c.w||1.6,bh=+c.h||1.3,w=g.stitch==='peyote'?[bh,bw]:[bw,bh],waste=Math.max(0,+c.waste||0)/100,pack=+c.pack||0,price=+c.price||0;
   const byRow=g.stitch!=='peyote',n=byRow?g.rows:g.cols,m=byRow?g.cols:g.rows;
   const cols=cnt.map((k,j)=>({j,k,kw:Math.ceil(k*(1+waste)),packs:pack?Math.ceil(Math.ceil(k*(1+waste))/pack):0})).filter(x=>x.k);
@@ -775,7 +880,7 @@ function calcData(g,c){const cnt=g.pal.map(()=>0);g.cells.forEach(p=>{if(p>=0)cn
   const W=(g.cols*w[0]+(g.stitch==='brick'?w[0]/2:0))/10,H=(g.rows*w[1]+(g.stitch==='peyote'?w[1]/2:0))/10;
   return{cols,tot,tw,n,m,packs,cost:packs*price,W:W.toFixed(1),H:H.toFixed(1)}}
 function renderCalc(){if(!$('calcBox').open||!grid)return;const c=calcData(grid,calib);
-  $('calcOut').innerHTML=`<p>${T('cSum',c.tot,c.tw,c.cols.length)}<br>${T('cRows',c.n,c.m)}<br>${T('cSize',c.W,c.H)}${calib.pack?'<br>'+T('cCost',c.packs,(c.cost).toFixed(2)):''}</p>`+
+  const jt=grid.jt&&JT[grid.jt];$('calcOut').innerHTML=`<p>${jt?`<b>${jtName(grid.jt)}</b>`+(jt.pair?' · '+T('pairNote'):'')+(T('find_'+grid.jt)?` · ${T('findH')}: ${T('find_'+grid.jt)}`:'')+'<br>':''}${T('cSum',c.tot,c.tw,c.cols.length)}<br>${T('cRows',c.n,c.m)}<br>${T('cSize',c.W,c.H)}${calib.pack?'<br>'+T('cCost',c.packs,(c.cost).toFixed(2)):''}</p>`+
     c.cols.map(x=>`<div class="chip"><span class="dot" style="background:${hex(grid.pal[x.j])}"></span>${x.j+1}${dbOf(x.j)?' '+dbOf(x.j):''}: ${x.k} → ${x.kw} ${T('pcs')}${calib.pack?' · '+x.packs+' '+T('cPack'):''}</div>`).join(' ')}
 [['cW','w',1.6],['cH','h',1.3],['cWaste','waste',10],['cPrice','price',''],['cPack','pack','']].forEach(([id,k,d])=>{if(calib[k]===undefined)calib[k]=d;$(id).value=calib[k];
   $(id).oninput=e=>{calib[k]=e.target.value;try{localStorage.setItem(CK,JSON.stringify(calib))}catch(er){}renderCalc()}});
@@ -1031,15 +1136,15 @@ $('shape').onchange=()=>{$('shapeTxt').hidden=$('shape').value!=='text'};
 $('bst').onclick=e=>{const v=e.target.dataset.v;if(!v)return;bst=v;[...$('bst').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))};
 $('blankGo').onclick=()=>{const c=Math.max(3,Math.min(150,Math.round(+$('bw').value)||25)),r=Math.max(3,Math.min(400,Math.round(+$('bh').value)||90));
   img=null;src=null;full=null;mask=null;faces=null;curId=null;curName='';hist=[];fut=[];selR=null;$('undo').disabled=true;$('redo').disabled=true;st.stitch=bst;
-  grid={cols:c,rows:r,stitch:bst,cells:$('shape').value?shapeCells($('shape').value,c,r,bst,$('shapeTxt').value):new Int16Array(c*r).fill(-1),pal:DEFPAL.map(x=>x.slice()),done:[]};sel=1;
+  grid={jt:$('jtype').value,cols:c,rows:r,stitch:bst,cells:$('shape').value?shapeCells($('shape').value,c,r,bst,$('shapeTxt').value):new Int16Array(c*r).fill(-1),pal:DEFPAL.map(x=>x.slice()),done:[]};sel=1;
   $('cutCard').hidden=true;$('setCard').hidden=true;$('app').hidden=false;$('out').hidden=true;$('outHint').hidden=true;$('blankForm').hidden=true;
-  setTool('draw');fitZoom();renderAll();autosave();$('app').scrollIntoView({behavior:'smooth'});if($('shape').value==='text'&&!grid.cells.some(c=>c>=0))alert(T('txtNone'))};
+  v3.model=JT[grid.jt].m;setTool('draw');fitZoom();renderAll();autosave();$('app').scrollIntoView({behavior:'smooth'});if($('shape').value==='text'&&!grid.cells.some(c=>c>=0))alert(T('txtNone'))};
 $('recolor').onchange=e=>{if(sel>=0){pushHist();grid.pal[sel]=unhex(e.target.value);if(grid.db)grid.db[sel]='';/* elle değişen renk artık o DB değil */renderAll();autosave()}};
 $('addcol').onchange=e=>{pushHist();grid.pal.push(unhex(e.target.value));sel=grid.pal.length-1;renderPal();autosave()};
-const snap=()=>({cells:grid.cells.slice(),pal:grid.pal.map(c=>c.slice()),done:(grid.done||[]).slice(),db:(grid.db||[]).slice(),lock:(grid.lock||[]).slice(),cols:grid.cols,rows:grid.rows,stitch:grid.stitch});
+const snap=()=>({cells:grid.cells.slice(),pal:grid.pal.map(c=>c.slice()),done:(grid.done||[]).slice(),db:(grid.db||[]).slice(),lock:(grid.lock||[]).slice(),cols:grid.cols,rows:grid.rows,stitch:grid.stitch,jt:grid.jt});
 function pushHist(){hist.push(snap());if(hist.length>50)hist.shift();fut=[];$('undo').disabled=false;$('redo').disabled=true}
 // Geri al / ileri al: iki yığın; yeni bir düzenleme ileri al listesini siler
-function restore(h){grid.cells=h.cells;grid.pal=h.pal;grid.done=h.done;grid.db=h.db||[];grid.lock=h.lock||[];if(h.cols){grid.cols=h.cols;grid.rows=h.rows;grid.stitch=st.stitch=h.stitch;selR=null}if(sel>=grid.pal.length)sel=0;$('undo').disabled=!hist.length;$('redo').disabled=!fut.length;renderAll();autosave()}
+function restore(h){grid.cells=h.cells;grid.pal=h.pal;grid.done=h.done;grid.db=h.db||[];grid.lock=h.lock||[];if(h.cols){grid.jt=h.jt;grid.cols=h.cols;grid.rows=h.rows;grid.stitch=st.stitch=h.stitch;selR=null}if(sel>=grid.pal.length)sel=0;$('undo').disabled=!hist.length;$('redo').disabled=!fut.length;renderAll();autosave()}
 $('undo').onclick=()=>{const h=hist.pop();if(!h)return;fut.push(snap());restore(h)};
 $('redo').onclick=()=>{const h=fut.pop();if(!h)return;hist.push(snap());restore(h)};
 // Tüm deseni çevir. shortcut: brick/peyote'de yarım boncuk kayması yönü değişmez (ayna aracıyla aynı yaklaşım); kesin simetri gerekirse sıra kaydırmalı çevirme eklenmeli
@@ -1065,7 +1170,7 @@ const loadProjects=()=>{try{return JSON.parse(localStorage.getItem(PK))||[]}catc
 function storeProjects(a){try{localStorage.setItem(PK,JSON.stringify(a));return true}catch(e){return false}}
 function autosave(){clearTimeout(saveT);saveT=setTimeout(()=>{if(!grid)return;const b=BEAD[grid.stitch],th=document.createElement('canvas');
   draw(th,Math.max(.5,Math.min(3,104/((grid.cols+.5)*b.w),104/((grid.rows+.5)*b.h))),false,1);
-  const p={v:PV,id:curId||(curId=Date.now().toString(36)),name:curName,date:Date.now(),cols:grid.cols,rows:grid.rows,stitch:grid.stitch,cells:Array.from(grid.cells),pal:grid.pal,db:grid.db||[],lock:grid.lock||[],bd:grid.bd||[],cur:grid.cur||0,done:grid.done||[],thumb:th.toDataURL('image/png')};
+  const p={v:PV,id:curId||(curId=Date.now().toString(36)),name:curName,date:Date.now(),cols:grid.cols,rows:grid.rows,stitch:grid.stitch,cells:Array.from(grid.cells),pal:grid.pal,db:grid.db||[],lock:grid.lock||[],jt:grid.jt||'',bd:grid.bd||[],cur:grid.cur||0,done:grid.done||[],thumb:th.toDataURL('image/png')};
   let a=loadProjects().filter(x=>x.id!==p.id);a.unshift(p);a=a.slice(0,30);while(a.length&&!storeProjects(a))a.pop();renderProjects()},600)}
 const esc=t=>String(t||'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 function renderProjects(){const a=loadProjects();$('projCard').hidden=!a.length;
@@ -1074,7 +1179,7 @@ $('projList').onclick=e=>{const o=e.target.dataset.open,d=e.target.dataset.del,r
   if(rn){const a=loadProjects(),p=a.find(x=>x.id===rn);if(!p)return;const v=prompt(T('nameQ'),p.name||'');if(v===null)return;p.name=v.trim().slice(0,40);if(rn===curId)curName=p.name;storeProjects(a);renderProjects();return}
   if(d){if(confirm(T('delQ'))){storeProjects(loadProjects().filter(x=>x.id!==d));if(d===curId)curId=null;renderProjects()}return}
   let p=o&&loadProjects().find(x=>x.id===o);if(!p)return;p=migrate(p);curId=p.id;curName=p.name||'';src=null;full=null;img=null;hist=[];fut=[];selR=null;$('undo').disabled=true;$('redo').disabled=true;
-  grid={cols:p.cols,rows:p.rows,stitch:p.stitch,cells:Int16Array.from(p.cells),pal:p.pal,db:p.db||[],lock:p.lock||[],bd:p.bd||[],cur:p.cur||0,done:p.done||[]};asOpen=false;st.stitch=p.stitch;sel=0;
+  grid={cols:p.cols,rows:p.rows,stitch:p.stitch,cells:Int16Array.from(p.cells),pal:p.pal,db:p.db||[],lock:p.lock||[],bd:p.bd||[],cur:p.cur||0,jt:p.jt||'',done:p.done||[]};asOpen=false;if(JT[grid.jt])v3.model=JT[grid.jt].m;st.stitch=p.stitch;sel=0;
   $('cutCard').hidden=true;$('setCard').hidden=true;$('app').hidden=false;$('out').hidden=true;$('outHint').hidden=true;fitZoom();renderAll();$('app').scrollIntoView({behavior:'smooth'})};
 function shareJSON(o,name){const bl=new Blob([JSON.stringify(o)],{type:'application/json'}),f=new File([bl],name,{type:'application/json'});
   if(!isAndroid&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(()=>{});return}
@@ -1116,7 +1221,7 @@ async function makePDF(){if(!grid)return;await loadDB().catch(()=>{});const o={b
   const prev=document.createElement('canvas');draw(prev,Math.max(1,Math.min(8,1000/((grid.cols+.5)*b.w),700/((grid.rows+.5)*b.h))),false,1,true);
   let h=`<section class="pg"><h1>${nm}</h1><div class="hd"><span>Atelier Yasmin</span><span>${new Date().toLocaleDateString(L)}</span></div>
     <img src="${prev.toDataURL('image/png')}" style="max-width:100%;max-height:110mm;display:block;margin:0 auto 4mm">
-    <p><b>${T('pdfTech')}:</b> ${grid.stitch==='brick'?'Brick':grid.stitch==='peyote'?'Peyote':T('loom')} · ${grid.cols} × ${grid.rows} · ${T('cSum',c.tot,c.tw,c.cols.length)}<br>${T('cRows',c.n,c.m)} ${T('cSize',c.W,c.H)}<br>${T('pdfPlan',cs.length,rs.length)}</p>
+    <p>${grid.jt?`<b>${T('jtL')}:</b> ${jtName(grid.jt)}${JT[grid.jt].pair?' ('+T('pairNote')+')':''}${T('find_'+grid.jt)?' · '+T('findH')+': '+T('find_'+grid.jt):''}<br>`:''}<b>${T('pdfTech')}:</b> ${grid.stitch==='brick'?'Brick':grid.stitch==='peyote'?'Peyote':T('loom')} · ${grid.cols} × ${grid.rows} · ${T('cSum',c.tot,c.tw,c.cols.length)}<br>${T('cRows',c.n,c.m)} ${T('cSize',c.W,c.H)}<br>${T('pdfPlan',cs.length,rs.length)}</p>
     <h2>${T('pdfMat')}</h2><table><tr>${T('pdfHead').split('|').map(t=>`<th>${t}</th>`).join('')}</tr>`+
     c.cols.map(x=>`<tr><td style="font-size:12pt">${o.symOf[x.j]}</td><td><span class="sw" style="background:${hex(grid.pal[x.j])}"></span></td><td>${x.j+1}</td><td>${dbOf(x.j)}</td><td>${fin(dbOf(x.j))}</td><td>${x.k}</td><td>${x.kw}</td><td>${calib.pack?x.packs:''}</td></tr>`).join('')+
     `</table><p style="font-size:8pt">${T('pdfEst')}</p></section>`;
@@ -1174,9 +1279,13 @@ function doSave(share){if(!grid)return;
     console.assert(avail('DB-0010','zz1')===95&&avail('DB-0010',null)===65&&reservedBy('DB-0010','zz2')===30,'stok hesabı hatalı');stock.res=JSON.parse(s0);if(it===undefined)delete stock.items['DB-0010'];else stock.items['DB-0010']=it}
   console.assert(JSON.stringify(pageSplit(65,30))==='[[0,29],[30,59],[60,64]]'&&pageSplit(30,30).length===1,'sayfa bölme hatalı');
   {const g={cols:3,rows:2,stitch:'brick',cells:Int16Array.from([0,-1,1,0,0,0]),done:[1],bd:[0]};const r=progOf(g);console.assert(r.t===5&&r.d===4&&r.p===80,'ilerleme hatalı',r)}
+  {const g0=grid;grid={cols:2,rows:4,stitch:'loom',cells:Int16Array.from([0,0,0,0,0,0,0,0]),pal:[[1,2,3]]};const m=beads3D('bracelet');grid=g0;
+    console.assert(m.out.length===8&&m.out.every(o=>Math.abs(Math.hypot(o.P[1],o.P[2])-m.R)<1e-9),'3D bileklik hatalı')}
+  {const g0=grid;grid={cols:4,rows:4,stitch:'brick',cells:Int16Array.from({length:16},(_,i)=>i===5?0:-1)};const r=resizeCentered(6,7);grid=g0;
+    console.assert(r.lost===0&&r.cells.findIndex(v=>v===0)===(1+0)*6+(1+1)&&calcData({jt:'earring',cols:1,rows:1,stitch:'brick',pal:[[0,0,0]],cells:[0]},{}).tot===2,'takı türü hatalı',r)}
   console.assert(famOf([0,0,0])==='black'&&famOf([255,255,255])==='white'&&famOf([200,30,45])==='red'&&famOf([30,80,180])==='blue'&&famOf([120,70,40])==='brown'&&dbNum('DB-0243')==='243'&&dbNum('db 22l')==='22L'&&dbNum('DB-0384-1')==='384-1','katalog hatalı');
   console.assert(nbrs(1,1,3,3,true).length===6&&nbrs(0,0,3,3,true).length===2&&nbrs(1,1,3,3,'loom').length===4,'komşu hatalı')})();
-initLang();renderProjects();
+initLang();renderProjects();fillJt($('jtype'),'bracelet');$('jtype').onchange();
 // Android Chrome: "Uygulamayı yükle" düğmesi (ana ekrana gerçek uygulama gibi kurar)
 let instEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('install').hidden=false});
 // iPhone: tarayıcı yükleme penceresi açamaz; düğme nasıl ekleneceğini söyler (Safari ve Chrome, iOS 16.4+)
