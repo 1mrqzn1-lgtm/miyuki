@@ -29,7 +29,7 @@ label.inline{display:flex;gap:8px;align-items:center;color:var(--fg)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 button,.btn{font:inherit;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer;min-height:44px;display:inline-flex;align-items:center;gap:6px}
 .primary{background:var(--acc)!important;color:var(--onacc)!important;border-color:var(--acc)!important}
-.seg button[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.seg button[aria-pressed=true],#mir[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 input[type=range]{width:100%}
 input[type=checkbox]{width:20px;height:20px}
 #wrap{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:8px;background:#fff}
@@ -70,9 +70,10 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
     </div>
   </section>
 
-  <section class="card" id="projCard" hidden>
+  <section class="card" id="projCard">
     <details id="projBox"><summary><b data-i18n="projects">Projelerim</b></summary>
-      <p class="muted" data-i18n="autoSaved">Şablonlar bu telefonda otomatik kaydedilir.</p><div id="projList" class="plist"></div></details>
+      <p class="muted" data-i18n="autoSaved">Şablonlar bu telefonda otomatik kaydedilir.</p><div id="projList" class="plist"></div>
+      <div class="row" style="margin-top:10px"><button id="bkExp" data-i18n="backup">Yedekle</button><label class="btn" style="margin:0"><span data-i18n="restore">Yedekten yükle</span><input id="bkImp" type="file" accept=".json,application/json" hidden></label></div></details>
   </section>
 
   <section class="card" id="cutCard" hidden>
@@ -111,7 +112,7 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
       <h2 data-i18n="pattern">Şablon</h2>
       <p id="info" class="muted"></p>
       <p class="muted" data-i18n="tapBead">Bir boncuğa dokun: aşağıda seçili renge boyanır.</p>
-      <div class="row" style="margin-bottom:8px"><div class="row seg" id="tools"><button data-t="tap" aria-pressed="true" data-i18n="toolTap">Dokun</button><button data-t="draw" aria-pressed="false" data-i18n="toolDraw">Parmakla boya</button><button data-t="fill" aria-pressed="false" data-i18n="toolFill">Doldur</button></div><button id="undo" disabled data-i18n="undo">Geri al</button></div>
+      <div class="row" style="margin-bottom:8px"><div class="row seg" id="tools"><button data-t="tap" aria-pressed="true" data-i18n="toolTap">Dokun</button><button data-t="draw" aria-pressed="false" data-i18n="toolDraw">Parmakla boya</button><button data-t="fill" aria-pressed="false" data-i18n="toolFill">Doldur</button></div><button id="undo" disabled data-i18n="undo">Geri al</button><button id="mir" aria-pressed="false" data-i18n="mirror">Ayna</button><button id="zo" aria-label="-">−</button><button id="zi" aria-label="+">+</button></div>
       <div id="wrap"><canvas id="cv"></canvas></div>
     </section>
 
@@ -149,7 +150,12 @@ de:{name:'Deutsch',title:'Perlenvorlage',sub:'Bild wählen, Miyuki-Delica-Vorlag
 it:{name:'Italiano',title:'Schema perline',sub:"Scegli un'immagine, ottieni uno schema Miyuki Delica",pick:'Scegli immagine',tapH:'Tocca il personaggio',tapP:'Tocca una volta il personaggio da mettere nello schema. Lo sfondo viene rimosso automaticamente.',useAll:"Usa tutta l'immagine",size:'Dimensione',small:'Piccolo',medium:'Medio',large:'Grande',more:'Altre impostazioni',colors:'Numero di colori:',zoom:'Zoom',outline:'Bordo nero intorno',bg:'Rimuovi sfondo uniforme',nums:'Mostra numeri sulle perline',reset:"Cambiando un'impostazione lo schema viene rifatto e le modifiche manuali si perdono.",pattern:'Schema',tapBead:'Tocca una perlina per colorarla con il colore scelto sotto.',palH:'Colori e materiali',recolor:'Cambia colore scelto',addcol:'+ Nuovo colore',rowsH:'Lista di lettura fila per fila',save:'Salva schema in Foto',saveHint:'Nel menu che si apre, tocca "Salva immagine". Se il menu non si apre, tieni premuta l\'immagine sotto e scegli "Aggiungi a Foto".',total:(n,c)=>`Totale ${n} perline, ${c} colori.`,info:(c,r,w,h)=>`${c} × ${r} perline, circa ${w} × ${h} cm`,row:'Fila',col:'Colonna',empty:k=>`vuoto ${k}`,pcs:'pz',eraser:'Gomma',seg1:'Separazione del personaggio, la prima volta può richiedere un momento...',seg2:'Fatto. Se è stata scelta la parte sbagliata, tocca un altro punto del personaggio.',segErr:"Impossibile separare il personaggio. Viene usata tutta l'immagine.",outAlt:'Schema di perline e lista colori'},
 ru:{name:'Русский',title:'Схема из бисера',sub:'Выберите картинку и получите схему Miyuki Delica',pick:'Выбрать картинку',tapH:'Коснитесь персонажа',tapP:'Коснитесь один раз персонажа, который должен попасть в схему. Фон удалится автоматически.',useAll:'Использовать всю картинку',size:'Размер',small:'Маленький',medium:'Средний',large:'Большой',more:'Другие настройки',colors:'Количество цветов:',zoom:'Масштаб',outline:'Чёрная обводка по краю',bg:'Удалить однотонный фон',nums:'Показывать номера на бисеринах',reset:'При изменении настройки схема создаётся заново, ручные правки удаляются.',pattern:'Схема',tapBead:'Коснитесь бисерины, чтобы закрасить её выбранным ниже цветом.',palH:'Цвета и материалы',recolor:'Изменить выбранный цвет',addcol:'+ Новый цвет',rowsH:'Список по рядам',save:'Сохранить схему в Фото',saveHint:'В открывшемся меню нажмите «Сохранить изображение». Если меню не открылось, нажмите и удерживайте картинку ниже и выберите «Добавить в Фото».',total:(n,c)=>`Всего бисерин: ${n}, цветов: ${c}.`,info:(c,r,w,h)=>`${c} × ${r} бисерин, примерно ${w} × ${h} см`,row:'Ряд',col:'Столбец',empty:k=>`пусто ${k}`,pcs:'шт.',eraser:'Ластик',seg1:'Отделяем персонажа, в первый раз это может занять время...',seg2:'Готово. Если выбрана не та часть, коснитесь другого места персонажа.',segErr:'Не удалось отделить персонажа. Используется вся картинка.',outAlt:'Схема из бисера и список цветов'},
 ar:{name:'العربية',title:'نموذج الخرز',sub:'اختر صورة واحصل على نموذج ميوكي ديليكا',pick:'اختر صورة',tapH:'المس الشخصية',tapP:'المس مرة واحدة الشخصية التي تريدها في النموذج. ستُزال الخلفية تلقائيًا.',useAll:'استخدم الصورة كاملة',size:'الحجم',small:'صغير',medium:'متوسط',large:'كبير',more:'إعدادات أخرى',colors:'عدد الألوان:',zoom:'تكبير',outline:'إطار أسود حول الحافة',bg:'إزالة الخلفية السادة',nums:'إظهار الأرقام على الخرز',reset:'عند تغيير أي إعداد يُعاد إنشاء النموذج وتُحذف تعديلاتك اليدوية.',pattern:'النموذج',tapBead:'المس خرزة لتلوينها باللون المختار في الأسفل.',palH:'الألوان والمواد',recolor:'غيّر اللون المختار',addcol:'+ لون جديد',rowsH:'قائمة القراءة صفًا بصف',save:'احفظ النموذج في الصور',saveHint:'في القائمة التي تظهر، المس "حفظ الصورة". إن لم تظهر القائمة، اضغط مطولًا على الصورة في الأسفل واختر "إضافة إلى الصور".',total:(n,c)=>`المجموع ${n} خرزة، ${c} ألوان.`,info:(c,r,w,h)=>`${c} × ${r} خرزة، حوالي ${w} × ${h} سم`,row:'صف',col:'عمود',empty:k=>`فارغ ${k}`,pcs:'قطعة',eraser:'ممحاة',seg1:'جارٍ فصل الشخصية، قد تستغرق المرة الأولى بعض الوقت...',seg2:'تم. إن اختير الجزء الخطأ، المس مكانًا آخر من الشخصية.',segErr:'تعذّر فصل الشخصية. تُستخدم الصورة كاملة.',outAlt:'نموذج الخرز وقائمة الألوان'}};
-const NEWT={undo:['Geri al','Undo','Deshacer','Desfazer','Annuler','Rückgängig','Annulla','Отменить','تراجع'],
+const NEWT={mirror:['Ayna','Mirror','Espejo','Espelho','Miroir','Spiegeln','Specchio','Зеркало','مرآة'],
+backup:['Yedekle','Back up','Copia de seguridad','Fazer backup','Sauvegarder','Sichern','Backup','Резервная копия','نسخ احتياطي'],
+restore:['Yedekten yükle','Restore backup','Restaurar copia','Restaurar backup','Restaurer','Wiederherstellen','Ripristina','Восстановить','استعادة'],
+rename:['Ad ver','Rename','Renombrar','Renomear','Renommer','Umbenennen','Rinomina','Переименовать','إعادة تسمية'],
+nameQ:['Projenin adı:','Project name:','Nombre del proyecto:','Nome do projeto:','Nom du projet :','Projektname:','Nome del progetto:','Название проекта:','اسم المشروع:'],
+undo:['Geri al','Undo','Deshacer','Desfazer','Annuler','Rückgängig','Annulla','Отменить','تراجع'],
 faceOpt:['Yüzü düzelt (göz, ağız, ten)','Fix the face (eyes, mouth, skin)','Corregir la cara (ojos, boca, piel)','Corrigir o rosto (olhos, boca, pele)','Corriger le visage (yeux, bouche, peau)','Gesicht verbessern (Augen, Mund, Haut)','Correggi il viso (occhi, bocca, pelle)','Улучшить лицо (глаза, рот, кожа)','تحسين الوجه (العينان، الفم، البشرة)'],
 projects:['Projelerim','My projects','Mis proyectos','Meus projetos','Mes projets','Meine Projekte','I miei progetti','Мои проекты','مشاريعي'],
 autoSaved:['Şablonlar bu telefonda otomatik kaydedilir.','Patterns are saved automatically on this phone.','Los patrones se guardan automáticamente en este teléfono.','Os padrões são salvos automaticamente neste telefone.','Les modèles sont enregistrés automatiquement sur ce téléphone.','Vorlagen werden automatisch auf diesem Telefon gespeichert.','Gli schemi vengono salvati automaticamente su questo telefono.','Схемы автоматически сохраняются на этом телефоне.','تُحفظ النماذج تلقائيًا على هذا الهاتف.'],
@@ -179,7 +185,7 @@ function initLang(){let saved=null;try{saved=localStorage.getItem('lang')}catch(
 // Delica 11/0 yaklaşık ölçü (mm). Brick'te boncuk yatık görünür, peyote'de dik.
 const BEAD={brick:{w:1.6,h:1.3},peyote:{w:1.3,h:1.6}};
 const st={stitch:'brick',cols:50,k:12,bg:true,outline:true,face:true,nums:false,zoom:10};
-let img=null,src=null,grid=null,sel=0,srcBox={x0:0,y0:0,w:1,h:1},faces=null,hist=[],curId=null;
+let img=null,src=null,grid=null,sel=0,srcBox={x0:0,y0:0,w:1,h:1},faces=null,hist=[],curId=null,curName='',mirror=false;
 
 const hex=c=>'#'+c.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
 const unhex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
@@ -352,7 +358,7 @@ function renderRows(){
 function renderAll(){draw($('cv'),st.zoom,st.nums);renderPal();renderRows()}
 
 // Olaylar
-function loadImg(s){const im=new Image();im.onload=()=>{img=im;mask=null;faces=null;curId=null;$('cutCard').hidden=false;$('app').hidden=false;drawLasso();makeSrc()};im.src=s}
+function loadImg(s){const im=new Image();im.onload=()=>{img=im;mask=null;faces=null;curId=null;curName='';$('cutCard').hidden=false;$('app').hidden=false;drawLasso();makeSrc()};im.src=s}
 let faceDet=null,mpP=null;
 function getMP(){const u='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/';
   return mpP||(mpP=import(u+'vision_bundle.mjs').then(mp=>({mp,fs:{wasmLoaderPath:u+'wasm/vision_wasm_internal.js',wasmBinaryPath:u+'wasm/vision_wasm_internal.wasm'}})))}
@@ -433,6 +439,9 @@ slider('k','k');slider('zoom','zoom',()=>draw($('cv'),st.zoom,st.nums));
 $('bg').onchange=e=>{st.bg=e.target.checked;build()};
 $('nums').onchange=e=>{st.nums=e.target.checked;draw($('cv'),st.zoom,st.nums)};
 $('rowsBox').ontoggle=renderRows;
+$('mir').onclick=()=>{mirror=!mirror;$('mir').setAttribute('aria-pressed',mirror)};
+const zoomBy=d=>{st.zoom=Math.max(2,Math.min(30,st.zoom+d));$('zoom').value=st.zoom;draw($('cv'),st.zoom,st.nums)};
+$('zi').onclick=()=>zoomBy(2);$('zo').onclick=()=>zoomBy(-2);
 // Araçlar: Dokun (sayfa kayar, tek boncuk boyanır), Parmakla boya (sürükleyerek boyar, sayfa kaymaz), Doldur (aynı renkli bitişik alanı boyar)
 let tool='tap',painting=false;
 function setTool(t){tool=t;[...$('tools').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));$('cv').style.touchAction=t==='draw'?'none':'auto'}
@@ -440,23 +449,26 @@ $('tools').onclick=e=>{const t=e.target.dataset.t;if(t)setTool(t)};
 function cellAtEvent(e){const g=geom(st.zoom),rc=$('cv').getBoundingClientRect(),x=e.clientX-rc.left,y=e.clientY-rc.top;let r,q;
   if(g.br){r=Math.floor(y/g.h);q=Math.floor((x-(r%2?g.w/2:0))/g.w)}else{q=Math.floor(x/g.w);r=Math.floor((y-(q%2?g.h/2:0))/g.h)}
   return r<0||q<0||r>=grid.rows||q>=grid.cols?-1:r*grid.cols+q}
+function mir(i){if(!mirror)return -1;const r=Math.floor(i/grid.cols),q=i%grid.cols;// shortcut: brick'te sağ-sol, peyote'de alt-üst yansıma boncuk sırasına göre (yarım boncuk kayma yok sayılır)
+  return grid.stitch==='brick'?r*grid.cols+grid.cols-1-q:(grid.rows-1-r)*grid.cols+q}
+function paint(i){grid.cells[i]=sel;const j=mir(i);if(j>=0)grid.cells[j]=sel}
 function fillAt(i){const t=grid.cells[i];if(t===sel)return;pushHist();const stk=[i],br=grid.stitch==='brick';
   while(stk.length){const j=stk.pop();if(grid.cells[j]!==t)continue;grid.cells[j]=sel;stk.push(...nbrs(Math.floor(j/grid.cols),j%grid.cols,grid.rows,grid.cols,br))}
   renderAll();autosave()}
 $('cv').onpointerdown=e=>{if(!grid)return;const i=cellAtEvent(e);if(i<0)return;
   if(tool==='fill'){fillAt(i);return}
-  if(tool==='draw'){painting=true;$('cv').setPointerCapture(e.pointerId);pushHist();grid.cells[i]=sel;draw($('cv'),st.zoom,st.nums)}};
-$('cv').onpointermove=e=>{if(!painting)return;const i=cellAtEvent(e);if(i>=0&&grid.cells[i]!==sel){grid.cells[i]=sel;draw($('cv'),st.zoom,st.nums)}};
+  if(tool==='draw'){painting=true;$('cv').setPointerCapture(e.pointerId);pushHist();paint(i);draw($('cv'),st.zoom,st.nums)}};
+$('cv').onpointermove=e=>{if(!painting)return;const i=cellAtEvent(e);if(i>=0&&grid.cells[i]!==sel){paint(i);draw($('cv'),st.zoom,st.nums)}};
 $('cv').onpointerup=$('cv').onpointercancel=()=>{if(!painting)return;painting=false;renderAll();autosave()};
 $('cv').onclick=e=>{if(!grid||tool!=='tap')return;const i=cellAtEvent(e);
-  if(i<0||grid.cells[i]===sel)return;pushHist();grid.cells[i]=sel;renderAll();autosave()};
+  if(i<0||grid.cells[i]===sel)return;pushHist();paint(i);renderAll();autosave()};
 // Boş şablon: eşinin renkli kalemle boyadığı boş boncuk kâğıdının uygulamadaki karşılığı
 const DEFPAL=[[255,255,255],[20,20,24],[200,30,45],[245,200,30],[30,80,180],[40,150,70],[240,130,170],[240,120,30],[120,70,40],[150,150,155],[200,170,80],[110,60,160]];
 let bst='brick';
 $('blank').onclick=()=>{$('blankForm').hidden=!$('blankForm').hidden};
 $('bst').onclick=e=>{const v=e.target.dataset.v;if(!v)return;bst=v;[...$('bst').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))};
 $('blankGo').onclick=()=>{const c=Math.max(3,Math.min(150,Math.round(+$('bw').value)||25)),r=Math.max(3,Math.min(400,Math.round(+$('bh').value)||90));
-  img=null;src=null;mask=null;faces=null;curId=null;hist=[];$('undo').disabled=true;st.stitch=bst;
+  img=null;src=null;mask=null;faces=null;curId=null;curName='';hist=[];$('undo').disabled=true;st.stitch=bst;
   grid={cols:c,rows:r,stitch:bst,cells:new Int16Array(c*r).fill(-1),pal:DEFPAL.map(x=>x.slice()),done:[]};sel=1;
   $('cutCard').hidden=true;$('setCard').hidden=true;$('app').hidden=false;$('out').hidden=true;$('outHint').hidden=true;$('blankForm').hidden=true;
   setTool('draw');fitZoom();renderAll();autosave();$('app').scrollIntoView({behavior:'smooth'})};
@@ -471,15 +483,23 @@ const loadProjects=()=>{try{return JSON.parse(localStorage.getItem(PK))||[]}catc
 function storeProjects(a){try{localStorage.setItem(PK,JSON.stringify(a));return true}catch(e){return false}}
 function autosave(){clearTimeout(saveT);saveT=setTimeout(()=>{if(!grid)return;const b=BEAD[grid.stitch],th=document.createElement('canvas');
   draw(th,Math.max(.5,Math.min(3,104/((grid.cols+.5)*b.w),104/((grid.rows+.5)*b.h))),false,1);
-  const p={id:curId||(curId=Date.now().toString(36)),date:Date.now(),cols:grid.cols,rows:grid.rows,stitch:grid.stitch,cells:Array.from(grid.cells),pal:grid.pal,done:grid.done||[],thumb:th.toDataURL('image/png')};
+  const p={id:curId||(curId=Date.now().toString(36)),name:curName,date:Date.now(),cols:grid.cols,rows:grid.rows,stitch:grid.stitch,cells:Array.from(grid.cells),pal:grid.pal,done:grid.done||[],thumb:th.toDataURL('image/png')};
   let a=loadProjects().filter(x=>x.id!==p.id);a.unshift(p);a=a.slice(0,30);while(a.length&&!storeProjects(a))a.pop();renderProjects()},600)}
+const esc=t=>String(t||'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 function renderProjects(){const a=loadProjects();$('projCard').hidden=!a.length;
-  $('projList').innerHTML=a.map(p=>`<div class="pi"><img src="${p.thumb}" alt=""><div class="grow"><b>${new Date(p.date).toLocaleDateString(L)}</b><div class="muted">${p.cols} × ${p.rows} · ${T('progress',(p.done||[]).length,p.stitch==='brick'?p.rows:p.cols)}</div></div><button data-open="${p.id}">${T('open')}</button><button data-del="${p.id}">${T('del')}</button></div>`).join('')}
-$('projList').onclick=e=>{const o=e.target.dataset.open,d=e.target.dataset.del;
+  $('projList').innerHTML=a.map(p=>`<div class="pi"><img src="${p.thumb}" alt=""><div class="grow"><b>${esc(p.name)||new Date(p.date).toLocaleDateString(L)}</b><div class="muted">${p.cols} × ${p.rows} · ${T('progress',(p.done||[]).length,p.stitch==='brick'?p.rows:p.cols)}</div></div><button data-open="${p.id}">${T('open')}</button><button data-ren="${p.id}">${T('rename')}</button><button data-del="${p.id}">${T('del')}</button></div>`).join('')}
+$('projList').onclick=e=>{const o=e.target.dataset.open,d=e.target.dataset.del,rn=e.target.dataset.ren;
+  if(rn){const a=loadProjects(),p=a.find(x=>x.id===rn);if(!p)return;const v=prompt(T('nameQ'),p.name||'');if(v===null)return;p.name=v.trim().slice(0,40);if(rn===curId)curName=p.name;storeProjects(a);renderProjects();return}
   if(d){if(confirm(T('delQ'))){storeProjects(loadProjects().filter(x=>x.id!==d));if(d===curId)curId=null;renderProjects()}return}
-  const p=o&&loadProjects().find(x=>x.id===o);if(!p)return;curId=p.id;src=null;img=null;hist=[];$('undo').disabled=true;
+  const p=o&&loadProjects().find(x=>x.id===o);if(!p)return;curId=p.id;curName=p.name||'';src=null;img=null;hist=[];$('undo').disabled=true;
   grid={cols:p.cols,rows:p.rows,stitch:p.stitch,cells:Int16Array.from(p.cells),pal:p.pal,done:p.done||[]};st.stitch=p.stitch;sel=0;
   $('cutCard').hidden=true;$('setCard').hidden=true;$('app').hidden=false;$('out').hidden=true;$('outHint').hidden=true;fitZoom();renderAll();$('app').scrollIntoView({behavior:'smooth'})};
+$('bkExp').onclick=()=>{const bl=new Blob([JSON.stringify({miyuki:1,projects:loadProjects()})],{type:'application/json'}),f=new File([bl],'miyuki-yedek.json',{type:'application/json'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(()=>{});return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='miyuki-yedek.json';a.click()};
+$('bkImp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const j=JSON.parse(await f.text()),inc=(j.projects||[]).filter(p=>p&&p.id&&p.cells&&p.pal&&p.cols&&p.rows&&(p.stitch==='brick'||p.stitch==='peyote'));
+    const ids=new Set(inc.map(p=>p.id));storeProjects(inc.concat(loadProjects().filter(x=>!ids.has(x.id))).slice(0,30));renderProjects()}catch(err){alert('?')}};
 $('save').onclick=()=>{
   // sabit boyutta çiz: telefonun ekran keskinliğiyle çarpınca iPhone sınırını aşıp bozuk resim çıkıyordu
   const bd=BEAD[grid.stitch],z=Math.max(4,Math.min(16,2400/((grid.cols+.5)*bd.w),3600/((grid.rows+.5)*bd.h)));
