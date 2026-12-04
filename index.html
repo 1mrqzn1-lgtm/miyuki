@@ -46,6 +46,10 @@ canvas{display:block}
 .chip .dot{width:14px;height:14px}
 #thumb{max-width:120px;max-height:120px;border-radius:8px;display:block;margin-top:8px}
 [hidden]{display:none!important}
+.plist{display:grid;gap:8px;margin-top:10px}
+.pi{display:flex;gap:10px;align-items:center}.pi img{width:52px;height:52px;object-fit:contain;background:#fff;border-radius:6px;flex:none}.pi .grow{flex:1;min-width:0}
+#rows .r.done{opacity:.45}.rb{min-height:34px;padding:4px 10px;font-weight:600}
+button:disabled{opacity:.45}
 body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 </style>
 </head>
@@ -57,6 +61,11 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
     <input id="file" type="file" accept="image/*" hidden>
   </section>
 
+  <section class="card" id="projCard" hidden>
+    <details id="projBox"><summary><b data-i18n="projects">Projelerim</b></summary>
+      <p class="muted" data-i18n="autoSaved">Şablonlar bu telefonda otomatik kaydedilir.</p><div id="projList" class="plist"></div></details>
+  </section>
+
   <section class="card" id="cutCard" hidden>
     <h2 data-i18n="tapH">Karaktere dokun</h2>
     <p id="segMsg" class="muted" data-i18n="tapP">Fotoğrafta şablona girecek karaktere bir kez dokun. Arka plan kendiliğinden silinir.</p>
@@ -65,7 +74,7 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
   </section>
 
   <div id="app" hidden>
-    <section class="card">
+    <section class="card" id="setCard">
       <h2 data-i18n="size">Boyut</h2>
       <div class="row seg" id="size">
         <button data-v="30" aria-pressed="false" data-i18n="small">Küçük</button>
@@ -81,6 +90,7 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
         <input id="k" type="range" min="2" max="30" value="12">
         <label for="zoom" data-i18n="zoom">Yakınlaştır</label>
         <input id="zoom" type="range" min="2" max="30" value="10">
+        <label class="inline"><input id="face" type="checkbox" checked> <span data-i18n="faceOpt">Yüzü düzelt (göz, ağız, ten)</span></label>
         <label class="inline"><input id="outline" type="checkbox" checked> <span data-i18n="outline">Kenara siyah çerçeve</span></label>
         <label class="inline"><input id="bg" type="checkbox" checked> <span data-i18n="bg">Düz arka planı sil</span></label>
         <label class="inline"><input id="nums" type="checkbox"> <span data-i18n="nums">Boncuklarda numara göster</span></label>
@@ -92,6 +102,7 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
       <h2 data-i18n="pattern">Şablon</h2>
       <p id="info" class="muted"></p>
       <p class="muted" data-i18n="tapBead">Bir boncuğa dokun: aşağıda seçili renge boyanır.</p>
+      <div class="row" style="margin-bottom:8px"><button id="undo" disabled data-i18n="undo">Geri al</button></div>
       <div id="wrap"><canvas id="cv"></canvas></div>
     </section>
 
@@ -106,7 +117,7 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
     </section>
 
     <section class="card">
-      <details id="rowsBox"><summary><b data-i18n="rowsH">Sıra sıra okuma listesi</b></summary><div id="rows"></div></details>
+      <details id="rowsBox"><summary><b data-i18n="rowsH">Sıra sıra okuma listesi</b></summary><p id="prog" class="muted"></p><p class="muted" data-i18n="rowTip">Bitirdiğin sıranın adına dokun, işaretlensin.</p><div id="rows"></div></details>
     </section>
 
     <section class="card">
@@ -129,20 +140,30 @@ de:{name:'Deutsch',title:'Perlenvorlage',sub:'Bild wählen, Miyuki-Delica-Vorlag
 it:{name:'Italiano',title:'Schema perline',sub:"Scegli un'immagine, ottieni uno schema Miyuki Delica",pick:'Scegli immagine',tapH:'Tocca il personaggio',tapP:'Tocca una volta il personaggio da mettere nello schema. Lo sfondo viene rimosso automaticamente.',useAll:"Usa tutta l'immagine",size:'Dimensione',small:'Piccolo',medium:'Medio',large:'Grande',more:'Altre impostazioni',colors:'Numero di colori:',zoom:'Zoom',outline:'Bordo nero intorno',bg:'Rimuovi sfondo uniforme',nums:'Mostra numeri sulle perline',reset:"Cambiando un'impostazione lo schema viene rifatto e le modifiche manuali si perdono.",pattern:'Schema',tapBead:'Tocca una perlina per colorarla con il colore scelto sotto.',palH:'Colori e materiali',recolor:'Cambia colore scelto',addcol:'+ Nuovo colore',rowsH:'Lista di lettura fila per fila',save:'Salva schema in Foto',saveHint:'Nel menu che si apre, tocca "Salva immagine". Se il menu non si apre, tieni premuta l\'immagine sotto e scegli "Aggiungi a Foto".',total:(n,c)=>`Totale ${n} perline, ${c} colori.`,info:(c,r,w,h)=>`${c} × ${r} perline, circa ${w} × ${h} cm`,row:'Fila',col:'Colonna',empty:k=>`vuoto ${k}`,pcs:'pz',eraser:'Gomma',seg1:'Separazione del personaggio, la prima volta può richiedere un momento...',seg2:'Fatto. Se è stata scelta la parte sbagliata, tocca un altro punto del personaggio.',segErr:"Impossibile separare il personaggio. Viene usata tutta l'immagine.",outAlt:'Schema di perline e lista colori'},
 ru:{name:'Русский',title:'Схема из бисера',sub:'Выберите картинку и получите схему Miyuki Delica',pick:'Выбрать картинку',tapH:'Коснитесь персонажа',tapP:'Коснитесь один раз персонажа, который должен попасть в схему. Фон удалится автоматически.',useAll:'Использовать всю картинку',size:'Размер',small:'Маленький',medium:'Средний',large:'Большой',more:'Другие настройки',colors:'Количество цветов:',zoom:'Масштаб',outline:'Чёрная обводка по краю',bg:'Удалить однотонный фон',nums:'Показывать номера на бисеринах',reset:'При изменении настройки схема создаётся заново, ручные правки удаляются.',pattern:'Схема',tapBead:'Коснитесь бисерины, чтобы закрасить её выбранным ниже цветом.',palH:'Цвета и материалы',recolor:'Изменить выбранный цвет',addcol:'+ Новый цвет',rowsH:'Список по рядам',save:'Сохранить схему в Фото',saveHint:'В открывшемся меню нажмите «Сохранить изображение». Если меню не открылось, нажмите и удерживайте картинку ниже и выберите «Добавить в Фото».',total:(n,c)=>`Всего бисерин: ${n}, цветов: ${c}.`,info:(c,r,w,h)=>`${c} × ${r} бисерин, примерно ${w} × ${h} см`,row:'Ряд',col:'Столбец',empty:k=>`пусто ${k}`,pcs:'шт.',eraser:'Ластик',seg1:'Отделяем персонажа, в первый раз это может занять время...',seg2:'Готово. Если выбрана не та часть, коснитесь другого места персонажа.',segErr:'Не удалось отделить персонажа. Используется вся картинка.',outAlt:'Схема из бисера и список цветов'},
 ar:{name:'العربية',title:'نموذج الخرز',sub:'اختر صورة واحصل على نموذج ميوكي ديليكا',pick:'اختر صورة',tapH:'المس الشخصية',tapP:'المس مرة واحدة الشخصية التي تريدها في النموذج. ستُزال الخلفية تلقائيًا.',useAll:'استخدم الصورة كاملة',size:'الحجم',small:'صغير',medium:'متوسط',large:'كبير',more:'إعدادات أخرى',colors:'عدد الألوان:',zoom:'تكبير',outline:'إطار أسود حول الحافة',bg:'إزالة الخلفية السادة',nums:'إظهار الأرقام على الخرز',reset:'عند تغيير أي إعداد يُعاد إنشاء النموذج وتُحذف تعديلاتك اليدوية.',pattern:'النموذج',tapBead:'المس خرزة لتلوينها باللون المختار في الأسفل.',palH:'الألوان والمواد',recolor:'غيّر اللون المختار',addcol:'+ لون جديد',rowsH:'قائمة القراءة صفًا بصف',save:'احفظ النموذج في الصور',saveHint:'في القائمة التي تظهر، المس "حفظ الصورة". إن لم تظهر القائمة، اضغط مطولًا على الصورة في الأسفل واختر "إضافة إلى الصور".',total:(n,c)=>`المجموع ${n} خرزة، ${c} ألوان.`,info:(c,r,w,h)=>`${c} × ${r} خرزة، حوالي ${w} × ${h} سم`,row:'صف',col:'عمود',empty:k=>`فارغ ${k}`,pcs:'قطعة',eraser:'ممحاة',seg1:'جارٍ فصل الشخصية، قد تستغرق المرة الأولى بعض الوقت...',seg2:'تم. إن اختير الجزء الخطأ، المس مكانًا آخر من الشخصية.',segErr:'تعذّر فصل الشخصية. تُستخدم الصورة كاملة.',outAlt:'نموذج الخرز وقائمة الألوان'}};
+const NEWT={undo:['Geri al','Undo','Deshacer','Desfazer','Annuler','Rückgängig','Annulla','Отменить','تراجع'],
+faceOpt:['Yüzü düzelt (göz, ağız, ten)','Fix the face (eyes, mouth, skin)','Corregir la cara (ojos, boca, piel)','Corrigir o rosto (olhos, boca, pele)','Corriger le visage (yeux, bouche, peau)','Gesicht verbessern (Augen, Mund, Haut)','Correggi il viso (occhi, bocca, pelle)','Улучшить лицо (глаза, рот, кожа)','تحسين الوجه (العينان، الفم، البشرة)'],
+projects:['Projelerim','My projects','Mis proyectos','Meus projetos','Mes projets','Meine Projekte','I miei progetti','Мои проекты','مشاريعي'],
+autoSaved:['Şablonlar bu telefonda otomatik kaydedilir.','Patterns are saved automatically on this phone.','Los patrones se guardan automáticamente en este teléfono.','Os padrões são salvos automaticamente neste telefone.','Les modèles sont enregistrés automatiquement sur ce téléphone.','Vorlagen werden automatisch auf diesem Telefon gespeichert.','Gli schemi vengono salvati automaticamente su questo telefono.','Схемы автоматически сохраняются на этом телефоне.','تُحفظ النماذج تلقائيًا على هذا الهاتف.'],
+open:['Aç','Open','Abrir','Abrir','Ouvrir','Öffnen','Apri','Открыть','فتح'],
+del:['Sil','Delete','Eliminar','Excluir','Supprimer','Löschen','Elimina','Удалить','حذف'],
+delQ:['Bu proje silinsin mi?','Delete this project?','¿Eliminar este proyecto?','Excluir este projeto?','Supprimer ce projet ?','Dieses Projekt löschen?','Eliminare questo progetto?','Удалить этот проект?','هل تريد حذف هذا المشروع؟'],
+rowTip:['Bitirdiğin sıranın adına dokun, işaretlensin.','Tap a row name to mark it as done.','Toca el nombre de una fila para marcarla como hecha.','Toque no nome de uma linha para marcá-la como feita.',"Touchez le nom d'un rang pour le marquer comme terminé.",'Tippe auf eine Reihe, um sie als fertig zu markieren.','Tocca il nome di una fila per segnarla come completata.','Коснитесь названия ряда, чтобы отметить его готовым.','المس اسم الصف لتعليمه كمكتمل.'],
+progress:[(d,n)=>`${d}/${n} sıra bitti`,(d,n)=>`${d} of ${n} rows done`,(d,n)=>`${d} de ${n} filas hechas`,(d,n)=>`${d} de ${n} linhas feitas`,(d,n)=>`${d} rangs sur ${n} terminés`,(d,n)=>`${d} von ${n} Reihen fertig`,(d,n)=>`${d} file su ${n} completate`,(d,n)=>`Готово рядов: ${d} из ${n}`,(d,n)=>`اكتمل ${d} من ${n} صفوف`]};
+['tr','en','es','pt','fr','de','it','ru','ar'].forEach((l,i)=>{for(const k in NEWT)I18N[l][k]=NEWT[k][i]});
 let L='en';
 const T=(k,...a)=>{const v=I18N[L][k]??I18N.en[k];return typeof v==='function'?v(...a):v};
 function applyLang(l){L=I18N[l]?l:'en';const h=document.documentElement;h.lang=L;h.dir=L==='ar'?'rtl':'ltr';
   document.querySelectorAll('[data-i18n]').forEach(e=>e.textContent=T(e.dataset.i18n));$('out').alt=T('outAlt');$('lang').value=L;
   try{localStorage.setItem('lang',L)}catch(e){}
-  if(typeof grid!=='undefined'&&grid)renderAll()}
+  if(typeof grid!=='undefined'&&grid)renderAll();if(typeof renderProjects==='function')renderProjects()}
 function initLang(){let saved=null;try{saved=localStorage.getItem('lang')}catch(e){}
   const dev=(navigator.languages||[navigator.language||'en']).map(x=>x.slice(0,2).toLowerCase()).find(x=>I18N[x]);
   $('lang').innerHTML=Object.entries(I18N).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('');
   $('lang').onchange=e=>applyLang(e.target.value);applyLang(saved||dev||'en')}
 // Delica 11/0 yaklaşık ölçü (mm). Brick'te boncuk yatık görünür, peyote'de dik.
 const BEAD={brick:{w:1.6,h:1.3},peyote:{w:1.3,h:1.6}};
-const st={stitch:'brick',cols:50,k:12,bg:true,outline:true,nums:false,zoom:10};
-let img=null,src=null,grid=null,sel=0;
+const st={stitch:'brick',cols:50,k:12,bg:true,outline:true,face:true,nums:false,zoom:10};
+let img=null,src=null,grid=null,sel=0,srcBox={x0:0,y0:0,w:1,h:1},faces=null,hist=[],curId=null;
 
 const hex=c=>'#'+c.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
 const unhex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
@@ -229,33 +250,67 @@ function build(){
   keep.forEach((i,n)=>cells[i]=km.assign[n]);
   cleanup(cells,km.cent,rows,cols,st.stitch==='brick');
   km.cent=km.cent.map(lab2rgb);
-  if(st.outline&&keep.length){// figürün dışına bir sıra koyu boncuk
-    let oi=km.cent.findIndex(c=>lum(c)<40);if(oi<0){km.cent.push([22,22,26]);oi=km.cent.length-1}
+  if(st.face&&faces&&faceDet)try{faceFix(px,cells,km.cent,cols,rows)}catch(e){console.error(e)}
+  if(st.outline&&keep.length){// figürün dışına bir sıra siyah boncuk
+    let oi=km.cent.findIndex(c=>Math.max(...c)<50);if(oi<0){km.cent.push([22,22,26]);oi=km.cent.length-1}
     const ring=[];for(let i=0;i<cells.length;i++){if(cells[i]>=0)continue;const r=Math.floor(i/cols),q=i%cols;
       if([[r-1,q],[r+1,q],[r,q-1],[r,q+1]].some(([rr,qq])=>rr>=0&&qq>=0&&rr<rows&&qq<cols&&cells[rr*cols+qq]>=0))ring.push(i)}
     ring.forEach(i=>cells[i]=oi)}
   // temizlikten sonra hiç kullanılmayan renkleri listeden çıkar
   const used=[...new Set(cells)].filter(v=>v>=0).sort((a,b)=>a-b),map=new Map(used.map((v,j)=>[v,j]));
   cells.forEach((v,i)=>{if(v>=0)cells[i]=map.get(v)});
-  grid={cols,rows,stitch:st.stitch,cells,pal:used.map(v=>km.cent[v])};sel=0;
-  // şablon ekrana sığsın
-  const ww=$('wrap').clientWidth;st.zoom=ww>0?Math.max(2,Math.min(30,Math.floor((ww-2)/((cols+.5)*b.w)))):10;$('zoom').value=st.zoom;
-  renderAll();
+  grid={cols,rows,stitch:st.stitch,cells,pal:used.map(v=>km.cent[v]),done:[]};sel=0;hist=[];$('undo').disabled=true;
+  $('out').hidden=true;$('outHint').hidden=true;$('setCard').hidden=false;
+  fitZoom();renderAll();autosave();
+}
+// şablon ekrana sığsın
+function fitZoom(){const b=BEAD[grid.stitch],ww=$('wrap').clientWidth;st.zoom=ww>0?Math.max(2,Math.min(30,Math.floor((ww-2)/((grid.cols+.5)*b.w)))):10;$('zoom').value=st.zoom}
+
+// Yüz düzeltme: MediaPipe yüz noktalarıyla ten tek renk, gözler siyah, ağız kırmızı olur
+function faceFix(px,cells,pal,cols,rows){
+  const br=st.stitch==='brick';
+  const center=i=>{const r=Math.floor(i/cols),q=i%cols;return[srcBox.x0+(q+.5+(br&&r%2?.5:0))/cols*srcBox.w,srcBox.y0+(r+.5+(!br&&q%2?.5:0))/rows*srcBox.h]};
+  const cellAt=(nx,ny)=>{const u=(nx-srcBox.x0)/srcBox.w,v=(ny-srcBox.y0)/srcBox.h;let r,q;
+    if(br){r=Math.floor(v*rows);q=Math.floor(u*cols-(r%2?.5:0))}else{q=Math.floor(u*cols);r=Math.floor(v*rows-(q%2?.5:0))}
+    return r>=0&&q>=0&&r<rows&&q<cols?r*cols+q:-1};
+  const addCol=c=>{const lc=rgb2lab(c),j=pal.findIndex(p=>d2(rgb2lab(p),lc)<36);if(j>=0)return j;pal.push(c);return pal.length-1};
+  const inPoly=(x,y,P)=>{let s=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[xi,yi]=P[i],[xj,yj]=P[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)s=!s}return s};
+  for(const lm of faces){
+    const P=faceDet.OVAL.map(k=>[lm[k].x,lm[k].y]),fc=[];
+    for(let i=0;i<cells.length;i++){if(cells[i]<0)continue;const[x,y]=center(i);if(inPoly(x,y,P))fc.push(i)}
+    if(fc.length<6)continue;// yüz bu boyutta çok küçük
+    const labs=fc.map(i=>rgb2lab(px[i])),med=k=>labs.map(c=>c[k]).sort((a,b)=>a-b)[labs.length>>1],m0=[med(0),med(1),med(2)];
+    let sk=m0.slice();if(Math.hypot(sk[1],sk[2])<12)sk=[Math.max(sk[0],60),14,18];// gölgede gri kalan ten
+    sk[0]=Math.min(92,sk[0]+5);const si=addCol(lab2rgb(sk));
+    fc.forEach((i,n)=>{if(d2(labs[n],m0)<625)cells[i]=si});// sadece tene benzeyenler (saç, atkı, kapüşon kalır)
+    // göz ve ağız: tahmin eğik ya da orantısızsa (yüz kapalı/yarım görünüyorsa) dokunma, fotoğraftaki kalsın
+    const avg=ks=>({x:ks.reduce((a,k)=>a+lm[k].x,0)/ks.length,y:ks.reduce((a,k)=>a+lm[k].y,0)/ks.length});
+    const e1=avg([33,133,159,145]),e2=avg([362,263,386,374]),fw=Math.hypot(lm[234].x-lm[454].x,lm[234].y-lm[454].y),ed=Math.hypot(e2.x-e1.x,e2.y-e1.y);
+    const tilt=Math.abs(Math.atan2(e2.y-e1.y,e2.x-e1.x)*180/Math.PI),ok=(tilt<15||tilt>165)&&ed>fw*.25&&ed<fw*.6;
+    if(!ok)continue;
+    const black=addCol([20,20,24]);
+    for(const e of[e1,e2]){const i=cellAt(e.x,e.y);if(i>=0&&cells[i]>=0)cells[i]=black}
+    const mc=new Set();
+    for(let t=0;t<=1.001;t+=.1){const i=cellAt(lm[61].x+(lm[291].x-lm[61].x)*t,lm[61].y+(lm[291].y-lm[61].y)*t+((lm[13].y+lm[14].y)/2-(lm[61].y+lm[291].y)/2));if(i>=0&&cells[i]>=0)mc.add(i)}
+    const mL=[...mc].map(i=>rgb2lab(px[i])[0]).sort((a,b)=>a-b)[mc.size>>1];
+    if(mc.size&&mL>22){const red=addCol([190,50,64]);mc.forEach(i=>cells[i]=red)}// atkı/maske ile kapalıysa dokunma
+  }
 }
 
 function geom(z){const b=BEAD[grid.stitch];return{w:b.w*z,h:b.h*z,br:grid.stitch==='brick'}}
 function pos(i,g){const r=Math.floor(i/grid.cols),q=i%grid.cols;return[q*g.w+(g.br&&r%2?g.w/2:0),r*g.h+(!g.br&&q%2?g.h/2:0)]}
-function draw(cv,z,nums){
-  const g=geom(z),dpr=window.devicePixelRatio||1;
-  const W=grid.cols*g.w+(g.br?g.w/2:0),H=grid.rows*g.h+(g.br?0:g.h/2);
+function draw(cv,z,nums,fixedDpr){
+  const g=geom(z),W=grid.cols*g.w+(g.br?g.w/2:0),H=grid.rows*g.h+(g.br?0:g.h/2);
+  // iPhone tuval sınırı (~16M piksel): aşınca resim boş/bozuk çıkar
+  const dpr=fixedDpr||Math.min(window.devicePixelRatio||1,Math.sqrt(12e6/(W*H))),done=new Set(grid.done||[]);
   cv.width=Math.ceil(W*dpr);cv.height=Math.ceil(H*dpr);cv.style.width=W+'px';cv.style.height=H+'px';
   const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.fillStyle='#fff';x.fillRect(0,0,W,H);
   x.font=`${Math.round(Math.min(g.w,g.h)*.55)}px system-ui`;x.textAlign='center';x.textBaseline='middle';x.lineWidth=1;
   grid.cells.forEach((p,i)=>{const[X,Y]=pos(i,g);
     if(p<0){x.strokeStyle='#f0ebe4';x.strokeRect(X+.5,Y+.5,g.w-1,g.h-1);return}
-    const c=grid.pal[p];x.fillStyle=hex(c);x.beginPath();x.roundRect(X+.5,Y+.5,g.w-1,g.h-1,Math.min(g.w,g.h)*.2);x.fill();
+    const c=grid.pal[p];x.globalAlpha=done.has(g.br?Math.floor(i/grid.cols):i%grid.cols)?.3:1;x.fillStyle=hex(c);x.beginPath();x.roundRect(X+.5,Y+.5,g.w-1,g.h-1,Math.min(g.w,g.h)*.2);x.fill();
     x.strokeStyle='rgba(0,0,0,.3)';x.stroke();    if(nums&&Math.min(g.w,g.h)>=12){x.fillStyle=lum(c)>140?'#000':'#fff';x.fillText(p+1,X+g.w/2,Y+g.h/2)}});
-  return{W,H};
+  x.globalAlpha=1;return{W,H};
 }
 
 function renderPal(){
@@ -270,23 +325,40 @@ function renderPal(){
   $('info').textContent=T('info',grid.cols,grid.rows,(grid.cols*b.w/10).toFixed(1),(grid.rows*b.h/10).toFixed(1));
 }
 function renderRows(){
+  const br=grid.stitch==='brick',n=br?grid.rows:grid.cols,m=br?grid.cols:grid.rows,out=[],done=grid.done||(grid.done=[]);
+  $('prog').textContent=T('progress',done.length,n);
   if(!$('rowsBox').open)return;
-  const br=grid.stitch==='brick',n=br?grid.rows:grid.cols,m=br?grid.cols:grid.rows,out=[];
   for(let a=0;a<n;a++){const runs=[];
     for(let k=0;k<m;k++){const p=grid.cells[br?a*grid.cols+k:k*grid.cols+a];if(runs.length&&runs.at(-1)[0]===p)runs.at(-1)[1]++;else runs.push([p,1])}
-    out.push(`<div class="r"><b>${T(br?'row':'col')} ${a+1}</b>`+runs.map(([p,k])=>p<0?`<span class="muted">${T('empty',k)}</span>`:`<span class="chip"><span class="dot" style="background:${hex(grid.pal[p])}"></span>${k}×(${p+1})</span>`).join(' ')+'</div>')}
+    const dn=done.includes(a);out.push(`<div class="r${dn?' done':''}"><button class="rb" data-a="${a}">${dn?'✓ ':''}${T(br?'row':'col')} ${a+1}</button>`+runs.map(([p,k])=>p<0?`<span class="muted">${T('empty',k)}</span>`:`<span class="chip"><span class="dot" style="background:${hex(grid.pal[p])}"></span>${k}×(${p+1})</span>`).join(' ')+'</div>')}
   $('rows').innerHTML=out.join('');
 }
 function renderAll(){draw($('cv'),st.zoom,st.nums);renderPal();renderRows()}
 
 // Olaylar
-function loadImg(s){const im=new Image();im.onload=()=>{img=im;mask=null;$('cutCard').hidden=false;$('app').hidden=false;drawLasso();makeSrc()};im.src=s}
+function loadImg(s){const im=new Image();im.onload=()=>{img=im;mask=null;faces=null;curId=null;$('cutCard').hidden=false;$('app').hidden=false;drawLasso();makeSrc()};im.src=s}
+let faceDet=null,mpP=null;
+function getMP(){const u='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/';
+  return mpP||(mpP=import(u+'vision_bundle.mjs').then(mp=>({mp,fs:{wasmLoaderPath:u+'wasm/vision_wasm_internal.js',wasmBinaryPath:u+'wasm/vision_wasm_internal.wasm'}})))}
+async function getFace(){if(faceDet)return faceDet;const{mp,fs}=await getMP();
+  const d=await mp.FaceLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',delegate:'CPU'},runningMode:'IMAGE',numFaces:3});
+  d.OVAL=mp.FaceLandmarker.FACE_LANDMARKS_FACE_OVAL.map(c=>c.start);return faceDet=d}
+// Küçük yüzleri de bulmak için resmi büyükten küçüğe parçalara bölüp yakından tara (ilk bulunan boyutta dur)
+async function detectFaces(){if(faces)return;const me=src,box={...srcBox};// bulunan yüz aynı fotoğrafın her kırpımında geçerli
+  try{const d=await getFace();const W=me.naturalWidth||me.width,H=me.naturalHeight||me.height,b=Math.min(W,H),S=256;
+    const c=document.createElement('canvas');c.width=c.height=S;const cx=c.getContext('2d');
+    for(const s of[Math.max(W,H),b,b*.6,b*.4]){const found=[];
+      for(let ty=0;ty<=Math.max(0,H-s)+1;ty+=s/2)for(let tx=0;tx<=Math.max(0,W-s)+1;tx+=s/2){
+        if(src!==me)return;cx.fillStyle='#808080';cx.fillRect(0,0,S,S);cx.drawImage(me,tx,ty,s,s,0,0,S,S);
+        const r=d.detect(c);for(const lm of r.faceLandmarks||[]){const f=lm.map(p=>({x:box.x0+(tx+p.x*s)/W*box.w,y:box.y0+(ty+p.y*s)/H*box.h}));
+          if(!found.some(g=>Math.abs(g[1].x-f[1].x)<.02&&Math.abs(g[1].y-f[1].y)<.02))found.push(f)}// aynı yüzü iki kez sayma
+        await new Promise(r=>setTimeout(r,0))}
+      if(found.length){faces=found;break}}
+    if(faces&&st.face&&!hist.length&&src===me)build()}catch(e){console.error(e)}}
 // Karakter ayırma: MediaPipe "magic touch" modeli, dokunulan nesneyi maskeler. Dosyalar sayfanın yanında (mp/).
 let seg=null,mask=null;
-async function getSeg(){if(seg)return seg;
-  const mp=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/vision_bundle.mjs');
-  const u='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/wasm/';
-  seg=await mp.InteractiveSegmenterLegacy.createFromOptions({wasmLoaderPath:u+'vision_wasm_internal.js',wasmBinaryPath:u+'vision_wasm_internal.wasm'},
+async function getSeg(){if(seg)return seg;const{mp,fs}=await getMP();
+  seg=await mp.InteractiveSegmenterLegacy.createFromOptions(fs,
     {baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/interactive_segmenter/magic_touch/float32/1/magic_touch.tflite',delegate:'CPU'},outputCategoryMask:true,outputConfidenceMasks:false});
   return seg}
 function baseCanvas(){// büyük fotoğrafları küçült, model hızlı çalışsın
@@ -303,23 +375,26 @@ function keepTapped(m,tx,ty){const keep=new Uint8Array(m.a.length),stk=[ty*m.w+t
     if(x>0)stk.push(i-1);if(x<m.w-1)stk.push(i+1);if(i>=m.w)stk.push(i-m.w);if(i<m.a.length-m.w)stk.push(i+m.w)}
   for(let i=0;i<m.a.length;i++)if(!keep[i]&&m.a[i]===m.fg)m.a[i]=m.fg?0:255}
 function makeSrc(){
-  if(!mask){src=img;build();return}
+  if(!mask){src=img;srcBox={x0:0,y0:0,w:1,h:1};build();detectFaces();return}
   const b=baseCanvas(),W=b.width,H=b.height,bx=b.getContext('2d'),id=bx.getImageData(0,0,W,H);let x0=W,y0=H,x1=0,y1=0;
   for(let Y=0;Y<H;Y++)for(let X=0;X<W;X++){if(inMask(mask,X,Y,W,H)){if(X<x0)x0=X;if(X>x1)x1=X;if(Y<y0)y0=Y;if(Y>y1)y1=Y}else id.data[(Y*W+X)*4+3]=0}
-  if(x1<x0){mask=null;src=img;build();return}
+  if(x1<x0){mask=null;src=img;srcBox={x0:0,y0:0,w:1,h:1};build();detectFaces();return}
   bx.putImageData(id,0,0);const w=x1-x0+1,h=y1-y0+1,pad=Math.round(Math.max(w,h)*.04),c=document.createElement('canvas');
-  c.width=w+2*pad;c.height=h+2*pad;c.getContext('2d').drawImage(b,x0,y0,w,h,pad,pad,w,h);src=c;build();
+  c.width=w+2*pad;c.height=h+2*pad;c.getContext('2d').drawImage(b,x0,y0,w,h,pad,pad,w,h);src=c;
+  srcBox={x0:(x0-pad)/W,y0:(y0-pad)/H,w:c.width/W,h:c.height/H};build();detectFaces();
 }
-$('lasso').onclick=async e=>{const r=$('lasso').getBoundingClientRect(),nx=(e.clientX-r.left)/r.width,ny=(e.clientY-r.top)/r.height;
+let busy=false;
+$('lasso').onclick=async e=>{if(busy)return;busy=true;setTimeout(()=>busy=false,15000);const r=$('lasso').getBoundingClientRect(),nx=(e.clientX-r.left)/r.width,ny=(e.clientY-r.top)/r.height;
   $('segMsg').textContent=T('seg1');
   try{const s=await getSeg();
     s.segment(baseCanvas(),{keypoint:{x:nx,y:ny}},res=>{const m=res.categoryMask,a=m.getAsUint8Array(),w=m.width,h=m.height;
       mask={a:Uint8Array.from(a),w,h,fg:a[Math.min(h-1,Math.floor(ny*h))*w+Math.min(w-1,Math.floor(nx*w))]};// dokunulan noktanın değeri = karakter
       keepTapped(mask,Math.min(w-1,Math.floor(nx*w)),Math.min(h-1,Math.floor(ny*h)));
-      drawLasso();makeSrc();$('segMsg').textContent=T('seg2')});
-  }catch(err){console.error(err);$('segMsg').textContent=T('segErr')}};
+      drawLasso();makeSrc();$('segMsg').textContent=T('seg2');busy=false});
+  }catch(err){console.error(err);busy=false;$('segMsg').textContent=T('segErr')}};
 $('lassoAll').onclick=()=>{mask=null;drawLasso();makeSrc()};
 $('outline').onchange=e=>{st.outline=e.target.checked;build()};
+$('face').onchange=e=>{st.face=e.target.checked;build()};
 $('file').onchange=e=>{const f=e.target.files[0];if(f)loadImg(URL.createObjectURL(f))};
 $('stitch').onclick=e=>{const v=e.target.dataset.v;if(!v)return;st.stitch=v;
   [...$('stitch').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));build()};
@@ -333,11 +408,31 @@ $('nums').onchange=e=>{st.nums=e.target.checked;draw($('cv'),st.zoom,st.nums)};
 $('rowsBox').ontoggle=renderRows;
 $('cv').onclick=e=>{if(!grid)return;const g=geom(st.zoom),rc=$('cv').getBoundingClientRect(),x=e.clientX-rc.left,y=e.clientY-rc.top;let r,q;
   if(g.br){r=Math.floor(y/g.h);q=Math.floor((x-(r%2?g.w/2:0))/g.w)}else{q=Math.floor(x/g.w);r=Math.floor((y-(q%2?g.h/2:0))/g.h)}
-  if(r<0||q<0||r>=grid.rows||q>=grid.cols)return;grid.cells[r*grid.cols+q]=sel;renderAll()};
-$('recolor').onchange=e=>{if(sel>=0){grid.pal[sel]=unhex(e.target.value);renderAll()}};
-$('addcol').onchange=e=>{grid.pal.push(unhex(e.target.value));sel=grid.pal.length-1;renderPal()};
+  if(r<0||q<0||r>=grid.rows||q>=grid.cols||grid.cells[r*grid.cols+q]===sel)return;pushHist();grid.cells[r*grid.cols+q]=sel;renderAll();autosave()};
+$('recolor').onchange=e=>{if(sel>=0){pushHist();grid.pal[sel]=unhex(e.target.value);renderAll();autosave()}};
+$('addcol').onchange=e=>{pushHist();grid.pal.push(unhex(e.target.value));sel=grid.pal.length-1;renderPal();autosave()};
+function pushHist(){hist.push({cells:grid.cells.slice(),pal:grid.pal.map(c=>c.slice()),done:(grid.done||[]).slice()});if(hist.length>50)hist.shift();$('undo').disabled=false}
+$('undo').onclick=()=>{const h=hist.pop();if(!h)return;grid.cells=h.cells;grid.pal=h.pal;grid.done=h.done;if(sel>=grid.pal.length)sel=0;$('undo').disabled=!hist.length;renderAll();autosave()};
+$('rows').onclick=e=>{const b=e.target.closest('.rb');if(!b)return;pushHist();const a=+b.dataset.a,d=grid.done,i=d.indexOf(a);if(i<0)d.push(a);else d.splice(i,1);renderAll();autosave()};
+// Projeler: bu telefonda saklanır (localStorage), en yeni 30 proje
+const PK='miyuki-projects';let saveT=0;
+const loadProjects=()=>{try{return JSON.parse(localStorage.getItem(PK))||[]}catch(e){return[]}};
+function storeProjects(a){try{localStorage.setItem(PK,JSON.stringify(a));return true}catch(e){return false}}
+function autosave(){clearTimeout(saveT);saveT=setTimeout(()=>{if(!grid)return;const b=BEAD[grid.stitch],th=document.createElement('canvas');
+  draw(th,Math.max(.5,Math.min(3,104/((grid.cols+.5)*b.w),104/((grid.rows+.5)*b.h))),false,1);
+  const p={id:curId||(curId=Date.now().toString(36)),date:Date.now(),cols:grid.cols,rows:grid.rows,stitch:grid.stitch,cells:Array.from(grid.cells),pal:grid.pal,done:grid.done||[],thumb:th.toDataURL('image/png')};
+  let a=loadProjects().filter(x=>x.id!==p.id);a.unshift(p);a=a.slice(0,30);while(a.length&&!storeProjects(a))a.pop();renderProjects()},600)}
+function renderProjects(){const a=loadProjects();$('projCard').hidden=!a.length;
+  $('projList').innerHTML=a.map(p=>`<div class="pi"><img src="${p.thumb}" alt=""><div class="grow"><b>${new Date(p.date).toLocaleDateString(L)}</b><div class="muted">${p.cols} × ${p.rows} · ${T('progress',(p.done||[]).length,p.stitch==='brick'?p.rows:p.cols)}</div></div><button data-open="${p.id}">${T('open')}</button><button data-del="${p.id}">${T('del')}</button></div>`).join('')}
+$('projList').onclick=e=>{const o=e.target.dataset.open,d=e.target.dataset.del;
+  if(d){if(confirm(T('delQ'))){storeProjects(loadProjects().filter(x=>x.id!==d));if(d===curId)curId=null;renderProjects()}return}
+  const p=o&&loadProjects().find(x=>x.id===o);if(!p)return;curId=p.id;src=null;img=null;hist=[];$('undo').disabled=true;
+  grid={cols:p.cols,rows:p.rows,stitch:p.stitch,cells:Int16Array.from(p.cells),pal:p.pal,done:p.done||[]};st.stitch=p.stitch;sel=0;
+  $('cutCard').hidden=true;$('setCard').hidden=true;$('app').hidden=false;$('out').hidden=true;$('outHint').hidden=true;fitZoom();renderAll();$('app').scrollIntoView({behavior:'smooth'})};
 $('save').onclick=()=>{
-  const pat=document.createElement('canvas'),{W,H}=draw(pat,16,st.nums),dpr=window.devicePixelRatio||1;
+  // sabit boyutta çiz: telefonun ekran keskinliğiyle çarpınca iPhone sınırını aşıp bozuk resim çıkıyordu
+  const bd=BEAD[grid.stitch],z=Math.max(4,Math.min(16,2400/((grid.cols+.5)*bd.w),3600/((grid.rows+.5)*bd.h)));
+  const pat=document.createElement('canvas'),{W,H}=draw(pat,z,st.nums,1),dpr=1;
   const cnt=grid.pal.map(()=>0);grid.cells.forEach(p=>{if(p>=0)cnt[p]++});
   const used=grid.pal.map((c,j)=>[c,j]).filter(([,j])=>cnt[j]),LH=28,out=document.createElement('canvas');
   const OW=Math.max(W,320)+40,OH=H+60+used.length*LH;out.width=OW*dpr;out.height=OH*dpr;
@@ -359,7 +454,7 @@ $('save').onclick=()=>{
 (()=>{const r=kmeans([[0,0,0],[2,2,2],[255,255,255],[250,250,250]],2).assign;
   console.assert(r[0]===r[1]&&r[2]===r[3]&&r[0]!==r[2],'kmeans hatalı');
   const c=[200,120,40],back=lab2rgb(rgb2lab(c));console.assert(back.every((v,i)=>Math.abs(v-c[i])<=1),'lab hatalı',back);  console.assert(nbrs(1,1,3,3,true).length===6&&nbrs(0,0,3,3,true).length===2,'komşu hatalı')})();
-initLang();
+initLang();renderProjects();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
