@@ -133,11 +133,13 @@ button:active,.btn:active{transform:scale(.97)}
         <button data-v="30" aria-pressed="false" data-i18n="small">Küçük</button>
         <button data-v="50" aria-pressed="true" data-i18n="medium">Orta</button>
         <button data-v="70" aria-pressed="false" data-i18n="large">Büyük</button>
+        <button data-v="100" aria-pressed="false" data-i18n="xlarge">Çok büyük</button>
       </div>
       <div class="row seg" id="style" style="margin-top:8px">
         <button data-v="0" aria-pressed="true" data-i18n="colorful">Renkli</button>
         <button data-v="1" aria-pressed="false" data-i18n="duo">Siyah-beyaz</button>
       </div>
+      <button id="faceZoom" hidden style="margin-top:8px" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.5-4.5M11 8v6M8 11h6"/></svg><span data-i18n="faceZoom">Yüze yakınlaştır</span></button>
       <details style="margin-top:12px"><summary class="muted" data-i18n="more">Diğer ayarlar</summary>
         <div class="row seg" id="stitch" style="margin-top:10px">
           <button data-v="brick" aria-pressed="true">Brick</button>
@@ -198,7 +200,10 @@ de:{name:'Deutsch',title:'Perlenvorlage',sub:'Bild wählen, Miyuki-Delica-Vorlag
 it:{name:'Italiano',title:'Schema perline',sub:"Scegli un'immagine, ottieni uno schema Miyuki Delica",pick:'Scegli immagine',tapH:'Tocca il personaggio',tapP:'Tocca una volta il personaggio da mettere nello schema. Lo sfondo viene rimosso automaticamente.',useAll:"Usa tutta l'immagine",size:'Dimensione',small:'Piccolo',medium:'Medio',large:'Grande',more:'Altre impostazioni',colors:'Numero di colori:',zoom:'Zoom',outline:'Bordo nero intorno',bg:'Rimuovi sfondo uniforme',nums:'Mostra numeri sulle perline',reset:"Cambiando un'impostazione lo schema viene rifatto e le modifiche manuali si perdono.",pattern:'Schema',tapBead:'Tocca una perlina per colorarla con il colore scelto sotto.',palH:'Colori e materiali',recolor:'Cambia colore scelto',addcol:'+ Nuovo colore',rowsH:'Lista di lettura fila per fila',save:'Salva schema in Foto',saveHint:'Nel menu che si apre, tocca "Salva immagine". Se il menu non si apre, tieni premuta l\'immagine sotto e scegli "Aggiungi a Foto".',total:(n,c)=>`Totale ${n} perline, ${c} colori.`,info:(c,r,w,h)=>`${c} × ${r} perline, circa ${w} × ${h} cm`,row:'Fila',col:'Colonna',empty:k=>`vuoto ${k}`,pcs:'pz',eraser:'Gomma',seg1:'Separazione del personaggio, la prima volta può richiedere un momento...',seg2:'Fatto. Se è stata scelta la parte sbagliata, tocca un altro punto del personaggio.',segErr:"Impossibile separare il personaggio. Viene usata tutta l'immagine.",outAlt:'Schema di perline e lista colori'},
 ru:{name:'Русский',title:'Схема из бисера',sub:'Выберите картинку и получите схему Miyuki Delica',pick:'Выбрать картинку',tapH:'Коснитесь персонажа',tapP:'Коснитесь один раз персонажа, который должен попасть в схему. Фон удалится автоматически.',useAll:'Использовать всю картинку',size:'Размер',small:'Маленький',medium:'Средний',large:'Большой',more:'Другие настройки',colors:'Количество цветов:',zoom:'Масштаб',outline:'Чёрная обводка по краю',bg:'Удалить однотонный фон',nums:'Показывать номера на бисеринах',reset:'При изменении настройки схема создаётся заново, ручные правки удаляются.',pattern:'Схема',tapBead:'Коснитесь бисерины, чтобы закрасить её выбранным ниже цветом.',palH:'Цвета и материалы',recolor:'Изменить выбранный цвет',addcol:'+ Новый цвет',rowsH:'Список по рядам',save:'Сохранить схему в Фото',saveHint:'В открывшемся меню нажмите «Сохранить изображение». Если меню не открылось, нажмите и удерживайте картинку ниже и выберите «Добавить в Фото».',total:(n,c)=>`Всего бисерин: ${n}, цветов: ${c}.`,info:(c,r,w,h)=>`${c} × ${r} бисерин, примерно ${w} × ${h} см`,row:'Ряд',col:'Столбец',empty:k=>`пусто ${k}`,pcs:'шт.',eraser:'Ластик',seg1:'Отделяем персонажа, в первый раз это может занять время...',seg2:'Готово. Если выбрана не та часть, коснитесь другого места персонажа.',segErr:'Не удалось отделить персонажа. Используется вся картинка.',outAlt:'Схема из бисера и список цветов'},
 ar:{name:'العربية',title:'نموذج الخرز',sub:'اختر صورة واحصل على نموذج ميوكي ديليكا',pick:'اختر صورة',tapH:'المس الشخصية',tapP:'المس مرة واحدة الشخصية التي تريدها في النموذج. ستُزال الخلفية تلقائيًا.',useAll:'استخدم الصورة كاملة',size:'الحجم',small:'صغير',medium:'متوسط',large:'كبير',more:'إعدادات أخرى',colors:'عدد الألوان:',zoom:'تكبير',outline:'إطار أسود حول الحافة',bg:'إزالة الخلفية السادة',nums:'إظهار الأرقام على الخرز',reset:'عند تغيير أي إعداد يُعاد إنشاء النموذج وتُحذف تعديلاتك اليدوية.',pattern:'النموذج',tapBead:'المس خرزة لتلوينها باللون المختار في الأسفل.',palH:'الألوان والمواد',recolor:'غيّر اللون المختار',addcol:'+ لون جديد',rowsH:'قائمة القراءة صفًا بصف',save:'احفظ النموذج في الصور',saveHint:'في القائمة التي تظهر، المس "حفظ الصورة". إن لم تظهر القائمة، اضغط مطولًا على الصورة في الأسفل واختر "إضافة إلى الصور".',total:(n,c)=>`المجموع ${n} خرزة، ${c} ألوان.`,info:(c,r,w,h)=>`${c} × ${r} خرزة، حوالي ${w} × ${h} سم`,row:'صف',col:'عمود',empty:k=>`فارغ ${k}`,pcs:'قطعة',eraser:'ممحاة',seg1:'جارٍ فصل الشخصية، قد تستغرق المرة الأولى بعض الوقت...',seg2:'تم. إن اختير الجزء الخطأ، المس مكانًا آخر من الشخصية.',segErr:'تعذّر فصل الشخصية. تُستخدم الصورة كاملة.',outAlt:'نموذج الخرز وقائمة الألوان'}};
-const NEWT={iosInst:['Alttaki Paylaş düğmesine (yukarı ok olan kare) dokun, sonra "Ana Ekrana Ekle"yi seç. Safari ve Chrome’da çalışır.','Tap the Share button (square with an up arrow), then choose "Add to Home Screen". Works in Safari and Chrome.','Toca Compartir (cuadro con flecha) y elige "Añadir a pantalla de inicio". Funciona en Safari y Chrome.','Toque em Compartilhar (quadrado com seta) e escolha "Adicionar à Tela de Início". Funciona no Safari e no Chrome.','Touchez Partager (carré avec flèche) puis « Sur l’écran d’accueil ». Fonctionne dans Safari et Chrome.','Tippe auf Teilen (Quadrat mit Pfeil) und wähle „Zum Home-Bildschirm“. Geht in Safari und Chrome.','Tocca Condividi (quadrato con freccia) e scegli "Aggiungi alla schermata Home". Funziona in Safari e Chrome.','Нажмите «Поделиться» (квадрат со стрелкой) и выберите «На экран Домой». Работает в Safari и Chrome.','اضغط زر المشاركة (مربع بسهم) ثم اختر "إضافة إلى الشاشة الرئيسية". يعمل في Safari وChrome.'],
+const NEWT={xlarge:['Çok büyük','Extra large','Muy grande','Muito grande','Très grand','Sehr groß','Molto grande','Очень большой','كبير جداً'],
+faceZoom:['Yüze yakınlaştır','Zoom to face','Acercar a la cara','Aproximar do rosto','Zoom sur le visage','Auf Gesicht zoomen','Zoom sul viso','Приблизить лицо','تكبير الوجه'],
+wholeFig:['Tüm figür','Whole figure','Figura completa','Figura inteira','Figure entière','Ganze Figur','Figura intera','Вся фигура','الشكل كاملاً'],
+iosInst:['Alttaki Paylaş düğmesine (yukarı ok olan kare) dokun, sonra "Ana Ekrana Ekle"yi seç. Safari ve Chrome’da çalışır.','Tap the Share button (square with an up arrow), then choose "Add to Home Screen". Works in Safari and Chrome.','Toca Compartir (cuadro con flecha) y elige "Añadir a pantalla de inicio". Funciona en Safari y Chrome.','Toque em Compartilhar (quadrado com seta) e escolha "Adicionar à Tela de Início". Funciona no Safari e no Chrome.','Touchez Partager (carré avec flèche) puis « Sur l’écran d’accueil ». Fonctionne dans Safari et Chrome.','Tippe auf Teilen (Quadrat mit Pfeil) und wähle „Zum Home-Bildschirm“. Geht in Safari und Chrome.','Tocca Condividi (quadrato con freccia) e scegli "Aggiungi alla schermata Home". Funziona in Safari e Chrome.','Нажмите «Поделиться» (квадрат со стрелкой) и выберите «На экран Домой». Работает в Safari и Chrome.','اضغط زر المشاركة (مربع بسهم) ثم اختر "إضافة إلى الشاشة الرئيسية". يعمل في Safari وChrome.'],
 st1:['Resim seç','Pick a picture','Elige imagen','Escolha a imagem','Choisir une image','Bild wählen','Scegli immagine','Выберите фото','اختر صورة'],
 st2:['Karaktere dokun','Tap the character','Toca el personaje','Toque no personagem','Touchez le personnage','Figur antippen','Tocca il personaggio','Коснитесь персонажа','المس الشخصية'],
 st3:['Şablonu kaydet','Save the pattern','Guarda el patrón','Salve o padrão','Enregistrez le modèle','Vorlage speichern','Salva lo schema','Сохраните схему','احفظ النمط'],
@@ -316,6 +321,8 @@ function borderColor(px,cols,rows,empty){
 }
 
 function build(){
+  $('faceZoom').hidden=!(faces&&faces.length)&&!full;
+  {const f=faces&&faces[0],fwb=f?(Math.max(...f.map(p=>p.x))-Math.min(...f.map(p=>p.x)))/srcBox.w*st.cols:99;$('faceZoom').classList.toggle('primary',!full&&fwb<16)}// yüz 16 boncuktan darsa öner
   if(!src)return;
   const b=BEAD[st.stitch],cols=st.cols;
   const rows=Math.max(1,Math.round(src.height/src.width*cols*b.w/b.h));
@@ -413,16 +420,20 @@ function faceFix(px,cells,pal,cols,rows){
             sh.forEach(i=>cells[i]=shade)}}}}
     // göz ve ağız: tahmin eğik ya da orantısızsa (yüz kapalı/yarım görünüyorsa) dokunma, fotoğraftaki kalsın
     const avg=ks=>({x:ks.reduce((a,k)=>a+lm[k].x,0)/ks.length,y:ks.reduce((a,k)=>a+lm[k].y,0)/ks.length});
-    const e1=avg([33,133,159,145]),e2=avg([362,263,386,374]),fw=Math.hypot(lm[234].x-lm[454].x,lm[234].y-lm[454].y),ed=Math.hypot(e2.x-e1.x,e2.y-e1.y);
-    const tilt=Math.abs(Math.atan2(e2.y-e1.y,e2.x-e1.x)*180/Math.PI),ok=(tilt<15||tilt>165)&&ed>fw*.25&&ed<fw*.6;
+    const e1=avg([33,133,159,145]),e2=avg([362,263,386,374]),ar=(img&&(img.naturalWidth||img.width)/(img.naturalHeight||img.height))||1,/* koordinatlar en ve boyda ayrı ölçekli: açı piksel uzayında */fw=Math.hypot((lm[234].x-lm[454].x)*ar,lm[234].y-lm[454].y),ed=Math.hypot((e2.x-e1.x)*ar,e2.y-e1.y);
+    const tilt=Math.abs(Math.atan2(e2.y-e1.y,(e2.x-e1.x)*ar)*180/Math.PI),ok=(tilt<35||tilt>145)&&ed>fw*.25&&ed<fw*.6;
     if(!ok)continue;
     const inside=ks=>{const Q=ks.map(k=>[lm[k].x,lm[k].y]),o=[];for(let i=0;i<cells.length;i++){if(cells[i]<0)continue;const[x,y]=center(i);if(polyIn(x,y,Q))o.push(i)}return o};
     const black=addCol([20,20,24]);
-    const eyeAt=e=>{const i=cellAt(e.x,e.y);if(i>=0&&cells[i]>=0)cells[i]=black};
-    if(!big){eyeAt(e1);eyeAt(e2)}
+    // göz boyu yüzle büyür: göz genişliğinin ~üçte biri yarıçaplı koyu leke (küçük yüzde 1, ortada 2-3 boncuk)
+    const eyeAt=(e,w)=>{const i0=cellAt(e.x,e.y);if(i0<0)return;const R=Math.max(.55,Math.min(1.3,(w||1)*.33)),set=new Set([i0]);
+      for(let k=0;k<2;k++)for(const i of[...set])nbrs(Math.floor(i/cols),i%cols,rows,cols,md).forEach(j=>set.add(j));
+      for(const i of set){if(cells[i]<0)continue;const[x,y]=center(i);if(i===i0||bd({x,y},e)<=R)cells[i]=black}};
+    const ew1=bd(lm[33],lm[133]),ew2=bd(lm[362],lm[263]);
+    if(!big){eyeAt(e1,ew1);eyeAt(e2,ew2)}
     else[[33,7,163,144,145,153,154,155,133,173,157,158,159,160,161,246],[362,382,381,380,374,373,390,249,263,466,388,387,386,385,384,398]].forEach((ks,n)=>{
-      const ec=n?e2:e1,cs=inside(ks);if(!cs.length){eyeAt(ec);return}
-      if(bd(lm[ks[0]],lm[ks[8]])>=5){/* göz beyazı yalnız göz 5+ boncuksa; küçükte beyaz leke gibi duruyor */const wh=addCol([238,238,238]);cs.forEach(i=>cells[i]=wh);// beyaz + ortada koyu iris
+      const ec=n?e2:e1,cs=inside(ks);if(cs.length<2||Math.min(ew1,ew2)<5){eyeAt(ec,n?ew2:ew1);return}/* iki göz aynı kuralla: biri beyazlı biri beyazsız olmasın */
+      if(Math.min(ew1,ew2)>=5){/* göz beyazı yalnız göz 5+ boncuksa; küçükte beyaz leke gibi duruyor */const wh=addCol([238,238,238]);cs.forEach(i=>cells[i]=wh);// beyaz + ortada koyu iris
         const ir=lm[n?473:468]||ec;let ii=cellAt(ir.x,ir.y);if(!cs.includes(ii))ii=cellAt(ec.x,ec.y);if(ii>=0&&cells[ii]>=0)cells[ii]=black}
       else cs.forEach(i=>cells[i]=black)});
     if(fwB>=18){// kaşlar: 1 boncuk kalın, fotoğraftaki kaş/saç rengi (tenden belirgin koyu)
@@ -511,7 +522,13 @@ async function detectFaces(){if(faces)return;const me=src,box={...srcBox};// bul
         const r=d.detect(c);for(const lm of r.faceLandmarks||[]){const f=lm.map(p=>({x:box.x0+(tx+p.x*s)/W*box.w,y:box.y0+(ty+p.y*s)/H*box.h}));
           if(!found.some(g=>Math.abs(g[1].x-f[1].x)<.02&&Math.abs(g[1].y-f[1].y)<.02))found.push(f)}// aynı yüzü iki kez sayma
         await new Promise(r=>setTimeout(r,0))}
-      if(found.length){faces=found;break}}
+      if(found.length){// ikinci geçiş: her yüzü yakın kırpımda yeniden tara (küçük yüzde ağ eğik/kaymış çıkıyor)
+        faces=[];for(const f of found){const xs=f.map(p=>(p.x-box.x0)/box.w*W),ys=f.map(p=>(p.y-box.y0)/box.h*H),cx0=(Math.min(...xs)+Math.max(...xs))/2,cy0=(Math.min(...ys)+Math.max(...ys))/2,
+            q=Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys))*1.9,tx=cx0-q/2,ty=cy0-q/2;
+          if(src!==me)return;cx.fillStyle='#808080';cx.fillRect(0,0,S,S);cx.drawImage(me,tx,ty,q,q,0,0,S,S);
+          const r=d.detect(c),best=(r.faceLandmarks||[]).sort((a,b)=>Math.hypot(a[1].x-.5,a[1].y-.5)-Math.hypot(b[1].x-.5,b[1].y-.5))[0];
+          faces.push(best?best.map(p=>({x:box.x0+(tx+p.x*q)/W*box.w,y:box.y0+(ty+p.y*q)/H*box.h})):f)}
+        break}}
     if(faces&&st.face&&!hist.length&&src===me)build()}catch(e){console.error(e)}}
 // Karakter ayırma: MediaPipe "magic touch" modeli, dokunulan nesneyi maskeler. Dosyalar sayfanın yanında (mp/).
 let seg=null,mask=null;
@@ -543,7 +560,22 @@ function keepTapped(m,tx,ty){const keep=new Uint8Array(m.a.length),stk=[ty*m.w+t
   while(stk.length){const i=stk.pop();if(keep[i]||m.a[i]!==m.fg)continue;keep[i]=1;const x=i%m.w;
     if(x>0)stk.push(i-1);if(x<m.w-1)stk.push(i+1);if(i>=m.w)stk.push(i-m.w);if(i<m.a.length-m.w)stk.push(i+m.w)}
   for(let i=0;i<m.a.length;i++)if(!keep[i]&&m.a[i]===m.fg)m.a[i]=m.fg?0:255}
-function makeSrc(){
+// Yüze yakınlaştır: şablon yalnız baş ve omuzları alır, yüz 2-3 kat fazla boncuk kaplar (göz, ağız okunur)
+let full=null;
+function setFaceZoom(on){const b=$('faceZoom');b.setAttribute('aria-pressed',on);b.querySelector('span').textContent=T(on?'wholeFig':'faceZoom')}
+function faceZoom(){
+  if(full){src=full.src;srcBox=full.box;full=null;setFaceZoom(false);build();return}
+  if(!faces||!faces.length||!src)return;
+  const lm=faces.reduce((a,f)=>{const w=Math.max(...f.map(p=>p.x))-Math.min(...f.map(p=>p.x));return !a||w>a.w?{f,w}:a},null).f;// en büyük yüz
+  const xs=lm.map(p=>p.x),ys=lm.map(p=>p.y),fx0=Math.min(...xs),fx1=Math.max(...xs),fy0=Math.min(...ys),fy1=Math.max(...ys),fw=fx1-fx0,fh=fy1-fy0;
+  const X=v=>Math.round((v-srcBox.x0)/srcBox.w*src.width),Y=v=>Math.round((v-srcBox.y0)/srcBox.h*src.height);
+  const x0=Math.max(0,X(fx0-fw*.5)),x1=Math.min(src.width,X(fx1+fw*.5)),y0=Math.max(0,Y(fy0-fh*.55)),y1=Math.min(src.height,Y(fy1+fh*.6));
+  if(x1-x0<8||y1-y0<8)return;
+  const c=document.createElement('canvas');c.width=x1-x0;c.height=y1-y0;c.getContext('2d').drawImage(src,x0,y0,c.width,c.height,0,0,c.width,c.height);
+  full={src,box:{...srcBox}};
+  srcBox={x0:srcBox.x0+x0/src.width*srcBox.w,y0:srcBox.y0+y0/src.height*srcBox.h,w:c.width/src.width*srcBox.w,h:c.height/src.height*srcBox.h};src=c;setFaceZoom(true);build()}
+$('faceZoom').onclick=faceZoom;
+function makeSrc(){full=null;setFaceZoom(false);
   if(!mask){src=img;srcBox={x0:0,y0:0,w:1,h:1};build();detectFaces();return}
   const b=baseCanvas(),W=b.width,H=b.height,bx=b.getContext('2d'),id=bx.getImageData(0,0,W,H);let x0=W,y0=H,x1=0,y1=0;
   for(let Y=0;Y<H;Y++)for(let X=0;X<W;X++){if(inMask(mask,X,Y,W,H)){if(X<x0)x0=X;if(X>x1)x1=X;if(Y<y0)y0=Y;if(Y>y1)y1=Y}else id.data[(Y*W+X)*4+3]=0}
@@ -646,7 +678,7 @@ $('blank').onclick=()=>{$('blankForm').hidden=!$('blankForm').hidden};
 $('shape').onchange=()=>{$('shapeTxt').hidden=$('shape').value!=='text'};
 $('bst').onclick=e=>{const v=e.target.dataset.v;if(!v)return;bst=v;[...$('bst').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))};
 $('blankGo').onclick=()=>{const c=Math.max(3,Math.min(150,Math.round(+$('bw').value)||25)),r=Math.max(3,Math.min(400,Math.round(+$('bh').value)||90));
-  img=null;src=null;mask=null;faces=null;curId=null;curName='';hist=[];$('undo').disabled=true;st.stitch=bst;
+  img=null;src=null;full=null;mask=null;faces=null;curId=null;curName='';hist=[];$('undo').disabled=true;st.stitch=bst;
   grid={cols:c,rows:r,stitch:bst,cells:$('shape').value?shapeCells($('shape').value,c,r,bst,$('shapeTxt').value):new Int16Array(c*r).fill(-1),pal:DEFPAL.map(x=>x.slice()),done:[]};sel=1;
   $('cutCard').hidden=true;$('setCard').hidden=true;$('app').hidden=false;$('out').hidden=true;$('outHint').hidden=true;$('blankForm').hidden=true;
   setTool('draw');fitZoom();renderAll();autosave();$('app').scrollIntoView({behavior:'smooth'})};
@@ -669,7 +701,7 @@ function renderProjects(){const a=loadProjects();$('projCard').hidden=!a.length;
 $('projList').onclick=e=>{const o=e.target.dataset.open,d=e.target.dataset.del,rn=e.target.dataset.ren;
   if(rn){const a=loadProjects(),p=a.find(x=>x.id===rn);if(!p)return;const v=prompt(T('nameQ'),p.name||'');if(v===null)return;p.name=v.trim().slice(0,40);if(rn===curId)curName=p.name;storeProjects(a);renderProjects();return}
   if(d){if(confirm(T('delQ'))){storeProjects(loadProjects().filter(x=>x.id!==d));if(d===curId)curId=null;renderProjects()}return}
-  const p=o&&loadProjects().find(x=>x.id===o);if(!p)return;curId=p.id;curName=p.name||'';src=null;img=null;hist=[];$('undo').disabled=true;
+  const p=o&&loadProjects().find(x=>x.id===o);if(!p)return;curId=p.id;curName=p.name||'';src=null;full=null;img=null;hist=[];$('undo').disabled=true;
   grid={cols:p.cols,rows:p.rows,stitch:p.stitch,cells:Int16Array.from(p.cells),pal:p.pal,done:p.done||[]};st.stitch=p.stitch;sel=0;
   $('cutCard').hidden=true;$('setCard').hidden=true;$('app').hidden=false;$('out').hidden=true;$('outHint').hidden=true;fitZoom();renderAll();$('app').scrollIntoView({behavior:'smooth'})};
 $('bkExp').onclick=()=>{const bl=new Blob([JSON.stringify({miyuki:1,projects:loadProjects()})],{type:'application/json'}),f=new File([bl],'miyuki-yedek.json',{type:'application/json'});
