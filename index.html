@@ -422,7 +422,7 @@ function faceFix(px,cells,pal,cols,rows){
     if(!big){eyeAt(e1);eyeAt(e2)}
     else[[33,7,163,144,145,153,154,155,133,173,157,158,159,160,161,246],[362,382,381,380,374,373,390,249,263,466,388,387,386,385,384,398]].forEach((ks,n)=>{
       const ec=n?e2:e1,cs=inside(ks);if(!cs.length){eyeAt(ec);return}
-      if(bd(lm[ks[0]],lm[ks[8]])>=3){const wh=addCol([238,238,238]);cs.forEach(i=>cells[i]=wh);// beyaz + ortada koyu iris
+      if(bd(lm[ks[0]],lm[ks[8]])>=5){/* göz beyazı yalnız göz 5+ boncuksa; küçükte beyaz leke gibi duruyor */const wh=addCol([238,238,238]);cs.forEach(i=>cells[i]=wh);// beyaz + ortada koyu iris
         const ir=lm[n?473:468]||ec;let ii=cellAt(ir.x,ir.y);if(!cs.includes(ii))ii=cellAt(ec.x,ec.y);if(ii>=0&&cells[ii]>=0)cells[ii]=black}
       else cs.forEach(i=>cells[i]=black)});
     if(fwB>=18){// kaşlar: 1 boncuk kalın, fotoğraftaki kaş/saç rengi (tenden belirgin koyu)
@@ -434,18 +434,20 @@ function faceFix(px,cells,pal,cols,rows){
       const ns=addCol(lab2rgb([sk[0]-14,sk[1]+4,sk[2]+2]));// burun delikleri: gölge ten
       [98,327].forEach(k=>{const i=cellAt(lm[k].x,lm[k].y);if(i>=0&&fcSet.has(i)&&cells[i]>=0)cells[i]=ns})}
     // ağız: büyük yüzde dış dudak poligonu fotoğraftaki dudak rengiyle dolar; küçükte kısa çizgi (yüzün eğimini izler)
-    const cs=big?inside([61,185,40,39,37,0,267,269,270,409,291,375,321,405,314,17,84,181,91,146]):[];
+    const cs=bd(lm[61],lm[291])>=7?inside([61,185,40,39,37,0,267,269,270,409,291,375,321,405,314,17,84,181,91,146]):[];
     if(cs.length>=2){const inn=new Set(inside([78,191,80,81,82,13,312,311,310,415,308,324,318,402,317,14,87,178,88,95]));
       const ring=cs.filter(i=>!inn.has(i)),src=ring.length>=2?ring:cs,ls=src.map(i=>rgb2lab(px[i])),m3=k=>ls.map(c=>c[k]).sort((a,b)=>a-b)[ls.length>>1];let L=m3(0),A=m3(1),B=m3(2);
       if(L>22){if(Math.hypot(L-sk[0],A-sk[1],B-sk[2])<18){L=sk[0]-16;A=Math.max(A+8,22)}// tene çok yakınsa koyulaştır/kırmızılaştır
         const lip=addCol(lab2rgb([Math.min(L,sk[0]-8),A,B]));cs.forEach(i=>cells[i]=lip);
         // açık ağız: içi parlaksa diş (gülümseme), koyuysa ağız boşluğu; dudak rengi çevrede kalır
-        if(inn.size){const il=[...inn].map(i=>rgb2lab(px[i])[0]).sort((a,b)=>a-b),iL=il[il.length>>1];
+        if(inn.size&&bd(lm[13],lm[14])>=1.5){const il=[...inn].map(i=>rgb2lab(px[i])[0]).sort((a,b)=>a-b),iL=il[il.length>>1];
           const col=iL>sk[0]-5?addCol([242,238,228]):iL<35?addCol([60,22,26]):-1;if(col>=0)inn.forEach(i=>cells[i]=col)}}}
     else{const mc=new Set();
-      for(let t=0;t<=1.001;t+=.1){const i=cellAt(lm[61].x+(lm[291].x-lm[61].x)*t,lm[61].y+(lm[291].y-lm[61].y)*t+((lm[13].y+lm[14].y)/2-(lm[61].y+lm[291].y)/2));if(i>=0&&cells[i]>=0)mc.add(i)}
+      const mid={x:(lm[13].x+lm[14].x)/2,y:(lm[13].y+lm[14].y)/2};// ağız çizgisi köşe-orta-köşe, gülümsemeyi izler
+      for(const[a,c]of[[lm[61],mid],[mid,lm[291]]])for(let t=0;t<=1.001;t+=.1){const i=cellAt(a.x+(c.x-a.x)*t,a.y+(c.y-a.y)*t);if(i>=0&&cells[i]>=0)mc.add(i)}
+      inside([78,191,80,81,82,13,312,311,310,415,308,324,318,402,317,14,87,178,88,95]).forEach(i=>mc.add(i));// küçük ağızda açık ağız içi de koyu (tek beyaz diş boncuğu kalmasın)
       const mL=[...mc].map(i=>rgb2lab(px[i])[0]).sort((a,b)=>a-b)[mc.size>>1];
-      if(mc.size&&mL>22){const red=addCol([190,50,64]);mc.forEach(i=>cells[i]=red)}}// atkı/maske ile kapalıysa dokunma
+      if(mc.size&&mL>22){const red=addCol(lab2rgb([Math.max(18,sk[0]-38),Math.max(sk[1]+16,28),sk[2]+4]));mc.forEach(i=>cells[i]=red)}}// atkı/maske ile kapalıysa dokunma
   }
 }
 function geom(z){const b=BEAD[grid.stitch],s=grid.stitch;return{w:b.w*z,h:b.h*z,br:s==='brick',pey:s==='peyote',hr:s!=='peyote'}}
