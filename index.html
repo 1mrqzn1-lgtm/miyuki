@@ -57,7 +57,7 @@ select,#shapeTxt{font:inherit;padding:8px;border-radius:8px;border:1px solid var
 </style>
 </head>
 <body>
-<header class="row" style="justify-content:space-between"><div><h1 data-i18n="title">Boncuk Şablon</h1><div class="muted" data-i18n="sub">Resim seç, Miyuki Delica şablonu çıksın</div></div><select id="lang" aria-label="Dil / Language" style="font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)"></select></header>
+<header class="row" style="justify-content:space-between"><div><h1 data-i18n="title">Boncuk Şablon</h1><div class="muted" data-i18n="sub">Resim seç, Miyuki Delica şablonu çıksın</div></div><button id="install" class="primary" hidden data-i18n="install" style="margin-right:6px">Uygulamayı yükle</button><select id="lang" aria-label="Dil / Language" style="font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)"></select></header>
 <main>
   <section class="card">
     <label class="btn primary" for="file" style="margin:0" data-i18n="pick">Resim seç</label>
@@ -159,7 +159,9 @@ de:{name:'Deutsch',title:'Perlenvorlage',sub:'Bild wählen, Miyuki-Delica-Vorlag
 it:{name:'Italiano',title:'Schema perline',sub:"Scegli un'immagine, ottieni uno schema Miyuki Delica",pick:'Scegli immagine',tapH:'Tocca il personaggio',tapP:'Tocca una volta il personaggio da mettere nello schema. Lo sfondo viene rimosso automaticamente.',useAll:"Usa tutta l'immagine",size:'Dimensione',small:'Piccolo',medium:'Medio',large:'Grande',more:'Altre impostazioni',colors:'Numero di colori:',zoom:'Zoom',outline:'Bordo nero intorno',bg:'Rimuovi sfondo uniforme',nums:'Mostra numeri sulle perline',reset:"Cambiando un'impostazione lo schema viene rifatto e le modifiche manuali si perdono.",pattern:'Schema',tapBead:'Tocca una perlina per colorarla con il colore scelto sotto.',palH:'Colori e materiali',recolor:'Cambia colore scelto',addcol:'+ Nuovo colore',rowsH:'Lista di lettura fila per fila',save:'Salva schema in Foto',saveHint:'Nel menu che si apre, tocca "Salva immagine". Se il menu non si apre, tieni premuta l\'immagine sotto e scegli "Aggiungi a Foto".',total:(n,c)=>`Totale ${n} perline, ${c} colori.`,info:(c,r,w,h)=>`${c} × ${r} perline, circa ${w} × ${h} cm`,row:'Fila',col:'Colonna',empty:k=>`vuoto ${k}`,pcs:'pz',eraser:'Gomma',seg1:'Separazione del personaggio, la prima volta può richiedere un momento...',seg2:'Fatto. Se è stata scelta la parte sbagliata, tocca un altro punto del personaggio.',segErr:"Impossibile separare il personaggio. Viene usata tutta l'immagine.",outAlt:'Schema di perline e lista colori'},
 ru:{name:'Русский',title:'Схема из бисера',sub:'Выберите картинку и получите схему Miyuki Delica',pick:'Выбрать картинку',tapH:'Коснитесь персонажа',tapP:'Коснитесь один раз персонажа, который должен попасть в схему. Фон удалится автоматически.',useAll:'Использовать всю картинку',size:'Размер',small:'Маленький',medium:'Средний',large:'Большой',more:'Другие настройки',colors:'Количество цветов:',zoom:'Масштаб',outline:'Чёрная обводка по краю',bg:'Удалить однотонный фон',nums:'Показывать номера на бисеринах',reset:'При изменении настройки схема создаётся заново, ручные правки удаляются.',pattern:'Схема',tapBead:'Коснитесь бисерины, чтобы закрасить её выбранным ниже цветом.',palH:'Цвета и материалы',recolor:'Изменить выбранный цвет',addcol:'+ Новый цвет',rowsH:'Список по рядам',save:'Сохранить схему в Фото',saveHint:'В открывшемся меню нажмите «Сохранить изображение». Если меню не открылось, нажмите и удерживайте картинку ниже и выберите «Добавить в Фото».',total:(n,c)=>`Всего бисерин: ${n}, цветов: ${c}.`,info:(c,r,w,h)=>`${c} × ${r} бисерин, примерно ${w} × ${h} см`,row:'Ряд',col:'Столбец',empty:k=>`пусто ${k}`,pcs:'шт.',eraser:'Ластик',seg1:'Отделяем персонажа, в первый раз это может занять время...',seg2:'Готово. Если выбрана не та часть, коснитесь другого места персонажа.',segErr:'Не удалось отделить персонажа. Используется вся картинка.',outAlt:'Схема из бисера и список цветов'},
 ar:{name:'العربية',title:'نموذج الخرز',sub:'اختر صورة واحصل على نموذج ميوكي ديليكا',pick:'اختر صورة',tapH:'المس الشخصية',tapP:'المس مرة واحدة الشخصية التي تريدها في النموذج. ستُزال الخلفية تلقائيًا.',useAll:'استخدم الصورة كاملة',size:'الحجم',small:'صغير',medium:'متوسط',large:'كبير',more:'إعدادات أخرى',colors:'عدد الألوان:',zoom:'تكبير',outline:'إطار أسود حول الحافة',bg:'إزالة الخلفية السادة',nums:'إظهار الأرقام على الخرز',reset:'عند تغيير أي إعداد يُعاد إنشاء النموذج وتُحذف تعديلاتك اليدوية.',pattern:'النموذج',tapBead:'المس خرزة لتلوينها باللون المختار في الأسفل.',palH:'الألوان والمواد',recolor:'غيّر اللون المختار',addcol:'+ لون جديد',rowsH:'قائمة القراءة صفًا بصف',save:'احفظ النموذج في الصور',saveHint:'في القائمة التي تظهر، المس "حفظ الصورة". إن لم تظهر القائمة، اضغط مطولًا على الصورة في الأسفل واختر "إضافة إلى الصور".',total:(n,c)=>`المجموع ${n} خرزة، ${c} ألوان.`,info:(c,r,w,h)=>`${c} × ${r} خرزة، حوالي ${w} × ${h} سم`,row:'صف',col:'عمود',empty:k=>`فارغ ${k}`,pcs:'قطعة',eraser:'ممحاة',seg1:'جارٍ فصل الشخصية، قد تستغرق المرة الأولى بعض الوقت...',seg2:'تم. إن اختير الجزء الخطأ، المس مكانًا آخر من الشخصية.',segErr:'تعذّر فصل الشخصية. تُستخدم الصورة كاملة.',outAlt:'نموذج الخرز وقائمة الألوان'}};
-const NEWT={duo:['Siyah-beyaz','Black & white','Blanco y negro','Preto e branco','Noir et blanc','Schwarz-weiß','Bianco e nero','Чёрно-белый','أبيض وأسود'],
+const NEWT={install:['Uygulamayı yükle','Install app','Instalar app','Instalar app','Installer l’app','App installieren','Installa app','Установить','تثبيت التطبيق'],
+saveHintA:['Resim "İndirilenler" klasörüne kaydedildi, Galeri’de görünür. Görünmezse aşağıdaki resme basılı tutup "Resmi indir" de.','The image was saved to Downloads and shows in your Gallery. If not, long-press the image below and choose "Download image".','La imagen se guardó en Descargas y aparece en la Galería. Si no, mantén pulsada la imagen y elige "Descargar imagen".','A imagem foi salva em Downloads e aparece na Galeria. Se não, toque e segure a imagem e escolha "Baixar imagem".','L’image est enregistrée dans Téléchargements et visible dans la Galerie. Sinon, appuyez longuement sur l’image et choisissez « Télécharger l’image ».','Das Bild wurde unter Downloads gespeichert und erscheint in der Galerie. Sonst lange auf das Bild drücken und „Bild herunterladen“ wählen.','L’immagine è stata salvata in Download e appare in Galleria. Altrimenti tieni premuta l’immagine e scegli "Scarica immagine".','Изображение сохранено в «Загрузки» и видно в Галерее. Если нет, удерживайте изображение и выберите «Скачать изображение».','تم حفظ الصورة في التنزيلات وتظهر في المعرض. إن لم تظهر، اضغط مطولاً على الصورة واختر "تنزيل الصورة".'],
+duo:['Siyah-beyaz','Black & white','Blanco y negro','Preto e branco','Noir et blanc','Schwarz-weiß','Bianco e nero','Чёрно-белый','أبيض وأسود'],
 colorful:['Renkli','Colour','Color','Colorido','Couleur','Farbig','A colori','Цветной','ملوّن'],
 mirror:['Ayna','Mirror','Espejo','Espelho','Miroir','Spiegeln','Specchio','Зеркало','مرآة'],
 backup:['Yedekle','Back up','Copia de seguridad','Fazer backup','Sauvegarder','Sichern','Backup','Резервная копия','نسخ احتياطي'],
@@ -210,6 +212,7 @@ function initLang(){let saved=null;try{saved=localStorage.getItem('lang')}catch(
 // Delica 11/0 yaklaşık ölçü (mm). Brick'te boncuk yatık görünür, peyote'de dik.
 const BEAD={brick:{w:1.6,h:1.3},peyote:{w:1.3,h:1.6},loom:{w:1.6,h:1.3}};// shortcut: loom'da boncuk yatay (delik dikey iplerle), ölçü brick ile aynı 1.6x1.3 alındı; gerçek tezgah aralığı doğrulanmadı
 const nmode=s=>s==='loom'?'loom':s==='brick';// nbrs için: true=brick, false=peyote, 'loom'=kaymasız ızgara
+const isAndroid=/Android/i.test(navigator.userAgent);
 const st={stitch:'brick',cols:50,k:12,bg:true,outline:true,face:true,nums:false,zoom:10,duo:false};
 let img=null,src=null,grid=null,sel=0,srcBox={x0:0,y0:0,w:1,h:1},faces=null,hist=[],curId=null,curName='',mirror=false;
 
@@ -625,7 +628,7 @@ $('projList').onclick=e=>{const o=e.target.dataset.open,d=e.target.dataset.del,r
   grid={cols:p.cols,rows:p.rows,stitch:p.stitch,cells:Int16Array.from(p.cells),pal:p.pal,done:p.done||[]};st.stitch=p.stitch;sel=0;
   $('cutCard').hidden=true;$('setCard').hidden=true;$('app').hidden=false;$('out').hidden=true;$('outHint').hidden=true;fitZoom();renderAll();$('app').scrollIntoView({behavior:'smooth'})};
 $('bkExp').onclick=()=>{const bl=new Blob([JSON.stringify({miyuki:1,projects:loadProjects()})],{type:'application/json'}),f=new File([bl],'miyuki-yedek.json',{type:'application/json'});
-  if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(()=>{});return}
+  if(!isAndroid&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(()=>{});return}
   const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='miyuki-yedek.json';a.click()};
 $('bkImp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   try{const j=JSON.parse(await f.text()),inc=(j.projects||[]).filter(p=>p&&p.id&&p.cells&&p.pal&&p.cols&&p.rows&&(p.stitch==='brick'||p.stitch==='peyote'||p.stitch==='loom'));
@@ -649,14 +652,14 @@ function doSave(share){if(!grid)return;
   used.forEach(([c,j],n)=>{const y=TOP+H+(br?20:30)+n*LH;x.fillStyle=hex(c);x.fillRect(20,y,20,20);x.strokeStyle='#999';x.strokeRect(20,y,20,20);
     x.fillStyle='#000';x.fillText(`${j+1}  ·  ${cnt[j]} ${T('pcs')}  ·  ${hex(c)}`,50,y+10)});
   // Resmi her durumda göster (basılı tutup kaydetmek için), sonra Claude'un indirme izniyle dosya olarak ver
-  $('out').src=out.toDataURL('image/png');$('out').hidden=false;$('outHint').hidden=false;
+  $('out').src=out.toDataURL('image/png');$('out').hidden=false;$('outHint').hidden=false;$('outHint').textContent=T(isAndroid?'saveHintA':'saveHint');
   if(!share){$('out').decode().catch(()=>{}).then(()=>window.print());return}
   // iPhone: paylaşma menüsü açılır, "Resmi Kaydet" galeriye kaydeder. Diğerlerinde dosya iner.
   // dosyayı eşzamanlı üret: Safari paylaşmayı sadece dokunuşun hemen içinde açar
   const bin=atob($('out').src.split(',')[1]),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
   const bl=new Blob([u8],{type:'image/png'}),f=new File([bl],'boncuk-sablon.png',{type:'image/png'});
-  if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(e=>{if(e.name!=='AbortError')$('out').scrollIntoView({behavior:'smooth'})});return}
-  const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='boncuk-sablon.png';a.click();
+  if(!isAndroid&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(e=>{if(e.name!=='AbortError')$('out').scrollIntoView({behavior:'smooth'})});return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='boncuk-sablon-'+Date.now()+'.png';a.click();
 }
 
 // Küçük kendi kendine kontrol
@@ -664,6 +667,10 @@ function doSave(share){if(!grid)return;
   console.assert(r[0]===r[1]&&r[2]===r[3]&&r[0]!==r[2],'kmeans hatalı');
   const c=[200,120,40],back=lab2rgb(rgb2lab(c));console.assert(back.every((v,i)=>Math.abs(v-c[i])<=1),'lab hatalı',back);  console.assert(nbrs(1,1,3,3,true).length===6&&nbrs(0,0,3,3,true).length===2&&nbrs(1,1,3,3,'loom').length===4,'komşu hatalı')})();
 initLang();renderProjects();
+// Android Chrome: "Uygulamayı yükle" düğmesi (ana ekrana gerçek uygulama gibi kurar)
+let instEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('install').hidden=false});
+$('install').onclick=()=>{if(!instEv)return;instEv.prompt();instEv.userChoice.finally(()=>{instEv=null;$('install').hidden=true})};
+addEventListener('appinstalled',()=>{$('install').hidden=true});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
