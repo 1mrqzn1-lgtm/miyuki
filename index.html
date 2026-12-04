@@ -52,17 +52,54 @@ canvas{display:block}
 button:disabled{opacity:.45}
 body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 select,#shapeTxt{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+/* Görünüm: atölye havası. Krem zemin, kobalt-mor-gül başlık, renkli boncuk süsleri */
+:root{--bg:#f7f3ec;--fg:#2a2433;--mut:#776d82;--acc:#3a49c4;--card:#fffdf9;--line:#ebe3d6;--onacc:#fff;--gold:#d9a441}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16131d;--fg:#efe9f5;--mut:#a79fb5;--acc:#9aa6ff;--card:#211d2b;--line:#332d40;--onacc:#14112a;--gold:#e6b85c}}
+header{background:linear-gradient(120deg,#2b3fb3,#6b3fb8 55%,#c2417c);color:#fff;border:0;padding-block:16px 14px}
+header .muted{color:#ffffffd0}
+header h1{font-size:1.3rem;letter-spacing:.2px}
+header select{background:#ffffff26!important;color:#fff!important;border-color:#ffffff55!important}
+header select option{color:#222}
+.brand{display:flex;gap:12px;align-items:center}.brand img{width:44px;height:44px;border-radius:12px;box-shadow:0 2px 8px #0003}
+.beads{height:12px;margin:0;background:linear-gradient(90deg,#e54b6b,#f4b740,#3bb273,#2b8fd6,#7b5cd6,#e54b6b);
+  -webkit-mask:radial-gradient(circle 4.5px at 8px 6px,#000 95%,#0000) 0 0/16px 12px;mask:radial-gradient(circle 4.5px at 8px 6px,#000 95%,#0000) 0 0/16px 12px}
+main{padding-block:16px 48px}
+.card{border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 1px 2px #0000000a,0 8px 24px #2a243312}
+h2{display:flex;align-items:center;gap:8px;font-size:1.05rem}
+h2::before,summary b::before{content:'';width:15px;height:12px;border-radius:4px;background:var(--dot,var(--gold));flex:none;display:inline-block;margin-right:8px;vertical-align:-1px}
+summary b::before{margin-right:6px}
+main>section:nth-of-type(2){--dot:#3bb273}main>section:nth-of-type(3){--dot:#e54b6b}
+#app>section:nth-of-type(1){--dot:#2b8fd6}#app>section:nth-of-type(2){--dot:#f4b740}#app>section:nth-of-type(3){--dot:#7b5cd6}#app>section:nth-of-type(4){--dot:#3bb273}
+button,.btn{border-radius:999px;padding:10px 16px;transition:transform .08s,box-shadow .15s}
+button:active,.btn:active{transform:scale(.97)}
+.primary{background:linear-gradient(135deg,#3a49c4,#7b3fb8)!important;color:#fff!important;border-color:transparent!important;box-shadow:0 4px 14px #3a49c440;font-weight:600}
+.seg{background:var(--bg);padding:4px;border-radius:16px;gap:4px;border:1px solid var(--line)}
+.seg button{border:0;background:transparent;min-height:40px;border-radius:12px}
+.seg button[aria-pressed=true],#mir[aria-pressed=true]{background:var(--acc);color:var(--onacc);border-color:var(--acc);box-shadow:0 2px 8px #0002}
+#wrap{border-radius:14px;box-shadow:inset 0 0 0 1px var(--line)}
+.hero{text-align:center;padding:20px 16px 18px;background:radial-gradient(120% 90% at 50% 0%,#f4b74022,transparent 60%),var(--card)}
+#heroArt svg{width:116px;height:auto;margin:2px auto 6px;display:block;filter:drop-shadow(0 4px 8px #0002)}
+.hero .big{justify-content:center;font-size:1.08rem;min-height:52px;width:100%;max-width:340px}
+.hero #blank{width:100%;max-width:340px;justify-content:center}
+.steps{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin:6px 0 14px;padding:0;list-style:none;font-size:.85rem;color:var(--mut)}
+.steps li{display:flex;align-items:center;gap:6px}.steps li::before{counter-increment:st;content:counter(st);width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#2a2433;font-weight:700;font-size:.8rem}
+.steps{counter-reset:st}
+#blankForm{text-align:left;max-width:420px;margin-inline:auto}
+.sw{border-radius:999px}
 /* Yazdır: yalnız numaralı şablon resmi (renk listesi resmin içinde) tek sayfaya basılır */
 @media print{body *{visibility:hidden}#out,#out *{visibility:visible}#out{position:absolute;left:0;top:0;width:100%;max-height:98vh;object-fit:contain;border:0;margin:0}}
 </style>
 </head>
 <body>
-<header class="row" style="justify-content:space-between"><div><h1 data-i18n="title">Boncuk Şablon</h1><div class="muted" data-i18n="sub">Resim seç, Miyuki Delica şablonu çıksın</div></div><button id="install" class="primary" hidden data-i18n="install" style="margin-right:6px">Uygulamayı yükle</button><select id="lang" aria-label="Dil / Language" style="font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)"></select></header>
+<header class="row" style="justify-content:space-between"><div class="brand"><img src="icon-192.png" alt=""><div><h1 data-i18n="title">Boncuk Şablon</h1><div class="muted" data-i18n="sub">Resim seç, Miyuki Delica şablonu çıksın</div></div></div><button id="install" class="primary" hidden data-i18n="install" style="margin-right:6px">Uygulamayı yükle</button><select id="lang" aria-label="Dil / Language" style="font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)"></select></header>
+<div class="beads" aria-hidden="true"></div>
 <main>
-  <section class="card">
-    <label class="btn primary" for="file" style="margin:0" data-i18n="pick">Resim seç</label>
+  <section class="card hero">
+    <div id="heroArt" aria-hidden="true"></div>
+    <ol class="steps"><li data-i18n="st1">Resim seç</li><li data-i18n="st2">Karaktere dokun</li><li data-i18n="st3">Şablonu kaydet</li></ol>
+    <label class="btn primary big" for="file" style="margin:0 auto"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><span data-i18n="pick">Resim seç</span></label>
     <input id="file" type="file" accept="image/*" hidden>
-    <button id="blank" style="margin-top:10px" data-i18n="blank">Boş şablon (elle çiz)</button>
+    <br><button id="blank" style="margin-top:10px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9h18M3 15h18M9 3v6M15 9v6M9 15v6"/><rect x="3" y="3" width="18" height="18" rx="3"/></svg><span data-i18n="blank">Boş şablon (elle çiz)</span></button>
     <div id="blankForm" hidden style="margin-top:10px">
       <div class="row">
         <label style="margin:0"><span data-i18n="bw">En (boncuk)</span><br><input id="bw" type="number" min="3" max="150" value="25" inputmode="numeric" style="font:inherit;width:6em;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)"></label>
@@ -159,7 +196,10 @@ de:{name:'Deutsch',title:'Perlenvorlage',sub:'Bild wählen, Miyuki-Delica-Vorlag
 it:{name:'Italiano',title:'Schema perline',sub:"Scegli un'immagine, ottieni uno schema Miyuki Delica",pick:'Scegli immagine',tapH:'Tocca il personaggio',tapP:'Tocca una volta il personaggio da mettere nello schema. Lo sfondo viene rimosso automaticamente.',useAll:"Usa tutta l'immagine",size:'Dimensione',small:'Piccolo',medium:'Medio',large:'Grande',more:'Altre impostazioni',colors:'Numero di colori:',zoom:'Zoom',outline:'Bordo nero intorno',bg:'Rimuovi sfondo uniforme',nums:'Mostra numeri sulle perline',reset:"Cambiando un'impostazione lo schema viene rifatto e le modifiche manuali si perdono.",pattern:'Schema',tapBead:'Tocca una perlina per colorarla con il colore scelto sotto.',palH:'Colori e materiali',recolor:'Cambia colore scelto',addcol:'+ Nuovo colore',rowsH:'Lista di lettura fila per fila',save:'Salva schema in Foto',saveHint:'Nel menu che si apre, tocca "Salva immagine". Se il menu non si apre, tieni premuta l\'immagine sotto e scegli "Aggiungi a Foto".',total:(n,c)=>`Totale ${n} perline, ${c} colori.`,info:(c,r,w,h)=>`${c} × ${r} perline, circa ${w} × ${h} cm`,row:'Fila',col:'Colonna',empty:k=>`vuoto ${k}`,pcs:'pz',eraser:'Gomma',seg1:'Separazione del personaggio, la prima volta può richiedere un momento...',seg2:'Fatto. Se è stata scelta la parte sbagliata, tocca un altro punto del personaggio.',segErr:"Impossibile separare il personaggio. Viene usata tutta l'immagine.",outAlt:'Schema di perline e lista colori'},
 ru:{name:'Русский',title:'Схема из бисера',sub:'Выберите картинку и получите схему Miyuki Delica',pick:'Выбрать картинку',tapH:'Коснитесь персонажа',tapP:'Коснитесь один раз персонажа, который должен попасть в схему. Фон удалится автоматически.',useAll:'Использовать всю картинку',size:'Размер',small:'Маленький',medium:'Средний',large:'Большой',more:'Другие настройки',colors:'Количество цветов:',zoom:'Масштаб',outline:'Чёрная обводка по краю',bg:'Удалить однотонный фон',nums:'Показывать номера на бисеринах',reset:'При изменении настройки схема создаётся заново, ручные правки удаляются.',pattern:'Схема',tapBead:'Коснитесь бисерины, чтобы закрасить её выбранным ниже цветом.',palH:'Цвета и материалы',recolor:'Изменить выбранный цвет',addcol:'+ Новый цвет',rowsH:'Список по рядам',save:'Сохранить схему в Фото',saveHint:'В открывшемся меню нажмите «Сохранить изображение». Если меню не открылось, нажмите и удерживайте картинку ниже и выберите «Добавить в Фото».',total:(n,c)=>`Всего бисерин: ${n}, цветов: ${c}.`,info:(c,r,w,h)=>`${c} × ${r} бисерин, примерно ${w} × ${h} см`,row:'Ряд',col:'Столбец',empty:k=>`пусто ${k}`,pcs:'шт.',eraser:'Ластик',seg1:'Отделяем персонажа, в первый раз это может занять время...',seg2:'Готово. Если выбрана не та часть, коснитесь другого места персонажа.',segErr:'Не удалось отделить персонажа. Используется вся картинка.',outAlt:'Схема из бисера и список цветов'},
 ar:{name:'العربية',title:'نموذج الخرز',sub:'اختر صورة واحصل على نموذج ميوكي ديليكا',pick:'اختر صورة',tapH:'المس الشخصية',tapP:'المس مرة واحدة الشخصية التي تريدها في النموذج. ستُزال الخلفية تلقائيًا.',useAll:'استخدم الصورة كاملة',size:'الحجم',small:'صغير',medium:'متوسط',large:'كبير',more:'إعدادات أخرى',colors:'عدد الألوان:',zoom:'تكبير',outline:'إطار أسود حول الحافة',bg:'إزالة الخلفية السادة',nums:'إظهار الأرقام على الخرز',reset:'عند تغيير أي إعداد يُعاد إنشاء النموذج وتُحذف تعديلاتك اليدوية.',pattern:'النموذج',tapBead:'المس خرزة لتلوينها باللون المختار في الأسفل.',palH:'الألوان والمواد',recolor:'غيّر اللون المختار',addcol:'+ لون جديد',rowsH:'قائمة القراءة صفًا بصف',save:'احفظ النموذج في الصور',saveHint:'في القائمة التي تظهر، المس "حفظ الصورة". إن لم تظهر القائمة، اضغط مطولًا على الصورة في الأسفل واختر "إضافة إلى الصور".',total:(n,c)=>`المجموع ${n} خرزة، ${c} ألوان.`,info:(c,r,w,h)=>`${c} × ${r} خرزة، حوالي ${w} × ${h} سم`,row:'صف',col:'عمود',empty:k=>`فارغ ${k}`,pcs:'قطعة',eraser:'ممحاة',seg1:'جارٍ فصل الشخصية، قد تستغرق المرة الأولى بعض الوقت...',seg2:'تم. إن اختير الجزء الخطأ، المس مكانًا آخر من الشخصية.',segErr:'تعذّر فصل الشخصية. تُستخدم الصورة كاملة.',outAlt:'نموذج الخرز وقائمة الألوان'}};
-const NEWT={install:['Uygulamayı yükle','Install app','Instalar app','Instalar app','Installer l’app','App installieren','Installa app','Установить','تثبيت التطبيق'],
+const NEWT={st1:['Resim seç','Pick a picture','Elige imagen','Escolha a imagem','Choisir une image','Bild wählen','Scegli immagine','Выберите фото','اختر صورة'],
+st2:['Karaktere dokun','Tap the character','Toca el personaje','Toque no personagem','Touchez le personnage','Figur antippen','Tocca il personaggio','Коснитесь персонажа','المس الشخصية'],
+st3:['Şablonu kaydet','Save the pattern','Guarda el patrón','Salve o padrão','Enregistrez le modèle','Vorlage speichern','Salva lo schema','Сохраните схему','احفظ النمط'],
+install:['Uygulamayı yükle','Install app','Instalar app','Instalar app','Installer l’app','App installieren','Installa app','Установить','تثبيت التطبيق'],
 saveHintA:['Resim "İndirilenler" klasörüne kaydedildi, Galeri’de görünür. Görünmezse aşağıdaki resme basılı tutup "Resmi indir" de.','The image was saved to Downloads and shows in your Gallery. If not, long-press the image below and choose "Download image".','La imagen se guardó en Descargas y aparece en la Galería. Si no, mantén pulsada la imagen y elige "Descargar imagen".','A imagem foi salva em Downloads e aparece na Galeria. Se não, toque e segure a imagem e escolha "Baixar imagem".','L’image est enregistrée dans Téléchargements et visible dans la Galerie. Sinon, appuyez longuement sur l’image et choisissez « Télécharger l’image ».','Das Bild wurde unter Downloads gespeichert und erscheint in der Galerie. Sonst lange auf das Bild drücken und „Bild herunterladen“ wählen.','L’immagine è stata salvata in Download e appare in Galleria. Altrimenti tieni premuta l’immagine e scegli "Scarica immagine".','Изображение сохранено в «Загрузки» и видно в Галерее. Если нет, удерживайте изображение и выберите «Скачать изображение».','تم حفظ الصورة في التنزيلات وتظهر في المعرض. إن لم تظهر، اضغط مطولاً على الصورة واختر "تنزيل الصورة".'],
 duo:['Siyah-beyaz','Black & white','Blanco y negro','Preto e branco','Noir et blanc','Schwarz-weiß','Bianco e nero','Чёрно-белый','أبيض وأسود'],
 colorful:['Renkli','Colour','Color','Colorido','Couleur','Farbig','A colori','Цветной','ملوّن'],
@@ -671,6 +711,10 @@ initLang();renderProjects();
 let instEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('install').hidden=false});
 $('install').onclick=()=>{if(!instEv)return;instEv.prompt();instEv.userChoice.finally(()=>{instEv=null;$('install').hidden=true})};
 addEventListener('appinstalled',()=>{$('install').hidden=true});
+// Karşılama süsü: brick dizilişte renkli boncuk kalbi
+{const H=['0110110','1111111','1111111','0111110','0011100','0001000'],C=['#e54b6b','#f06d8a','#f4b740','#e54b6b','#c2417c','#7b3fb8'];let r='';
+ H.forEach((row,y)=>[...row].forEach((v,x)=>{if(v==='1')r+=`<rect x="${x*16+(y%2?8:0)+2}" y="${y*13+2}" width="14" height="11" rx="4" fill="${C[(x+y)%C.length]}"/>`}));
+ $('heroArt').innerHTML=`<svg viewBox="0 0 124 82">${r}</svg>`}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
