@@ -89,6 +89,8 @@ button:active,.btn:active{transform:scale(.97)}
 .sw{border-radius:999px}
 /* Yazdır: yalnız numaralı şablon resmi (renk listesi resmin içinde) tek sayfaya basılır */
 @media print{body *{visibility:hidden}#out,#out *{visibility:visible}#out{position:absolute;left:0;top:0;width:100%;max-height:98vh;object-fit:contain;border:0;margin:0}}
+.ni{font:inherit;width:5.5em;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+#calcOut .chip{margin:2px 0}
 </style>
 </head>
 <body>
@@ -162,7 +164,7 @@ button:active,.btn:active{transform:scale(.97)}
       <h2 data-i18n="pattern">Şablon</h2>
       <p id="info" class="muted"></p>
       <p class="muted" data-i18n="tapBead">Bir boncuğa dokun: aşağıda seçili renge boyanır.</p>
-      <div class="row" style="margin-bottom:8px"><div class="row seg" id="tools"><button data-t="tap" aria-pressed="true" data-i18n="toolTap">Dokun</button><button data-t="draw" aria-pressed="false" data-i18n="toolDraw">Parmakla boya</button><button data-t="fill" aria-pressed="false" data-i18n="toolFill">Doldur</button><button data-t="face" aria-pressed="false" data-i18n="toolFace">Yüz</button><button data-t="text" aria-pressed="false" data-i18n="toolText">Yazı</button></div><button id="undo" disabled data-i18n="undo">Geri al</button><button id="mir" aria-pressed="false" data-i18n="mirror">Ayna</button><div class="row seg" id="faceKinds" hidden><button data-k="eye" aria-pressed="true" data-i18n="fEye">Göz</button><button data-k="mouth" aria-pressed="false" data-i18n="fMouth">Ağız</button><button data-k="brow" aria-pressed="false" data-i18n="fBrow">Kaş</button></div><button id="zo" data-aria="zoomOut" aria-label="-">−</button><button id="zi" data-aria="zoomIn" aria-label="+">+</button></div>
+      <div class="row" style="margin-bottom:8px"><div class="row seg" id="tools"><button data-t="tap" aria-pressed="true" data-i18n="toolTap">Dokun</button><button data-t="draw" aria-pressed="false" data-i18n="toolDraw">Parmakla boya</button><button data-t="fill" aria-pressed="false" data-i18n="toolFill">Doldur</button><button data-t="face" aria-pressed="false" data-i18n="toolFace">Yüz</button><button data-t="text" aria-pressed="false" data-i18n="toolText">Yazı</button></div><button id="undo" disabled data-i18n="undo">Geri al</button><button id="redo" disabled data-i18n="redo">İleri al</button><button id="flipH" data-i18n="flipH">Yatay çevir</button><button id="flipV" data-i18n="flipV">Dikey çevir</button><button id="mir" aria-pressed="false" data-i18n="mirror">Ayna</button><div class="row seg" id="faceKinds" hidden><button data-k="eye" aria-pressed="true" data-i18n="fEye">Göz</button><button data-k="mouth" aria-pressed="false" data-i18n="fMouth">Ağız</button><button data-k="brow" aria-pressed="false" data-i18n="fBrow">Kaş</button></div><button id="zo" data-aria="zoomOut" aria-label="-">−</button><button id="zi" data-aria="zoomIn" aria-label="+">+</button></div>
       <div id="textOpts" hidden style="margin-bottom:8px"><p class="muted" data-i18n="txtTip" style="margin:0 0 6px"></p><p id="txtNote" hidden data-i18n="txtSmall" style="margin:0 0 6px;color:#e0a040"></p><div class="row"><textarea id="txtIn" rows="2" maxlength="80" data-aria="toolText" aria-label="Text" style="font:inherit;flex:1;min-width:10em;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)">Ayşe</textarea><label style="margin:0"><span data-i18n="txtH">Yazı boyu (sıra)</span><br><input id="txtH" type="number" min="5" max="60" value="10" inputmode="numeric" style="font:inherit;width:5em;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)"></label></div></div><div id="wrap"><canvas id="cv" role="img" data-aria="pattern" aria-label="Pattern"></canvas></div>
     </section>
 
@@ -174,6 +176,14 @@ button:active,.btn:active{transform:scale(.97)}
         <label class="btn" style="margin:0"><span data-i18n="addcol">+ Yeni renk</span> <input id="addcol" type="color" value="#ff0000"></label>
       </div>
       <p id="total" class="muted"></p>
+      <details id="calcBox"><summary><b data-i18n="calcH">Boncuk ve maliyet hesabı</b></summary>
+        <p class="muted" data-i18n="calcTip">Kendi boncuğunu ölçüp yaz; ölçü ve fiyat bu telefonda saklanır.</p>
+        <div class="row"><label style="margin:0"><span data-i18n="beadMm">Boncuk eni / boyu (mm)</span><br><input id="cW" class="ni" type="number" step="0.01" min="0.5" max="5" inputmode="decimal"> <input id="cH" class="ni" type="number" step="0.01" min="0.5" max="5" inputmode="decimal"></label>
+        <label style="margin:0"><span data-i18n="waste">Fire payı (%)</span><br><input id="cWaste" class="ni" type="number" min="0" max="100" inputmode="numeric"></label>
+        <label style="margin:0"><span data-i18n="packPrice">Paket fiyatı</span><br><input id="cPrice" class="ni" type="number" step="0.01" min="0" inputmode="decimal"></label>
+        <label style="margin:0"><span data-i18n="packCount">Paketteki boncuk</span><br><input id="cPack" class="ni" type="number" min="0" inputmode="numeric"></label></div>
+        <div id="calcOut"></div>
+      </details>
     </section>
 
     <section class="card">
@@ -250,6 +260,20 @@ txtH:['Yazı boyu (sıra)','Text height (rows)','Altura (filas)','Altura (linhas
 fEye:['Göz','Eye','Ojo','Olho','Œil','Auge','Occhio','Глаз','عين'],
 fMouth:['Ağız','Mouth','Boca','Boca','Bouche','Mund','Bocca','Рот','فم'],
 fBrow:['Kaş','Eyebrow','Ceja','Sobrancelha','Sourcil','Augenbraue','Sopracciglio','Бровь','حاجب'],
+redo:['İleri al','Redo','Rehacer','Refazer','Rétablir','Wiederholen','Ripeti','Вернуть','إعادة'],
+flipH:['Yatay çevir','Flip left-right','Voltear horizontal','Virar horizontal','Retourner horizontal','Horizontal spiegeln','Capovolgi orizz.','Отразить по горизонтали','قلب أفقي'],
+flipV:['Dikey çevir','Flip up-down','Voltear vertical','Virar vertical','Retourner vertical','Vertikal spiegeln','Capovolgi vert.','Отразить по вертикали','قلب عمودي'],
+calcH:['Boncuk ve maliyet hesabı','Bead count and cost','Cuentas y costo','Contas e custo','Perles et coût','Perlen und Kosten','Perline e costo','Бисер и стоимость','الخرز والتكلفة'],
+calcTip:['Kendi boncuğunu ölçüp yaz; ölçü ve fiyat bu telefonda saklanır.','Measure your own beads and enter them; values stay on this phone.','Mide tus cuentas e introdúcelas; se guardan en este teléfono.','Meça suas contas e digite; os valores ficam neste telefone.','Mesure tes perles et saisis-les ; valeurs gardées sur ce téléphone.','Eigene Perlen messen und eingeben; Werte bleiben auf diesem Handy.','Misura le tue perline e inseriscile; i valori restano sul telefono.','Измерь свой бисер и введи; значения хранятся на телефоне.','قِس خرزك وأدخله؛ تُحفظ القيم على هذا الهاتف.'],
+beadMm:['Boncuk eni / boyu (mm)','Bead width / height (mm)','Ancho / alto (mm)','Largura / altura (mm)','Largeur / hauteur (mm)','Breite / Höhe (mm)','Larghezza / altezza (mm)','Ширина / высота (мм)','العرض / الارتفاع (مم)'],
+waste:['Fire payı (%)','Spare (%)','Extra (%)','Extra (%)','Marge (%)','Reserve (%)','Scorta (%)','Запас (%)','احتياط (%)'],
+packPrice:['Paket fiyatı','Pack price','Precio paquete','Preço do pacote','Prix du sachet','Packungspreis','Prezzo confezione','Цена пакета','سعر العبوة'],
+packCount:['Paketteki boncuk','Beads per pack','Cuentas por paquete','Contas por pacote','Perles par sachet','Perlen pro Packung','Perline per confezione','Бисерин в пакете','خرز في العبوة'],
+cPack:['paket','packs','paquetes','pacotes','sachets','Pack.','conf.','пак.','عبوات'],
+cSum:[(t,w,n)=>`Toplam ${t} boncuk, fire ile ${w}, ${n} renk.`,(t,w,n)=>`Total ${t} beads, ${w} with spare, ${n} colors.`,(t,w,n)=>`Total ${t} cuentas, ${w} con extra, ${n} colores.`,(t,w,n)=>`Total ${t} contas, ${w} com extra, ${n} cores.`,(t,w,n)=>`Total ${t} perles, ${w} avec marge, ${n} couleurs.`,(t,w,n)=>`Gesamt ${t} Perlen, ${w} mit Reserve, ${n} Farben.`,(t,w,n)=>`Totale ${t} perline, ${w} con scorta, ${n} colori.`,(t,w,n)=>`Всего ${t} бисерин, с запасом ${w}, цветов: ${n}.`,(t,w,n)=>`المجموع ${t} خرزة، ${w} مع الاحتياط، ${n} ألوان.`],
+cRows:[(n,m)=>`${n} sıra, sırada en çok ${m} boncuk.`,(n,m)=>`${n} rows, up to ${m} beads per row.`,(n,m)=>`${n} filas, hasta ${m} por fila.`,(n,m)=>`${n} linhas, até ${m} por linha.`,(n,m)=>`${n} rangs, jusqu'à ${m} par rang.`,(n,m)=>`${n} Reihen, bis ${m} pro Reihe.`,(n,m)=>`${n} file, fino a ${m} per fila.`,(n,m)=>`${n} рядов, до ${m} в ряду.`,(n,m)=>`${n} صفوف، حتى ${m} في الصف.`],
+cSize:[(w,h)=>`Tahmini ölçü: ${w} × ${h} cm (girdiğin boncuk ölçüsüyle; iplik gerginliği değiştirir).`,(w,h)=>`Estimated size: ${w} × ${h} cm (from your bead size; tension changes it).`,(w,h)=>`Tamaño estimado: ${w} × ${h} cm (según tu medida; la tensión lo cambia).`,(w,h)=>`Tamanho estimado: ${w} × ${h} cm (pela sua medida; a tensão muda).`,(w,h)=>`Taille estimée : ${w} × ${h} cm (selon ta mesure ; la tension change).`,(w,h)=>`Geschätzte Größe: ${w} × ${h} cm (nach deinem Maß; Spannung ändert sie).`,(w,h)=>`Misura stimata: ${w} × ${h} cm (dalla tua misura; la tensione cambia).`,(w,h)=>`Примерный размер: ${w} × ${h} см (по твоему замеру; натяжение влияет).`,(w,h)=>`الحجم التقريبي: ${w} × ${h} سم (حسب قياسك؛ الشد يغيّره).`],
+cCost:[(p,c)=>`Gereken: ${p} paket. Toplam maliyet: ${c}`,(p,c)=>`Needed: ${p} packs. Total cost: ${c}`,(p,c)=>`Necesario: ${p} paquetes. Costo total: ${c}`,(p,c)=>`Necessário: ${p} pacotes. Custo total: ${c}`,(p,c)=>`Il faut : ${p} sachets. Coût total : ${c}`,(p,c)=>`Benötigt: ${p} Packungen. Gesamtkosten: ${c}`,(p,c)=>`Servono: ${p} confezioni. Costo totale: ${c}`,(p,c)=>`Нужно: ${p} пак. Итого: ${c}`,(p,c)=>`المطلوب: ${p} عبوات. التكلفة: ${c}`],
 progress:[(d,n)=>`${d}/${n} sıra bitti`,(d,n)=>`${d} of ${n} rows done`,(d,n)=>`${d} de ${n} filas hechas`,(d,n)=>`${d} de ${n} linhas feitas`,(d,n)=>`${d} rangs sur ${n} terminés`,(d,n)=>`${d} von ${n} Reihen fertig`,(d,n)=>`${d} file su ${n} completate`,(d,n)=>`Готово рядов: ${d} из ${n}`,(d,n)=>`اكتمل ${d} من ${n} صفوف`]};
 ['tr','en','es','pt','fr','de','it','ru','ar'].forEach((l,i)=>{for(const k in NEWT)I18N[l][k]=NEWT[k][i]});
 let L='en';
@@ -267,7 +291,7 @@ const BEAD={brick:{w:1.6,h:1.3},peyote:{w:1.3,h:1.6},loom:{w:1.6,h:1.3}};// shor
 const nmode=s=>s==='loom'?'loom':s==='brick';// nbrs için: true=brick, false=peyote, 'loom'=kaymasız ızgara
 const isAndroid=/Android/i.test(navigator.userAgent);
 const st={stitch:'brick',cols:50,k:12,bg:true,outline:true,face:true,nums:false,zoom:10,duo:false};
-let img=null,src=null,grid=null,sel=0,srcBox={x0:0,y0:0,w:1,h:1},faces=null,hist=[],curId=null,curName='',mirror=false;
+let img=null,src=null,grid=null,sel=0,srcBox={x0:0,y0:0,w:1,h:1},faces=null,hist=[],fut=[],curId=null,curName='',mirror=false;
 
 const hex=c=>'#'+c.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
 const unhex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
@@ -388,7 +412,7 @@ function build(){
   // temizlikten sonra hiç kullanılmayan renkleri listeden çıkar
   const used=[...new Set(cells)].filter(v=>v>=0).sort((a,b)=>a-b),map=new Map(used.map((v,j)=>[v,j]));
   cells.forEach((v,i)=>{if(v>=0)cells[i]=map.get(v)});
-  grid={cols,rows,stitch:st.stitch,cells,pal:used.map(v=>km.cent[v]),done:[]};sel=0;hist=[];$('undo').disabled=true;
+  grid={cols,rows,stitch:st.stitch,cells,pal:used.map(v=>km.cent[v]),done:[]};sel=0;hist=[];fut=[];$('undo').disabled=true;$('redo').disabled=true;
   $('out').hidden=true;$('outHint').hidden=true;$('setCard').hidden=false;
   fitZoom();renderAll();autosave();
 }
@@ -512,7 +536,22 @@ function renderRows(){
     const dn=done.includes(a);out.push(`<div class="r${dn?' done':''}"><button class="rb" data-a="${a}">${dn?'✓ ':''}${T(br?'row':'col')} ${a+1}</button>`+runs.map(([p,k])=>p<0?`<span class="muted">${T('empty',k)}</span>`:`<span class="chip"><span class="dot" style="background:${hex(grid.pal[p])}"></span>${k}×(${p+1})</span>`).join(' ')+'</div>')}
   $('rows').innerHTML=out.join('');
 }
-function renderAll(){draw($('cv'),st.zoom,st.nums);renderPal();renderRows()}
+function renderAll(){draw($('cv'),st.zoom,st.nums);renderPal();renderRows();renderCalc()}
+// Boncuk ve maliyet: yalnız şablon verisinden. Ölçü kullanıcının girdiği boncuk ölçüsüdür (varsayılan tahmin).
+const CK='miyuki-calib',calib=(()=>{try{return JSON.parse(localStorage.getItem(CK))||{}}catch(e){return{}}})();
+function calcData(g,c){const cnt=g.pal.map(()=>0);g.cells.forEach(p=>{if(p>=0)cnt[p]++});
+  const bw=+c.w||1.6,bh=+c.h||1.3,w=g.stitch==='peyote'?[bh,bw]:[bw,bh],waste=Math.max(0,+c.waste||0)/100,pack=+c.pack||0,price=+c.price||0;
+  const byRow=g.stitch!=='peyote',n=byRow?g.rows:g.cols,m=byRow?g.cols:g.rows;
+  const cols=cnt.map((k,j)=>({j,k,kw:Math.ceil(k*(1+waste)),packs:pack?Math.ceil(Math.ceil(k*(1+waste))/pack):0})).filter(x=>x.k);
+  const tot=cols.reduce((a,x)=>a+x.k,0),tw=cols.reduce((a,x)=>a+x.kw,0),packs=cols.reduce((a,x)=>a+x.packs,0);
+  const W=(g.cols*w[0]+(g.stitch==='brick'?w[0]/2:0))/10,H=(g.rows*w[1]+(g.stitch==='peyote'?w[1]/2:0))/10;
+  return{cols,tot,tw,n,m,packs,cost:packs*price,W:W.toFixed(1),H:H.toFixed(1)}}
+function renderCalc(){if(!$('calcBox').open||!grid)return;const c=calcData(grid,calib);
+  $('calcOut').innerHTML=`<p>${T('cSum',c.tot,c.tw,c.cols.length)}<br>${T('cRows',c.n,c.m)}<br>${T('cSize',c.W,c.H)}${calib.pack?'<br>'+T('cCost',c.packs,(c.cost).toFixed(2)):''}</p>`+
+    c.cols.map(x=>`<div class="chip"><span class="dot" style="background:${hex(grid.pal[x.j])}"></span>${x.j+1}: ${x.k} → ${x.kw} ${T('pcs')}${calib.pack?' · '+x.packs+' '+T('cPack'):''}</div>`).join(' ')}
+[['cW','w',1.6],['cH','h',1.3],['cWaste','waste',10],['cPrice','price',''],['cPack','pack','']].forEach(([id,k,d])=>{if(calib[k]===undefined)calib[k]=d;$(id).value=calib[k];
+  $(id).oninput=e=>{calib[k]=e.target.value;try{localStorage.setItem(CK,JSON.stringify(calib))}catch(er){}renderCalc()}});
+$('calcBox').ontoggle=renderCalc;
 
 // Olaylar
 function loadImg(s){const im=new Image();im.onload=()=>{img=im;mask=null;faces=null;curId=null;curName='';$('cutCard').hidden=false;$('app').hidden=false;drawLasso();makeSrc()};im.src=s}
@@ -643,7 +682,7 @@ function pinchStep(){pinchRaf=0;if(!pinch)return;const cv=$('cv'),w=$('wrap'),z0
   st.zoom=z;$('zoom').value=Math.round(z);draw(cv,z,st.nums);
   const r2=cv.getBoundingClientRect();w.scrollLeft+=r2.left+ux*z-pinch.mx;w.scrollTop+=r2.top+uy*z-pinch.my}
 $('cv').onpointerdown=e=>{if(!grid)return;ptrs.set(e.pointerId,[e.clientX,e.clientY]);
-  if(ptrs.size===2){if(painting){painting=false;const h=hist.pop();if(h)grid.cells=h.cells;$('undo').disabled=!hist.length;}
+  if(ptrs.size===2){if(painting){painting=false;const h=hist.pop();if(h)grid.cells=h.cells;$('undo').disabled=!hist.length;$('redo').disabled=true;}
     const[d,mx,my]=pdist();pinch={d,z:st.zoom,z1:st.zoom,mx,my};return}
   if(ptrs.size>2||pinch)return;const i=cellAtEvent(e);if(i<0)return;
   if(tool==='fill'){fillAt(i);return}
@@ -714,22 +753,34 @@ $('blank').onclick=()=>{$('blankForm').hidden=!$('blankForm').hidden};
 $('shape').onchange=()=>{$('shapeTxt').hidden=$('shape').value!=='text'};
 $('bst').onclick=e=>{const v=e.target.dataset.v;if(!v)return;bst=v;[...$('bst').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))};
 $('blankGo').onclick=()=>{const c=Math.max(3,Math.min(150,Math.round(+$('bw').value)||25)),r=Math.max(3,Math.min(400,Math.round(+$('bh').value)||90));
-  img=null;src=null;full=null;mask=null;faces=null;curId=null;curName='';hist=[];$('undo').disabled=true;st.stitch=bst;
+  img=null;src=null;full=null;mask=null;faces=null;curId=null;curName='';hist=[];fut=[];$('undo').disabled=true;$('redo').disabled=true;st.stitch=bst;
   grid={cols:c,rows:r,stitch:bst,cells:$('shape').value?shapeCells($('shape').value,c,r,bst,$('shapeTxt').value):new Int16Array(c*r).fill(-1),pal:DEFPAL.map(x=>x.slice()),done:[]};sel=1;
   $('cutCard').hidden=true;$('setCard').hidden=true;$('app').hidden=false;$('out').hidden=true;$('outHint').hidden=true;$('blankForm').hidden=true;
   setTool('draw');fitZoom();renderAll();autosave();$('app').scrollIntoView({behavior:'smooth'});if($('shape').value==='text'&&!grid.cells.some(c=>c>=0))alert(T('txtNone'))};
 $('recolor').onchange=e=>{if(sel>=0){pushHist();grid.pal[sel]=unhex(e.target.value);renderAll();autosave()}};
 $('addcol').onchange=e=>{pushHist();grid.pal.push(unhex(e.target.value));sel=grid.pal.length-1;renderPal();autosave()};
-function pushHist(){hist.push({cells:grid.cells.slice(),pal:grid.pal.map(c=>c.slice()),done:(grid.done||[]).slice()});if(hist.length>50)hist.shift();$('undo').disabled=false}
-$('undo').onclick=()=>{const h=hist.pop();if(!h)return;grid.cells=h.cells;grid.pal=h.pal;grid.done=h.done;if(sel>=grid.pal.length)sel=0;$('undo').disabled=!hist.length;renderAll();autosave()};
+const snap=()=>({cells:grid.cells.slice(),pal:grid.pal.map(c=>c.slice()),done:(grid.done||[]).slice()});
+function pushHist(){hist.push(snap());if(hist.length>50)hist.shift();fut=[];$('undo').disabled=false;$('redo').disabled=true}
+// Geri al / ileri al: iki yığın; yeni bir düzenleme ileri al listesini siler
+function restore(h){grid.cells=h.cells;grid.pal=h.pal;grid.done=h.done;if(sel>=grid.pal.length)sel=0;$('undo').disabled=!hist.length;$('redo').disabled=!fut.length;renderAll();autosave()}
+$('undo').onclick=()=>{const h=hist.pop();if(!h)return;fut.push(snap());restore(h)};
+$('redo').onclick=()=>{const h=fut.pop();if(!h)return;hist.push(snap());restore(h)};
+// Tüm deseni çevir. shortcut: brick/peyote'de yarım boncuk kayması yönü değişmez (ayna aracıyla aynı yaklaşım); kesin simetri gerekirse sıra kaydırmalı çevirme eklenmeli
+function flip(h){if(!grid)return;pushHist();const{cols,rows}=grid,o=grid.cells.slice(),byRow=grid.stitch!=='peyote';
+  for(let r=0;r<rows;r++)for(let q=0;q<cols;q++)grid.cells[r*cols+q]=o[(h?r:rows-1-r)*cols+(h?cols-1-q:q)];
+  if(byRow!==h)grid.done=grid.done.map(a=>(byRow?rows:cols)-1-a);// biten sıralar da yer değiştirir
+  renderAll();autosave()}
+$('flipH').onclick=()=>flip(true);$('flipV').onclick=()=>flip(false);
 $('rows').onclick=e=>{const b=e.target.closest('.rb');if(!b)return;pushHist();const a=+b.dataset.a,d=grid.done,i=d.indexOf(a);if(i<0)d.push(a);else d.splice(i,1);renderAll();autosave()};
 // Projeler: bu telefonda saklanır (localStorage), en yeni 30 proje
-const PK='miyuki-projects';let saveT=0;
+const PK='miyuki-projects',PV=2;let saveT=0;
+// Proje biçim sürümü. v1 (sürümsüz, v20 ve öncesi) alanları eksik olabilir; açarken tamamlanır, hiçbir veri silinmez.
+function migrate(p){if(!(p.v>=2)){p.name=p.name||'';p.done=p.done||[];p.notes=p.notes||''}p.v=PV;return p}
 const loadProjects=()=>{try{return JSON.parse(localStorage.getItem(PK))||[]}catch(e){return[]}};
 function storeProjects(a){try{localStorage.setItem(PK,JSON.stringify(a));return true}catch(e){return false}}
 function autosave(){clearTimeout(saveT);saveT=setTimeout(()=>{if(!grid)return;const b=BEAD[grid.stitch],th=document.createElement('canvas');
   draw(th,Math.max(.5,Math.min(3,104/((grid.cols+.5)*b.w),104/((grid.rows+.5)*b.h))),false,1);
-  const p={id:curId||(curId=Date.now().toString(36)),name:curName,date:Date.now(),cols:grid.cols,rows:grid.rows,stitch:grid.stitch,cells:Array.from(grid.cells),pal:grid.pal,done:grid.done||[],thumb:th.toDataURL('image/png')};
+  const p={v:PV,id:curId||(curId=Date.now().toString(36)),name:curName,date:Date.now(),cols:grid.cols,rows:grid.rows,stitch:grid.stitch,cells:Array.from(grid.cells),pal:grid.pal,done:grid.done||[],thumb:th.toDataURL('image/png')};
   let a=loadProjects().filter(x=>x.id!==p.id);a.unshift(p);a=a.slice(0,30);while(a.length&&!storeProjects(a))a.pop();renderProjects()},600)}
 const esc=t=>String(t||'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 function renderProjects(){const a=loadProjects();$('projCard').hidden=!a.length;
@@ -737,14 +788,14 @@ function renderProjects(){const a=loadProjects();$('projCard').hidden=!a.length;
 $('projList').onclick=e=>{const o=e.target.dataset.open,d=e.target.dataset.del,rn=e.target.dataset.ren;
   if(rn){const a=loadProjects(),p=a.find(x=>x.id===rn);if(!p)return;const v=prompt(T('nameQ'),p.name||'');if(v===null)return;p.name=v.trim().slice(0,40);if(rn===curId)curName=p.name;storeProjects(a);renderProjects();return}
   if(d){if(confirm(T('delQ'))){storeProjects(loadProjects().filter(x=>x.id!==d));if(d===curId)curId=null;renderProjects()}return}
-  const p=o&&loadProjects().find(x=>x.id===o);if(!p)return;curId=p.id;curName=p.name||'';src=null;full=null;img=null;hist=[];$('undo').disabled=true;
+  let p=o&&loadProjects().find(x=>x.id===o);if(!p)return;p=migrate(p);curId=p.id;curName=p.name||'';src=null;full=null;img=null;hist=[];fut=[];$('undo').disabled=true;$('redo').disabled=true;
   grid={cols:p.cols,rows:p.rows,stitch:p.stitch,cells:Int16Array.from(p.cells),pal:p.pal,done:p.done||[]};st.stitch=p.stitch;sel=0;
   $('cutCard').hidden=true;$('setCard').hidden=true;$('app').hidden=false;$('out').hidden=true;$('outHint').hidden=true;fitZoom();renderAll();$('app').scrollIntoView({behavior:'smooth'})};
-$('bkExp').onclick=()=>{const bl=new Blob([JSON.stringify({miyuki:1,projects:loadProjects()})],{type:'application/json'}),f=new File([bl],'miyuki-yedek.json',{type:'application/json'});
+$('bkExp').onclick=()=>{const bl=new Blob([JSON.stringify({miyuki:1,version:PV,projects:loadProjects()})],{type:'application/json'}),f=new File([bl],'miyuki-yedek.json',{type:'application/json'});
   if(!isAndroid&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(()=>{});return}
   const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='miyuki-yedek.json';a.click()};
 $('bkImp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
-  try{const j=JSON.parse(await f.text()),inc=(j.projects||[]).filter(p=>p&&p.id&&p.cells&&p.pal&&p.cols&&p.rows&&(p.stitch==='brick'||p.stitch==='peyote'||p.stitch==='loom'));
+  try{const j=JSON.parse(await f.text()),inc=(j.projects||[]).filter(p=>p&&p.id&&p.cells&&p.pal&&p.cols&&p.rows&&(p.stitch==='brick'||p.stitch==='peyote'||p.stitch==='loom')).map(migrate);
     const ids=new Set(inc.map(p=>p.id));storeProjects(inc.concat(loadProjects().filter(x=>!ids.has(x.id))).slice(0,30));renderProjects()}catch(err){alert('?')}};
 $('save').onclick=()=>doSave(true);
 $('print').onclick=()=>doSave(false);
@@ -779,7 +830,10 @@ function doSave(share){if(!grid)return;
 // Küçük kendi kendine kontrol
 (()=>{const r=kmeans([[0,0,0],[2,2,2],[255,255,255],[250,250,250]],2).assign;
   console.assert(r[0]===r[1]&&r[2]===r[3]&&r[0]!==r[2],'kmeans hatalı');
-  const c=[200,120,40],back=lab2rgb(rgb2lab(c));console.assert(back.every((v,i)=>Math.abs(v-c[i])<=1),'lab hatalı',back);  console.assert(nbrs(1,1,3,3,true).length===6&&nbrs(0,0,3,3,true).length===2&&nbrs(1,1,3,3,'loom').length===4,'komşu hatalı')})();
+  const c=[200,120,40],back=lab2rgb(rgb2lab(c));console.assert(back.every((v,i)=>Math.abs(v-c[i])<=1),'lab hatalı',back);  {const g={cols:3,rows:2,stitch:'brick',pal:[[0,0,0],[9,9,9]],cells:Int16Array.from([0,0,1,-1,0,1])},c=calcData(g,{w:1.6,h:1.3,waste:10,pack:2,price:5});
+    console.assert(c.tot===5&&c.tw===7&&c.cols[0].kw===4&&c.packs===4&&c.cost===20&&c.W==='0.6'&&c.n===2&&c.m===3,'hesap hatalı',c);
+    const o=migrate({id:'a',cells:[0],pal:[[0,0,0]],cols:1,rows:1,stitch:'brick'});console.assert(o.v===2&&Array.isArray(o.done)&&o.name==='','migrate hatalı')}
+  console.assert(nbrs(1,1,3,3,true).length===6&&nbrs(0,0,3,3,true).length===2&&nbrs(1,1,3,3,'loom').length===4,'komşu hatalı')})();
 initLang();renderProjects();
 // Android Chrome: "Uygulamayı yükle" düğmesi (ana ekrana gerçek uygulama gibi kurar)
 let instEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('install').hidden=false});
