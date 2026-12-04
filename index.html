@@ -59,6 +59,15 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
   <section class="card">
     <label class="btn primary" for="file" style="margin:0" data-i18n="pick">Resim seç</label>
     <input id="file" type="file" accept="image/*" hidden>
+    <button id="blank" style="margin-top:10px" data-i18n="blank">Boş şablon (elle çiz)</button>
+    <div id="blankForm" hidden style="margin-top:10px">
+      <div class="row">
+        <label style="margin:0"><span data-i18n="bw">En (boncuk)</span><br><input id="bw" type="number" min="3" max="150" value="25" inputmode="numeric" style="font:inherit;width:6em;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)"></label>
+        <label style="margin:0"><span data-i18n="bh">Boy (sıra)</span><br><input id="bh" type="number" min="3" max="400" value="90" inputmode="numeric" style="font:inherit;width:6em;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)"></label>
+      </div>
+      <div class="row seg" id="bst" style="margin-top:10px"><button data-v="brick" aria-pressed="true">Brick</button><button data-v="peyote" aria-pressed="false">Peyote</button></div>
+      <button id="blankGo" class="primary" style="margin-top:10px" data-i18n="create">Oluştur</button>
+    </div>
   </section>
 
   <section class="card" id="projCard" hidden>
@@ -102,7 +111,7 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
       <h2 data-i18n="pattern">Şablon</h2>
       <p id="info" class="muted"></p>
       <p class="muted" data-i18n="tapBead">Bir boncuğa dokun: aşağıda seçili renge boyanır.</p>
-      <div class="row" style="margin-bottom:8px"><button id="undo" disabled data-i18n="undo">Geri al</button></div>
+      <div class="row" style="margin-bottom:8px"><div class="row seg" id="tools"><button data-t="tap" aria-pressed="true" data-i18n="toolTap">Dokun</button><button data-t="draw" aria-pressed="false" data-i18n="toolDraw">Parmakla boya</button><button data-t="fill" aria-pressed="false" data-i18n="toolFill">Doldur</button></div><button id="undo" disabled data-i18n="undo">Geri al</button></div>
       <div id="wrap"><canvas id="cv"></canvas></div>
     </section>
 
@@ -148,6 +157,13 @@ open:['Aç','Open','Abrir','Abrir','Ouvrir','Öffnen','Apri','Открыть','�
 del:['Sil','Delete','Eliminar','Excluir','Supprimer','Löschen','Elimina','Удалить','حذف'],
 delQ:['Bu proje silinsin mi?','Delete this project?','¿Eliminar este proyecto?','Excluir este projeto?','Supprimer ce projet ?','Dieses Projekt löschen?','Eliminare questo progetto?','Удалить этот проект?','هل تريد حذف هذا المشروع؟'],
 rowTip:['Bitirdiğin sıranın adına dokun, işaretlensin.','Tap a row name to mark it as done.','Toca el nombre de una fila para marcarla como hecha.','Toque no nome de uma linha para marcá-la como feita.',"Touchez le nom d'un rang pour le marquer comme terminé.",'Tippe auf eine Reihe, um sie als fertig zu markieren.','Tocca il nome di una fila per segnarla come completata.','Коснитесь названия ряда, чтобы отметить его готовым.','المس اسم الصف لتعليمه كمكتمل.'],
+blank:['Boş şablon (elle çiz)','Blank grid (draw by hand)','Cuadrícula vacía (dibujar a mano)','Grade vazia (desenhar à mão)','Grille vide (dessiner à la main)','Leeres Raster (selbst zeichnen)','Griglia vuota (disegna a mano)','Пустая сетка (рисовать вручную)','شبكة فارغة (ارسم بيدك)'],
+bw:['En (boncuk)','Width (beads)','Ancho (cuentas)','Largura (miçangas)','Largeur (perles)','Breite (Perlen)','Larghezza (perline)','Ширина (бисерин)','العرض (خرز)'],
+bh:['Boy (sıra)','Height (rows)','Alto (filas)','Altura (linhas)','Hauteur (rangs)','Höhe (Reihen)','Altezza (file)','Высота (рядов)','الطول (صفوف)'],
+create:['Oluştur','Create','Crear','Criar','Créer','Erstellen','Crea','Создать','إنشاء'],
+toolTap:['Dokun','Tap','Tocar','Tocar','Toucher','Tippen','Tocca','Касание','لمس'],
+toolDraw:['Parmakla boya','Paint by dragging','Pintar arrastrando','Pintar arrastando','Peindre en glissant','Mit Finger malen','Dipingi trascinando','Рисовать пальцем','لوّن بالسحب'],
+toolFill:['Doldur','Fill','Rellenar','Preencher','Remplir','Füllen','Riempi','Заливка','تعبئة'],
 progress:[(d,n)=>`${d}/${n} sıra bitti`,(d,n)=>`${d} of ${n} rows done`,(d,n)=>`${d} de ${n} filas hechas`,(d,n)=>`${d} de ${n} linhas feitas`,(d,n)=>`${d} rangs sur ${n} terminés`,(d,n)=>`${d} von ${n} Reihen fertig`,(d,n)=>`${d} file su ${n} completate`,(d,n)=>`Готово рядов: ${d} из ${n}`,(d,n)=>`اكتمل ${d} من ${n} صفوف`]};
 ['tr','en','es','pt','fr','de','it','ru','ar'].forEach((l,i)=>{for(const k in NEWT)I18N[l][k]=NEWT[k][i]});
 let L='en';
@@ -299,7 +315,7 @@ function faceFix(px,cells,pal,cols,rows){
 
 function geom(z){const b=BEAD[grid.stitch];return{w:b.w*z,h:b.h*z,br:grid.stitch==='brick'}}
 function pos(i,g){const r=Math.floor(i/grid.cols),q=i%grid.cols;return[q*g.w+(g.br&&r%2?g.w/2:0),r*g.h+(!g.br&&q%2?g.h/2:0)]}
-function draw(cv,z,nums,fixedDpr){
+function draw(cv,z,nums,fixedDpr,paper){
   const g=geom(z),W=grid.cols*g.w+(g.br?g.w/2:0),H=grid.rows*g.h+(g.br?0:g.h/2);
   // iPhone tuval sınırı (~16M piksel): aşınca resim boş/bozuk çıkar
   const dpr=fixedDpr||Math.min(window.devicePixelRatio||1,Math.sqrt(12e6/(W*H))),done=new Set(grid.done||[]);
@@ -307,7 +323,7 @@ function draw(cv,z,nums,fixedDpr){
   const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.fillStyle='#fff';x.fillRect(0,0,W,H);
   x.font=`${Math.round(Math.min(g.w,g.h)*.55)}px system-ui`;x.textAlign='center';x.textBaseline='middle';x.lineWidth=1;
   grid.cells.forEach((p,i)=>{const[X,Y]=pos(i,g);
-    if(p<0){x.strokeStyle='#f0ebe4';x.strokeRect(X+.5,Y+.5,g.w-1,g.h-1);return}
+    if(p<0){x.strokeStyle=paper?'#8a8a8a':'#f0ebe4';x.strokeRect(X+.5,Y+.5,g.w-1,g.h-1);return}
     const c=grid.pal[p];x.globalAlpha=done.has(g.br?Math.floor(i/grid.cols):i%grid.cols)?.3:1;x.fillStyle=hex(c);x.beginPath();x.roundRect(X+.5,Y+.5,g.w-1,g.h-1,Math.min(g.w,g.h)*.2);x.fill();
     x.strokeStyle='rgba(0,0,0,.3)';x.stroke();    if(nums&&Math.min(g.w,g.h)>=12){x.fillStyle=lum(c)>140?'#000':'#fff';x.fillText(p+1,X+g.w/2,Y+g.h/2)}});
   x.globalAlpha=1;return{W,H};
@@ -417,9 +433,33 @@ slider('k','k');slider('zoom','zoom',()=>draw($('cv'),st.zoom,st.nums));
 $('bg').onchange=e=>{st.bg=e.target.checked;build()};
 $('nums').onchange=e=>{st.nums=e.target.checked;draw($('cv'),st.zoom,st.nums)};
 $('rowsBox').ontoggle=renderRows;
-$('cv').onclick=e=>{if(!grid)return;const g=geom(st.zoom),rc=$('cv').getBoundingClientRect(),x=e.clientX-rc.left,y=e.clientY-rc.top;let r,q;
+// Araçlar: Dokun (sayfa kayar, tek boncuk boyanır), Parmakla boya (sürükleyerek boyar, sayfa kaymaz), Doldur (aynı renkli bitişik alanı boyar)
+let tool='tap',painting=false;
+function setTool(t){tool=t;[...$('tools').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));$('cv').style.touchAction=t==='draw'?'none':'auto'}
+$('tools').onclick=e=>{const t=e.target.dataset.t;if(t)setTool(t)};
+function cellAtEvent(e){const g=geom(st.zoom),rc=$('cv').getBoundingClientRect(),x=e.clientX-rc.left,y=e.clientY-rc.top;let r,q;
   if(g.br){r=Math.floor(y/g.h);q=Math.floor((x-(r%2?g.w/2:0))/g.w)}else{q=Math.floor(x/g.w);r=Math.floor((y-(q%2?g.h/2:0))/g.h)}
-  if(r<0||q<0||r>=grid.rows||q>=grid.cols||grid.cells[r*grid.cols+q]===sel)return;pushHist();grid.cells[r*grid.cols+q]=sel;renderAll();autosave()};
+  return r<0||q<0||r>=grid.rows||q>=grid.cols?-1:r*grid.cols+q}
+function fillAt(i){const t=grid.cells[i];if(t===sel)return;pushHist();const stk=[i],br=grid.stitch==='brick';
+  while(stk.length){const j=stk.pop();if(grid.cells[j]!==t)continue;grid.cells[j]=sel;stk.push(...nbrs(Math.floor(j/grid.cols),j%grid.cols,grid.rows,grid.cols,br))}
+  renderAll();autosave()}
+$('cv').onpointerdown=e=>{if(!grid)return;const i=cellAtEvent(e);if(i<0)return;
+  if(tool==='fill'){fillAt(i);return}
+  if(tool==='draw'){painting=true;$('cv').setPointerCapture(e.pointerId);pushHist();grid.cells[i]=sel;draw($('cv'),st.zoom,st.nums)}};
+$('cv').onpointermove=e=>{if(!painting)return;const i=cellAtEvent(e);if(i>=0&&grid.cells[i]!==sel){grid.cells[i]=sel;draw($('cv'),st.zoom,st.nums)}};
+$('cv').onpointerup=$('cv').onpointercancel=()=>{if(!painting)return;painting=false;renderAll();autosave()};
+$('cv').onclick=e=>{if(!grid||tool!=='tap')return;const i=cellAtEvent(e);
+  if(i<0||grid.cells[i]===sel)return;pushHist();grid.cells[i]=sel;renderAll();autosave()};
+// Boş şablon: eşinin renkli kalemle boyadığı boş boncuk kâğıdının uygulamadaki karşılığı
+const DEFPAL=[[255,255,255],[20,20,24],[200,30,45],[245,200,30],[30,80,180],[40,150,70],[240,130,170],[240,120,30],[120,70,40],[150,150,155],[200,170,80],[110,60,160]];
+let bst='brick';
+$('blank').onclick=()=>{$('blankForm').hidden=!$('blankForm').hidden};
+$('bst').onclick=e=>{const v=e.target.dataset.v;if(!v)return;bst=v;[...$('bst').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))};
+$('blankGo').onclick=()=>{const c=Math.max(3,Math.min(150,Math.round(+$('bw').value)||25)),r=Math.max(3,Math.min(400,Math.round(+$('bh').value)||90));
+  img=null;src=null;mask=null;faces=null;curId=null;hist=[];$('undo').disabled=true;st.stitch=bst;
+  grid={cols:c,rows:r,stitch:bst,cells:new Int16Array(c*r).fill(-1),pal:DEFPAL.map(x=>x.slice()),done:[]};sel=1;
+  $('cutCard').hidden=true;$('setCard').hidden=true;$('app').hidden=false;$('out').hidden=true;$('outHint').hidden=true;$('blankForm').hidden=true;
+  setTool('draw');fitZoom();renderAll();autosave();$('app').scrollIntoView({behavior:'smooth'})};
 $('recolor').onchange=e=>{if(sel>=0){pushHist();grid.pal[sel]=unhex(e.target.value);renderAll();autosave()}};
 $('addcol').onchange=e=>{pushHist();grid.pal.push(unhex(e.target.value));sel=grid.pal.length-1;renderPal();autosave()};
 function pushHist(){hist.push({cells:grid.cells.slice(),pal:grid.pal.map(c=>c.slice()),done:(grid.done||[]).slice()});if(hist.length>50)hist.shift();$('undo').disabled=false}
@@ -443,13 +483,18 @@ $('projList').onclick=e=>{const o=e.target.dataset.open,d=e.target.dataset.del;
 $('save').onclick=()=>{
   // sabit boyutta çiz: telefonun ekran keskinliğiyle çarpınca iPhone sınırını aşıp bozuk resim çıkıyordu
   const bd=BEAD[grid.stitch],z=Math.max(4,Math.min(16,2400/((grid.cols+.5)*bd.w),3600/((grid.rows+.5)*bd.h)));
-  const pat=document.createElement('canvas'),{W,H}=draw(pat,z,st.nums,1),dpr=1;
+  const pat=document.createElement('canvas'),{W,H}=draw(pat,z,st.nums,1,true),dpr=1,g=geom(z),br=g.br,M=40,TOP=br?20:30;
   const cnt=grid.pal.map(()=>0);grid.cells.forEach(p=>{if(p>=0)cnt[p]++});
   const used=grid.pal.map((c,j)=>[c,j]).filter(([,j])=>cnt[j]),LH=28,out=document.createElement('canvas');
-  const OW=Math.max(W,320)+40,OH=H+60+used.length*LH;out.width=OW*dpr;out.height=OH*dpr;
-  const x=out.getContext('2d');x.scale(dpr,dpr);x.fillStyle='#fff';x.fillRect(0,0,OW,OH);x.drawImage(pat,20,20,W,H);
-  x.font='16px system-ui';x.textBaseline='middle';
-  used.forEach(([c,j],n)=>{const y=H+40+n*LH;x.fillStyle=hex(c);x.fillRect(20,y,20,20);x.strokeStyle='#999';x.strokeRect(20,y,20,20);
+  const OW=Math.max(W+2*M,360),OH=TOP+H+(br?20:30)+20+used.length*LH;out.width=OW*dpr;out.height=OH*dpr;
+  const x=out.getContext('2d');x.scale(dpr,dpr);x.fillStyle='#fff';x.fillRect(0,0,OW,OH);x.drawImage(pat,M,TOP,W,H);
+  // sıra numaraları: tek sıralar solda, çift sıralar sağda (peyote'de sütunlar üstte/altta), kâğıt şablondaki gibi
+  x.fillStyle='#000';x.textBaseline='middle';x.font=`${Math.round(Math.max(9,Math.min(14,(br?g.h:g.w)*.75)))}px system-ui`;
+  const n=br?grid.rows:grid.cols;for(let a=0;a<n;a++){const odd=a%2===0;
+    if(br){x.textAlign=odd?'right':'left';x.fillText(a+1,odd?M-6:M+W+6,TOP+a*g.h+g.h/2)}
+    else{x.textAlign='center';x.fillText(a+1,M+a*g.w+g.w/2,odd?TOP-12:TOP+H+12)}}
+  x.textAlign='left';x.font='16px system-ui';
+  used.forEach(([c,j],n)=>{const y=TOP+H+(br?20:30)+n*LH;x.fillStyle=hex(c);x.fillRect(20,y,20,20);x.strokeStyle='#999';x.strokeRect(20,y,20,20);
     x.fillStyle='#000';x.fillText(`${j+1}  ·  ${cnt[j]} ${T('pcs')}  ·  ${hex(c)}`,50,y+10)});
   // Resmi her durumda göster (basılı tutup kaydetmek için), sonra Claude'un indirme izniyle dosya olarak ver
   $('out').src=out.toDataURL('image/png');$('out').hidden=false;$('outHint').hidden=false;
