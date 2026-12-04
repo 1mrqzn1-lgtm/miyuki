@@ -369,6 +369,17 @@ function drawLasso(){const cv=$('lasso'),w=Math.min(img.naturalWidth,($('cutCard
   cv.width=w;cv.height=Math.round(img.naturalHeight*sc);const x=cv.getContext('2d');x.drawImage(img,0,0,cv.width,cv.height);
   if(mask){const o=document.createElement('canvas');o.width=mask.w;o.height=mask.h;const ox=o.getContext('2d'),id=ox.createImageData(mask.w,mask.h);
     mask.a.forEach((v,i)=>{if(v!==mask.fg)id.data[i*4+3]=160});ox.putImageData(id,0,0);x.drawImage(o,0,0,cv.width,cv.height)}}// seçilmeyen yer kararır
+// İkinci geçiş: ilk seçimin içinden birkaç nokta daha verip yeniden ayır. Tek noktada (ör. yüz) model
+// arkadaki bitişik koyu nesneleri (çalı, kapı) de alabiliyor; figürün içinden çok nokta bunu engelliyor.
+function refineScribble(s,base,m,tx,ty){
+  let y0=m.h,y1=0;for(let i=0;i<m.a.length;i++)if(m.a[i]===m.fg){const y=Math.floor(i/m.w);if(y<y0)y0=y;if(y>y1)y1=y}
+  const pts=[{x:tx/m.w,y:ty/m.h}];
+  for(const f of[.2,.35,.5,.65,.8]){const y=Math.floor(y0+(y1-y0)*f);let a=-1,b=-1;for(let x=0;x<m.w;x++)if(m.a[y*m.w+x]===m.fg){if(a<0)a=x;b=x}
+    if(a>=0&&m.a[y*m.w+Math.floor((a+b)/2)]===m.fg)pts.push({x:(a+b)/2/m.w,y:y/m.h})}// orta nokta seçimin içindeyse
+  let m2=null;s.segment(base,{scribble:pts},r=>{const c=r.categoryMask;m2={a:Uint8Array.from(c.getAsUint8Array()),w:c.width,h:c.height}});
+  if(!m2||m2.w!==m.w)return m;m2.fg=m2.a[ty*m2.w+tx];keepTapped(m2,tx,ty);
+  const n1=m.a.reduce((c,v)=>c+(v===m.fg),0),n2=m2.a.reduce((c,v)=>c+(v===m2.fg),0);
+  return n2>n1*.6&&n2<n1*1.4?m2:m}// çok farklıysa ilk seçimde kal
 // Sadece dokunulan yere bağlı parçayı tut (uzaktaki kopuk parçalar, ör. minare ucu, atılır)
 function keepTapped(m,tx,ty){const keep=new Uint8Array(m.a.length),stk=[ty*m.w+tx];
   while(stk.length){const i=stk.pop();if(keep[i]||m.a[i]!==m.fg)continue;keep[i]=1;const x=i%m.w;
@@ -386,11 +397,11 @@ function makeSrc(){
 let busy=false;
 $('lasso').onclick=async e=>{if(busy)return;busy=true;setTimeout(()=>busy=false,15000);const r=$('lasso').getBoundingClientRect(),nx=(e.clientX-r.left)/r.width,ny=(e.clientY-r.top)/r.height;
   $('segMsg').textContent=T('seg1');
-  try{const s=await getSeg();
-    s.segment(baseCanvas(),{keypoint:{x:nx,y:ny}},res=>{const m=res.categoryMask,a=m.getAsUint8Array(),w=m.width,h=m.height;
-      mask={a:Uint8Array.from(a),w,h,fg:a[Math.min(h-1,Math.floor(ny*h))*w+Math.min(w-1,Math.floor(nx*w))]};// dokunulan noktanın değeri = karakter
-      keepTapped(mask,Math.min(w-1,Math.floor(nx*w)),Math.min(h-1,Math.floor(ny*h)));
-      drawLasso();makeSrc();$('segMsg').textContent=T('seg2');busy=false});
+  try{const s=await getSeg(),base=baseCanvas();let m0=null;
+    s.segment(base,{keypoint:{x:nx,y:ny}},res=>{const m=res.categoryMask;m0={a:Uint8Array.from(m.getAsUint8Array()),w:m.width,h:m.height}});
+    const tx=Math.min(m0.w-1,Math.floor(nx*m0.w)),ty=Math.min(m0.h-1,Math.floor(ny*m0.h));m0.fg=m0.a[ty*m0.w+tx];// dokunulan noktanın değeri = karakter
+    keepTapped(m0,tx,ty);mask=refineScribble(s,base,m0,tx,ty);
+    drawLasso();makeSrc();$('segMsg').textContent=T('seg2');busy=false;
   }catch(err){console.error(err);busy=false;$('segMsg').textContent=T('segErr')}};
 $('lassoAll').onclick=()=>{mask=null;drawLasso();makeSrc()};
 $('outline').onchange=e=>{st.outline=e.target.checked;build()};
