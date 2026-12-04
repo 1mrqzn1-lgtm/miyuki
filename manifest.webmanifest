@@ -1,6 +1,6 @@
 {
-  "name": "Atelier Yasmin Şablon",
-  "short_name": "Yasmin Şablon",
+  "name": "Atelier Yasmin",
+  "short_name": "Atelier Yasmin",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
