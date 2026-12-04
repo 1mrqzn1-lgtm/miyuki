@@ -163,7 +163,7 @@ button:active,.btn:active{transform:scale(.97)}
       <p id="info" class="muted"></p>
       <p class="muted" data-i18n="tapBead">Bir boncuğa dokun: aşağıda seçili renge boyanır.</p>
       <div class="row" style="margin-bottom:8px"><div class="row seg" id="tools"><button data-t="tap" aria-pressed="true" data-i18n="toolTap">Dokun</button><button data-t="draw" aria-pressed="false" data-i18n="toolDraw">Parmakla boya</button><button data-t="fill" aria-pressed="false" data-i18n="toolFill">Doldur</button><button data-t="face" aria-pressed="false" data-i18n="toolFace">Yüz</button><button data-t="text" aria-pressed="false" data-i18n="toolText">Yazı</button></div><button id="undo" disabled data-i18n="undo">Geri al</button><button id="mir" aria-pressed="false" data-i18n="mirror">Ayna</button><div class="row seg" id="faceKinds" hidden><button data-k="eye" aria-pressed="true" data-i18n="fEye">Göz</button><button data-k="mouth" aria-pressed="false" data-i18n="fMouth">Ağız</button><button data-k="brow" aria-pressed="false" data-i18n="fBrow">Kaş</button></div><button id="zo" data-aria="zoomOut" aria-label="-">−</button><button id="zi" data-aria="zoomIn" aria-label="+">+</button></div>
-      <div id="textOpts" hidden style="margin-bottom:8px"><p class="muted" data-i18n="txtTip" style="margin:0 0 6px"></p><div class="row"><textarea id="txtIn" rows="2" maxlength="80" data-aria="toolText" aria-label="Text" style="font:inherit;flex:1;min-width:10em;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)">Ayşe</textarea><label style="margin:0"><span data-i18n="txtH">Yazı boyu (sıra)</span><br><input id="txtH" type="number" min="5" max="60" value="10" inputmode="numeric" style="font:inherit;width:5em;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)"></label></div></div><div id="wrap"><canvas id="cv" role="img" data-aria="pattern" aria-label="Pattern"></canvas></div>
+      <div id="textOpts" hidden style="margin-bottom:8px"><p class="muted" data-i18n="txtTip" style="margin:0 0 6px"></p><p id="txtNote" hidden data-i18n="txtSmall" style="margin:0 0 6px;color:#e0a040"></p><div class="row"><textarea id="txtIn" rows="2" maxlength="80" data-aria="toolText" aria-label="Text" style="font:inherit;flex:1;min-width:10em;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)">Ayşe</textarea><label style="margin:0"><span data-i18n="txtH">Yazı boyu (sıra)</span><br><input id="txtH" type="number" min="5" max="60" value="10" inputmode="numeric" style="font:inherit;width:5em;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)"></label></div></div><div id="wrap"><canvas id="cv" role="img" data-aria="pattern" aria-label="Pattern"></canvas></div>
     </section>
 
     <section class="card">
@@ -244,6 +244,8 @@ zoomOut:['Uzaklaştır','Zoom out','Alejar','Afastar','Zoom arrière','Verkleine
 toolFace:['Yüz','Face','Cara','Rosto','Visage','Gesicht','Viso','Лицо','وجه'],
 toolText:['Yazı','Text','Texto','Texto','Texte','Text','Testo','Текст','نص'],
 txtTip:['Yazını yaz, sonra desende yazının ortası olacak yere dokun. Seçili renkle yazılır.','Type your text, then tap where its center should go. It uses the selected color.','Escribe tu texto y toca donde irá su centro. Usa el color elegido.','Escreva o texto e toque onde ficará o centro. Usa a cor escolhida.','Écris ton texte, puis touche l\'endroit de son centre. Couleur choisie utilisée.','Text eingeben, dann auf die Mitte tippen. Es wird die gewählte Farbe genutzt.','Scrivi il testo, poi tocca dove va il centro. Usa il colore scelto.','Напиши текст и коснись места его центра. Цвет: выбранный.','اكتب النص ثم المس مكان منتصفه. يُستخدم اللون المختار.'],
+txtSmall:['Yazı sığmadığı için küçültüldü. Daha okunaklı olması için şablonu büyüt ya da yazıyı kısalt.','The text was shrunk to fit. Make the pattern bigger or the text shorter.','El texto se redujo para caber. Agranda el patrón o acorta el texto.','O texto foi reduzido para caber. Aumente o padrão ou encurte o texto.','Le texte a été réduit pour tenir. Agrandis le motif ou raccourcis le texte.','Der Text wurde verkleinert. Muster vergrößern oder Text kürzen.','Il testo è stato ridotto. Ingrandisci lo schema o accorcia il testo.','Текст уменьшен, чтобы поместиться. Увеличь схему или сократи текст.','تم تصغير النص ليتسع. كبّر النموذج أو اختصر النص.'],
+txtNone:['Bu yazı şablona sığmıyor. Şablonu büyüt ya da yazıyı kısalt.','This text does not fit. Make the pattern bigger or the text shorter.','El texto no cabe. Agranda el patrón o acorta el texto.','O texto não cabe. Aumente o padrão ou encurte o texto.','Le texte ne tient pas. Agrandis le motif ou raccourcis le texte.','Der Text passt nicht. Muster vergrößern oder Text kürzen.','Il testo non entra. Ingrandisci lo schema o accorcia il testo.','Текст не помещается. Увеличь схему или сократи текст.','النص لا يتسع. كبّر النموذج أو اختصر النص.'],
 txtH:['Yazı boyu (sıra)','Text height (rows)','Altura (filas)','Altura (linhas)','Hauteur (rangs)','Höhe (Reihen)','Altezza (file)','Высота (ряды)','الارتفاع (صفوف)'],
 fEye:['Göz','Eye','Ojo','Olho','Œil','Auge','Occhio','Глаз','عين'],
 fMouth:['Ağız','Mouth','Boca','Boca','Bouche','Mund','Bocca','Рот','فم'],
@@ -622,7 +624,7 @@ const zoomBy=d=>{st.zoom=Math.max(2,Math.min(30,st.zoom+d));$('zoom').value=st.z
 $('zi').onclick=()=>zoomBy(2);$('zo').onclick=()=>zoomBy(-2);
 // Araçlar: Dokun (sayfa kayar, tek boncuk boyanır), Parmakla boya (sürükleyerek boyar, sayfa kaymaz), Doldur (aynı renkli bitişik alanı boyar)
 let tool='tap',painting=false;
-function setTool(t){tool=t;$('faceKinds').hidden=t!=='face';$('textOpts').hidden=t!=='text';[...$('tools').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));$('cv').style.touchAction=t==='draw'?'none':'pan-x pan-y'}
+function setTool(t){tool=t;$('faceKinds').hidden=t!=='face';$('textOpts').hidden=t!=='text';if(t==='text'&&grid&&grid.pal.length){sel=grid.pal.reduce((j,c,k)=>lum(c)<lum(grid.pal[j])?k:j,0);renderPal()}/* yazı için en koyu renk hazır seçilsin */[...$('tools').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));$('cv').style.touchAction=t==='draw'?'none':'pan-x pan-y'}
 $('tools').onclick=e=>{const t=e.target.dataset.t;if(t)setTool(t)};
 function cellAtEvent(e){const g=geom(st.zoom),rc=$('cv').getBoundingClientRect(),x=e.clientX-rc.left,y=e.clientY-rc.top;let r,q;
   if(g.hr){r=Math.floor(y/g.h);q=Math.floor((x-(g.br&&r%2?g.w/2:0))/g.w)}else{q=Math.floor(x/g.w);r=Math.floor((y-(q%2?g.h/2:0))/g.h)}
@@ -645,8 +647,11 @@ $('cv').onpointerdown=e=>{if(!grid)return;ptrs.set(e.pointerId,[e.clientX,e.clie
     const[d,mx,my]=pdist();pinch={d,z:st.zoom,z1:st.zoom,mx,my};return}
   if(ptrs.size>2||pinch)return;const i=cellAtEvent(e);if(i<0)return;
   if(tool==='fill'){fillAt(i);return}
-  if(tool==='text'){const m=textMask($('txtIn').value,Math.max(5,Math.min(60,+$('txtH').value||10)),grid.stitch);if(!m)return;
-    pushHist();putMask(m,grid.cells,grid.cols,grid.rows,Math.floor(i/grid.cols)-Math.floor(m.h/2),i%grid.cols-Math.floor(m.w/2),sel);renderAll();autosave();return}
+  if(tool==='text'){const m=fitText($('txtIn').value,grid.cols,grid.rows,grid.stitch,Math.max(5,Math.min(60,+$('txtH').value||10)));
+    const nt=$('txtNote');nt.hidden=!!m&&m.H>=Math.max(5,Math.min(60,+$('txtH').value||10));nt.textContent=T(m?'txtSmall':'txtNone');if(!m)return;
+    // dokunulan yere ortala ama taşmasın: yazının tamamı şablonda kalsın
+    const r0=Math.max(0,Math.min(grid.rows-m.h,Math.floor(i/grid.cols)-Math.floor(m.h/2))),q0=Math.max(0,Math.min(grid.cols-m.w,i%grid.cols-Math.floor(m.w/2)));
+    pushHist();putMask(m,grid.cells,grid.cols,grid.rows,r0,q0,sel<0?1:sel);renderAll();autosave();return}
   if(tool==='face'){pushHist();stamp(i);const j=mir(i);if(j>=0)stamp(j);renderAll();autosave();return}
   if(tool==='draw'){painting=true;$('cv').setPointerCapture(e.pointerId);pushHist();paint(i)}};
 $('cv').onpointermove=e=>{if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,[e.clientX,e.clientY]);
@@ -669,21 +674,32 @@ const DEFPAL=[[255,255,255],[20,20,24],[200,30,45],[245,200,30],[30,80,180],[40,
 let bst='brick';
 // Hazır şekil taslakları (yalnız siyah dış çizgi). Şekil, boncuğun gerçek en-boy oranına göre ölçülür.
 // Yazı: telefonun kendi yazı tipiyle çizilir (Türkçe ve 9 dilin harfleri), boncuk boncuk örneklenir.
-function textMask(text,H,stitch){const b=BEAD[stitch],S=8,fs=Math.max(4,H)*b.h*S,lines=String(text||'').split('\n').map(x=>x.trim()).filter(Boolean);
+// rot=true: yazı 90° döner, şablonun uzunluğu boyunca yukarıdan aşağı okunur (dar bileklik için)
+function textMask(text,H,stitch,rot){const b=BEAD[stitch],S=8,fs=Math.max(4,H)*(rot?b.w:b.h)*S/.72,lines=String(text||'').split('\n').map(x=>x.trim()).filter(Boolean);
   if(!lines.length)return null;const c=document.createElement('canvas'),x=c.getContext('2d'),font=`900 ${fs}px system-ui,Arial,sans-serif`;x.font=font;
   c.width=Math.ceil(Math.max(...lines.map(l=>x.measureText(l).width))+fs);c.height=Math.ceil(lines.length*fs*1.2+fs);
   x.font=font;x.textBaseline='top';x.fillStyle='#000';lines.forEach((l,n)=>x.fillText(l,fs/2,fs/2+n*fs*1.2));
-  const d=x.getImageData(0,0,c.width,c.height).data,on=(X,Y)=>d[(Y*c.width+X)*4+3]>127;let x0=c.width,y0=c.height,x1=-1,y1=-1;
+  const d=x.getImageData(0,0,c.width,c.height).data,on=(X,Y)=>X>=0&&Y>=0&&X<c.width&&Y<c.height&&d[(Y*c.width+X)*4+3]>127;let x0=c.width,y0=c.height,x1=-1,y1=-1;
   for(let Y=0;Y<c.height;Y++)for(let X=0;X<c.width;X++)if(on(X,Y)){if(X<x0)x0=X;if(X>x1)x1=X;if(Y<y0)y0=Y;if(Y>y1)y1=Y}
-  if(x1<0)return null;const bw=b.w*S,bh=b.h*S,w=Math.ceil((x1-x0+1)/bw),h=Math.ceil((y1-y0+1)/bh),bits=new Uint8Array(w*h);
-  for(let r=0;r<h;r++)for(let q=0;q<w;q++){let k=0;for(let a=0;a<3;a++)for(let e=0;e<3;e++){const X=Math.floor(x0+(q+(e+.5)/3)*bw),Y=Math.floor(y0+(r+(a+.5)/3)*bh);if(X<c.width&&Y<c.height&&on(X,Y))k++}
+  if(x1<0)return null;const sw=x1-x0+1,sh=y1-y0+1,bw=b.w*S,bh=b.h*S,w=Math.ceil((rot?sh:sw)/bw),h=Math.ceil((rot?sw:sh)/bh),bits=new Uint8Array(w*h);
+  for(let r=0;r<h;r++)for(let q=0;q<w;q++){let k=0;for(let a=0;a<3;a++)for(let e=0;e<3;e++){const X=(q+(e+.5)/3)*bw,Y=(r+(a+.5)/3)*bh;
+      if(rot?on(Math.floor(x0+Y),Math.floor(y1-X)):on(Math.floor(x0+X),Math.floor(y0+Y)))k++}
     bits[r*w+q]=k>=4}// shortcut: brick/peyote yarım boncuk kayması yok sayılır (eski yazı da böyleydi)
   return{w,h,bits}}
+// Yazının cols×rows içine tamamen sığan en büyük hali; yatay ya da dik, hangisi büyük çıkarsa (eşitse yatay)
+function fitText(text,cols,rows,stitch,Hmax){let best=null,bestH=0;const words=String(text||'').trim().split(/\s+/).filter(Boolean),tries=[text];
+  // sığmazsa kelimelerden 2, 3... satıra böl (satır uzunlukları dengeli)
+  for(let n=2;n<=Math.min(6,words.length);n++){const tot=words.join(' ').length,out=[];let cur='';
+    words.forEach(w=>{if(cur&&(cur+' '+w).length>tot/n+2&&out.length<n-1){out.push(cur);cur=w}else cur=cur?cur+' '+w:w});out.push(cur);tries.push(out.join('\n'))}
+  for(const tx of tries)for(const rot of [false,true]){const t=textMask(tx,10,stitch,rot);if(!t)return null;
+    let H=Math.min(Hmax,Math.floor(10*Math.min(cols/t.w,rows/t.h))+2);
+    for(;H>=4&&H>bestH;H--){const m=textMask(tx,H,stitch,rot);if(m.w<=cols&&m.h<=rows){best=m;best.H=H;bestH=H;break}}}
+  return best}
 function putMask(m,cells,cols,rows,r0,q0,col){for(let r=0;r<m.h;r++)for(let q=0;q<m.w;q++){const rr=r0+r,qq=q0+q;if(m.bits[r*m.w+q]&&rr>=0&&qq>=0&&rr<rows&&qq<cols)cells[rr*cols+qq]=col}}
 function polyIn(x,y,P){let s=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[xi,yi]=P[i],[xj,yj]=P[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)s=!s}return s}
 const STAR=Array.from({length:10},(_,k)=>{const a=-Math.PI/2+k*Math.PI/5,r=k%2?.42:1;return[r*Math.cos(a),r*Math.sin(a)]});
 function shapeCells(kind,cols,rows,stitch,text){const cells=new Int16Array(cols*rows).fill(-1),BK=1;// BK = DEFPAL'deki siyah
-  if(kind==='text'){let m=null;for(let H=rows;H>=4;H--){m=textMask(text,H,stitch);if(!m||(m.w<=cols-2&&m.h<=rows-2))break}// sığan en büyük boy
+  if(kind==='text'){const m=fitText(text,cols-2,rows-2,stitch,rows);
     if(m)putMask(m,cells,cols,rows,Math.floor((rows-m.h)/2),Math.floor((cols-m.w)/2),BK);return cells}
   const b=BEAD[stitch],PW=cols*b.w,PH=rows*b.h,m=Math.min(PW,PH)/2,ins=new Uint8Array(cols*rows);
   for(let i=0;i<ins.length;i++){const r=Math.floor(i/cols),q=i%cols;
@@ -701,7 +717,7 @@ $('blankGo').onclick=()=>{const c=Math.max(3,Math.min(150,Math.round(+$('bw').va
   img=null;src=null;full=null;mask=null;faces=null;curId=null;curName='';hist=[];$('undo').disabled=true;st.stitch=bst;
   grid={cols:c,rows:r,stitch:bst,cells:$('shape').value?shapeCells($('shape').value,c,r,bst,$('shapeTxt').value):new Int16Array(c*r).fill(-1),pal:DEFPAL.map(x=>x.slice()),done:[]};sel=1;
   $('cutCard').hidden=true;$('setCard').hidden=true;$('app').hidden=false;$('out').hidden=true;$('outHint').hidden=true;$('blankForm').hidden=true;
-  setTool('draw');fitZoom();renderAll();autosave();$('app').scrollIntoView({behavior:'smooth'})};
+  setTool('draw');fitZoom();renderAll();autosave();$('app').scrollIntoView({behavior:'smooth'});if($('shape').value==='text'&&!grid.cells.some(c=>c>=0))alert(T('txtNone'))};
 $('recolor').onchange=e=>{if(sel>=0){pushHist();grid.pal[sel]=unhex(e.target.value);renderAll();autosave()}};
 $('addcol').onchange=e=>{pushHist();grid.pal.push(unhex(e.target.value));sel=grid.pal.length-1;renderPal();autosave()};
 function pushHist(){hist.push({cells:grid.cells.slice(),pal:grid.pal.map(c=>c.slice()),done:(grid.done||[]).slice()});if(hist.length>50)hist.shift();$('undo').disabled=false}
