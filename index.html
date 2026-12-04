@@ -123,6 +123,16 @@ button:active,.btn:active{transform:scale(.97)}
       <div class="row" style="margin-top:10px"><button id="bkExp" data-i18n="backup">Yedekle</button><label class="btn" style="margin:0"><span data-i18n="restore">Yedekten yükle</span><input id="bkImp" type="file" accept=".json,application/json" hidden></label></div></details>
   </section>
 
+  <section class="card" id="stockCard">
+    <details id="stockBox"><summary><b data-i18n="stockH">Boncuk stoğum</b></summary>
+      <p class="muted" data-i18n="stockTip">Elindeki boncukları DB koduyla adet olarak yaz. Stok bu telefonda saklanır.</p>
+      <div class="row"><input id="stCode" class="ni" style="width:7.5em" placeholder="DB-0010" autocomplete="off"><input id="stQty" class="ni" type="number" min="1" inputmode="numeric" placeholder="100"><button id="stAdd" data-i18n="stAdd">Ekle</button><button id="stSub" data-i18n="stSub">Çıkar</button></div>
+      <p id="stMsg" class="muted" style="margin:6px 0 0"></p><div id="stList" style="margin-top:8px"></div>
+      <details style="margin-top:8px"><summary data-i18n="stLogH">Stok geçmişi</summary><div id="stLog" class="muted"></div></details>
+      <div class="row" style="margin-top:10px"><button id="stExp" data-i18n="stExp">Stoğu yedekle</button><label class="btn" style="margin:0"><span data-i18n="stImp">Stok yedeğini yükle</span><input id="stImp" type="file" accept=".json,application/json" hidden></label></div>
+    </details>
+  </section>
+
   <section class="card" id="cutCard" hidden>
     <h2 data-i18n="tapH">Karaktere dokun</h2>
     <p id="segMsg" class="muted" data-i18n="tapP">Fotoğrafta şablona girecek karaktere bir kez dokun. Arka plan kendiliğinden silinir.</p>
@@ -189,6 +199,13 @@ button:active,.btn:active{transform:scale(.97)}
         <label style="margin:0"><span data-i18n="packPrice">Paket fiyatı</span><br><input id="cPrice" class="ni" type="number" step="0.01" min="0" inputmode="decimal"></label>
         <label style="margin:0"><span data-i18n="packCount">Paketteki boncuk</span><br><input id="cPack" class="ni" type="number" min="0" inputmode="numeric"></label></div>
         <div id="calcOut"></div>
+      </details>
+    </section>
+
+    <section class="card">
+      <details id="needBox"><summary><b data-i18n="needH">Bu tasarım için stok</b></summary>
+        <div id="needOut" style="margin-top:6px"></div>
+        <div class="row" style="margin-top:8px"><button id="stMatch" data-i18n="stMatch">Stoktaki renklerle eşleştir</button><button id="stRes" data-i18n="stRes">Bu projeye ayır</button><button id="stUnres" data-i18n="stUnres">Ayırmayı kaldır</button><button id="stDed" data-i18n="stDed">Stoktan düş</button></div>
       </details>
     </section>
 
@@ -318,6 +335,28 @@ lockedW:['kilitli','locked','bloqueado','bloqueada','verrouillée','gesperrt','b
 convL:['Tekniği değiştir:','Change technique:','Cambiar técnica:','Mudar técnica:','Changer de technique :','Technik ändern:','Cambia tecnica:','Сменить технику:','تغيير التقنية:'],
 convQ:[(a,b,c,d)=>`Desen yeni tekniğe göre yeniden dizilecek: ${a}×${b} → ${c}×${d} boncuk (aynı ölçü). Sıra işaretleri sıfırlanır. Geri al ile dönebilirsin. Devam edilsin mi?`,(a,b,c,d)=>`The pattern will be re-laid for the new technique: ${a}×${b} → ${c}×${d} beads (same size). Row marks reset. Undo brings it back. Continue?`,(a,b,c,d)=>`El patrón se reorganizará: ${a}×${b} → ${c}×${d} cuentas (mismo tamaño). Se borran las marcas de filas. Deshacer lo recupera. ¿Seguir?`,(a,b,c,d)=>`O padrão será reorganizado: ${a}×${b} → ${c}×${d} contas (mesmo tamanho). Marcas de linhas zeradas. Desfazer recupera. Continuar?`,(a,b,c,d)=>`Le motif sera réagencé : ${a}×${b} → ${c}×${d} perles (même taille). Marques de rangs effacées. Annuler le rétablit. Continuer ?`,(a,b,c,d)=>`Das Muster wird neu angeordnet: ${a}×${b} → ${c}×${d} Perlen (gleiche Größe). Reihenmarken werden gelöscht. Rückgängig stellt es wieder her. Weiter?`,(a,b,c,d)=>`Lo schema sarà riorganizzato: ${a}×${b} → ${c}×${d} perline (stessa misura). Segni delle file azzerati. Annulla lo ripristina. Continuare?`,(a,b,c,d)=>`Схема будет перестроена: ${a}×${b} → ${c}×${d} бисерин (тот же размер). Отметки рядов сбросятся. «Отменить» вернёт. Продолжить?`,(a,b,c,d)=>`سيُعاد ترتيب النموذج: ${a}×${b} → ${c}×${d} خرزة (نفس الحجم). تُمسح علامات الصفوف. التراجع يعيده. متابعة؟`],
 lostB:[n=>`Tam ayna için kenardaki ${n} boncuğun karşılığı yok (yarım kayık sıra), dışarıda kaldı. Geri al ile dönebilirsin.`,n=>`For an exact mirror, ${n} edge bead(s) had no place (offset rows) and were dropped. Undo brings them back.`,n=>`Para un espejo exacto, ${n} cuenta(s) del borde quedaron fuera (filas desplazadas). Deshacer las recupera.`,n=>`Para um espelho exato, ${n} conta(s) da borda ficaram de fora (linhas deslocadas). Desfazer recupera.`,n=>`Pour un miroir exact, ${n} perle(s) du bord n'ont pas de place (rangs décalés). Annuler les rétablit.`,n=>`Für eine exakte Spiegelung fielen ${n} Randperle(n) weg (versetzte Reihen). Rückgängig holt sie zurück.`,n=>`Per uno specchio esatto, ${n} perlina/e del bordo sono rimaste fuori (file sfalsate). Annulla le ripristina.`,n=>`Для точного зеркала ${n} крайних бисерин не поместились (сдвинутые ряды). «Отменить» вернёт.`,n=>`للانعكاس الدقيق بقيت ${n} خرزة طرفية خارجاً (صفوف مزاحة). التراجع يعيدها.`],
+stockH:['Boncuk stoğum','My bead stock','Mi stock de cuentas','Meu estoque de contas','Mon stock de perles','Mein Perlenvorrat','La mia scorta di perline','Мой запас бисера','مخزون الخرز'],
+stockTip:['Elindeki boncukları DB koduyla adet olarak yaz. Stok bu telefonda saklanır.','Enter the beads you have by DB code and count. Stock stays on this phone.','Anota tus cuentas por código DB y cantidad. Se guarda en este teléfono.','Anote suas contas por código DB e quantidade. Fica neste telefone.','Saisis tes perles par code DB et quantité. Stock gardé sur ce téléphone.','Perlen mit DB-Code und Anzahl eintragen. Bleibt auf diesem Handy.','Inserisci le perline per codice DB e quantità. Restano su questo telefono.','Введи бисер по коду DB и количеству. Хранится на этом телефоне.','أدخل خرزك برمز DB والعدد. يُحفظ على هذا الهاتف.'],
+stAdd:['Ekle','Add','Añadir','Adicionar','Ajouter','Hinzufügen','Aggiungi','Добавить','إضافة'],
+stSub:['Çıkar','Remove','Quitar','Retirar','Retirer','Entnehmen','Togli','Убрать','إنقاص'],
+stLogH:['Stok geçmişi','Stock history','Historial','Histórico','Historique','Verlauf','Cronologia','История','السجل'],
+stBad:['Bu kod katalogda yok.','This code is not in the catalog.','Este código no está en el catálogo.','Este código não está no catálogo.','Ce code n\'est pas dans le catalogue.','Dieser Code ist nicht im Katalog.','Codice non presente nel catalogo.','Этого кода нет в каталоге.','هذا الرمز غير موجود في الكتالوج.'],
+stQtyBad:['Adet gir.','Enter a count.','Indica la cantidad.','Informe a quantidade.','Indique la quantité.','Anzahl eingeben.','Inserisci la quantità.','Введи количество.','أدخل العدد.'],
+stExp:['Stoğu yedekle','Back up stock','Copia del stock','Backup do estoque','Sauvegarder le stock','Vorrat sichern','Backup scorta','Сохранить запас','نسخ المخزون'],
+stImp:['Stok yedeğini yükle','Restore stock','Restaurar stock','Restaurar estoque','Restaurer le stock','Vorrat laden','Ripristina scorta','Загрузить запас','استعادة المخزون'],
+needH:['Bu tasarım için stok','Stock for this design','Stock para este diseño','Estoque para este design','Stock pour ce motif','Vorrat für dieses Muster','Scorta per questo schema','Запас для этой схемы','المخزون لهذا التصميم'],
+needRow:[(n,a,m)=>`gerekli ${n} · stokta ${a}${m?` · eksik ${m}`:''}`,(n,a,m)=>`need ${n} · in stock ${a}${m?` · short ${m}`:''}`,(n,a,m)=>`necesitas ${n} · en stock ${a}${m?` · faltan ${m}`:''}`,(n,a,m)=>`precisa ${n} · em estoque ${a}${m?` · faltam ${m}`:''}`,(n,a,m)=>`besoin ${n} · en stock ${a}${m?` · manque ${m}`:''}`,(n,a,m)=>`Bedarf ${n} · vorrätig ${a}${m?` · fehlt ${m}`:''}`,(n,a,m)=>`servono ${n} · in scorta ${a}${m?` · mancano ${m}`:''}`,(n,a,m)=>`нужно ${n} · есть ${a}${m?` · не хватает ${m}`:''}`,(n,a,m)=>`المطلوب ${n} · المتوفر ${a}${m?` · الناقص ${m}`:''}`],
+nocode:[(n)=>`${n} rengin DB kodu yok; önce "DB kodlarıyla eşleştir"e bas.`,(n)=>`${n} color(s) have no DB code; tap "Match to DB codes" first.`,(n)=>`${n} color(es) sin código DB; pulsa primero "Asignar códigos DB".`,(n)=>`${n} cor(es) sem código DB; toque antes em "Associar códigos DB".`,(n)=>`${n} couleur(s) sans code DB ; touche d'abord « Associer codes DB ».`,(n)=>`${n} Farbe(n) ohne DB-Code; zuerst "DB-Codes zuordnen" tippen.`,(n)=>`${n} colore/i senza codice DB; tocca prima "Abbina codici DB".`,(n)=>`У ${n} цвет(ов) нет кода DB; сначала нажми «Подобрать коды DB».`,(n)=>`${n} لون بدون رمز DB؛ اضغط أولاً "مطابقة رموز DB".`],
+allOk:['Stok bu tasarım için yeterli.','Stock is enough for this design.','El stock alcanza para este diseño.','O estoque basta para este design.','Le stock suffit pour ce motif.','Der Vorrat reicht für dieses Muster.','La scorta basta per questo schema.','Запаса хватает для этой схемы.','المخزون يكفي لهذا التصميم.'],
+missH:[(l)=>`Eksik malzeme: ${l}`,(l)=>`Missing: ${l}`,(l)=>`Falta: ${l}`,(l)=>`Falta: ${l}`,(l)=>`Manque : ${l}`,(l)=>`Fehlt: ${l}`,(l)=>`Mancano: ${l}`,(l)=>`Не хватает: ${l}`,(l)=>`الناقص: ${l}`],
+stMatch:['Stoktaki renklerle eşleştir','Match to colors in stock','Usar colores del stock','Usar cores do estoque','Utiliser les couleurs en stock','Mit Vorratsfarben abgleichen','Usa i colori in scorta','Подобрать из запаса','مطابقة بألوان المخزون'],
+stRes:['Bu projeye ayır','Reserve for this project','Reservar para este proyecto','Reservar para este projeto','Réserver pour ce projet','Für dieses Projekt reservieren','Riserva per questo progetto','Отложить для проекта','حجز لهذا المشروع'],
+stUnres:['Ayırmayı kaldır','Release reservation','Quitar reserva','Liberar reserva','Annuler la réserve','Reservierung aufheben','Annulla riserva','Снять резерв','إلغاء الحجز'],
+stDed:['Stoktan düş','Use from stock','Descontar del stock','Baixar do estoque','Déduire du stock','Vom Vorrat abziehen','Scala dalla scorta','Списать из запаса','خصم من المخزون'],
+dedQ:[(l)=>`Bu boncuklar stoktan düşülecek: ${l}. Onaylıyor musun?`,(l)=>`These beads will be taken from stock: ${l}. Confirm?`,(l)=>`Se descontarán del stock: ${l}. ¿Confirmas?`,(l)=>`Serão baixadas do estoque: ${l}. Confirma?`,(l)=>`Ces perles seront déduites : ${l}. Confirmer ?`,(l)=>`Diese Perlen werden abgezogen: ${l}. Bestätigen?`,(l)=>`Queste perline saranno scalate: ${l}. Confermi?`,(l)=>`Будет списано: ${l}. Подтвердить?`,(l)=>`سيتم خصم: ${l}. تأكيد؟`],
+stEmpty:['Stokta renk yok. Önce \'Boncuk stoğum\'a ekle.','No colors in stock. Add some in \'My bead stock\' first.','No hay colores en stock. Añádelos en \'Mi stock de cuentas\'.','Não há cores no estoque. Adicione em \'Meu estoque de contas\'.','Aucune couleur en stock. Ajoute-les dans « Mon stock de perles ».','Keine Farben im Vorrat. Zuerst unter „Mein Perlenvorrat“ eintragen.','Nessun colore in scorta. Aggiungili in \'La mia scorta di perline\'.','В запасе нет цветов. Сначала добавь в «Мой запас бисера».','لا ألوان في المخزون. أضفها أولاً في \'مخزون الخرز\'.'],
+stImpQ:['Yedekteki stok, bu telefondaki stoğun yerine geçsin mi?','Replace this phone\'s stock with the stock in the backup?','¿Reemplazar el stock de este teléfono por el de la copia?','Substituir o estoque deste telefone pelo da cópia?','Remplacer le stock de ce téléphone par celui de la sauvegarde ?','Vorrat auf diesem Handy durch den aus der Sicherung ersetzen?','Sostituire la scorta di questo telefono con quella del backup?','Заменить запас на этом телефоне запасом из копии?','استبدال مخزون هذا الهاتف بمخزون النسخة؟'],
+resBy:[(n)=>`${n} ayrıldı`,(n)=>`${n} reserved`,(n)=>`${n} reservadas`,(n)=>`${n} reservadas`,(n)=>`${n} réservées`,(n)=>`${n} reserviert`,(n)=>`${n} riservate`,(n)=>`${n} отложено`,(n)=>`${n} محجوزة`],
 cPack:['paket','packs','paquetes','pacotes','sachets','Pack.','conf.','пак.','عبوات'],
 cSum:[(t,w,n)=>`Toplam ${t} boncuk, fire ile ${w}, ${n} renk.`,(t,w,n)=>`Total ${t} beads, ${w} with spare, ${n} colors.`,(t,w,n)=>`Total ${t} cuentas, ${w} con extra, ${n} colores.`,(t,w,n)=>`Total ${t} contas, ${w} com extra, ${n} cores.`,(t,w,n)=>`Total ${t} perles, ${w} avec marge, ${n} couleurs.`,(t,w,n)=>`Gesamt ${t} Perlen, ${w} mit Reserve, ${n} Farben.`,(t,w,n)=>`Totale ${t} perline, ${w} con scorta, ${n} colori.`,(t,w,n)=>`Всего ${t} бисерин, с запасом ${w}, цветов: ${n}.`,(t,w,n)=>`المجموع ${t} خرزة، ${w} مع الاحتياط، ${n} ألوان.`],
 cRows:[(n,m)=>`${n} sıra, sırada en çok ${m} boncuk.`,(n,m)=>`${n} rows, up to ${m} beads per row.`,(n,m)=>`${n} filas, hasta ${m} por fila.`,(n,m)=>`${n} linhas, até ${m} por linha.`,(n,m)=>`${n} rangs, jusqu'à ${m} par rang.`,(n,m)=>`${n} Reihen, bis ${m} pro Reihe.`,(n,m)=>`${n} file, fino a ${m} per fila.`,(n,m)=>`${n} рядов, до ${m} в ряду.`,(n,m)=>`${n} صفوف، حتى ${m} في الصف.`],
@@ -587,7 +626,7 @@ function renderRows(){
     const dn=done.includes(a);out.push(`<div class="r${dn?' done':''}"><button class="rb" data-a="${a}">${dn?'✓ ':''}${T(br?'row':'col')} ${a+1}</button>`+runs.map(([p,k])=>p<0?`<span class="muted">${T('empty',k)}</span>`:`<span class="chip"><span class="dot" style="background:${hex(grid.pal[p])}"></span>${k}×(${p+1})</span>`).join(' ')+'</div>')}
   $('rows').innerHTML=out.join('');
 }
-function renderAll(){draw($('cv'),st.zoom,st.nums);updSel();[...$('convSt').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===grid.stitch));renderPal();renderRows();renderCalc()}
+function renderAll(){draw($('cv'),st.zoom,st.nums);updSel();renderNeed();[...$('convSt').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===grid.stitch));renderPal();renderRows();renderCalc()}
 // Miyuki Delica DB kataloğu: kodlar resmi listeden, renk resmi numune kartı fotoğrafından (yaklaşık). Uydurma kod yok.
 let DB=null,catFam='';const FAM=['red','orange','yellow','green','blue','purple','pink','brown','black','gray','white'];
 function famOf(c){const[r,g,b]=c.map(v=>v/255),mx=Math.max(r,g,b),mn=Math.min(r,g,b),s=mx?(mx-mn)/mx:0;let h=0;
@@ -619,6 +658,41 @@ function mergeDup(){const first={},keep=[],rm=[];grid.pal.forEach((c,j)=>{const 
   grid.cells=grid.cells.map(p=>p<0?p:rm[p]);grid.pal=keep.map(j=>grid.pal[j]);grid.db=keep.map(j=>dbOf(j));grid.lock=[...new Set((grid.lock||[]).map(j=>rm[j]))];grid.done=grid.done||[];if(sel>=grid.pal.length)sel=0}
 $('dbMatch').onclick=()=>{if(!grid)return;loadDB().then(()=>{pushHist();grid.db=grid.pal.map(c=>nearDB(c,1)[0][1].code);
   grid.pal=grid.db.map(code=>DB.find(x=>x.code===code).rgb.slice());mergeDup();renderAll();autosave()})};
+// Boncuk stoğu (bu telefonda): items kod->adet, res proje id->{kod:adet} (ayrılan), log son 200 hareket. Düşme yalnız onayla.
+const SK='miyuki-stock',stock=(()=>{const e={items:{},res:{},log:[]};try{return Object.assign(e,JSON.parse(localStorage.getItem(SK)))}catch(er){return e}})();
+function saveStock(){try{localStorage.setItem(SK,JSON.stringify(stock))}catch(e){alert('?')}}
+function stockAdd(code,d,note){const o=stock.items[code]||0;stock.items[code]=Math.max(0,o+d);d=stock.items[code]-o;if(!d)return;stock.log.unshift({t:Date.now(),code,d,note:note||''});stock.log.length=Math.min(stock.log.length,200);saveStock()}
+const reservedBy=(code,pid)=>Object.entries(stock.res).reduce((a,[id,m])=>a+(id!==pid&&m[code]||0),0);
+const avail=(code,pid)=>Math.max(0,(stock.items[code]||0)-reservedBy(code,pid));
+const findDB=t=>{const n=dbNum(t);return n&&DB?DB.find(x=>dbNum(x.code)===n):null};
+// Tasarımın ihtiyacı: DB kodlu renkler, fire dahil (hesaptaki fire payı); kodsuz renkler ayrı sayılır
+function needs(){const c=calcData(grid,calib),m={};let nocode=0;c.cols.forEach(x=>{const k=dbOf(x.j);if(k)m[k]=(m[k]||0)+x.kw;else nocode++});return{m,nocode}}
+function shortList(pid){const{m}=needs();return Object.entries(m).map(([k,n])=>[k,n,avail(k,pid)]).filter(([,n,a])=>a<n)}
+function renderNeed(){if(!$('needBox').open||!grid)return;loadDB().then(()=>{const{m,nocode}=needs(),pid=curId,sh=shortList(pid);
+  $('needOut').innerHTML=(nocode?`<p style="color:#e0a040">${T('nocode',nocode)}</p>`:'')+Object.entries(m).map(([k,n])=>{const x=findDB(k),a=avail(k,pid);
+    return`<div class="chip" style="margin:2px 0"><span class="dot" style="background:${x?hex(x.rgb):'#fff'}"></span>${k}: ${T('needRow',n,a,Math.max(0,n-a))}</div>`}).join(' ')+
+    `<p>${sh.length?T('missH',sh.map(([k,n,a])=>`${k} ${n-a} ${T('pcs')}`).join(', ')):(Object.keys(m).length?T('allOk'):'')}</p>`;
+  $('stUnres').hidden=!(pid&&stock.res[pid])})}
+$('needBox').ontoggle=renderNeed;
+const pidNow=()=>curId||(curId=Date.now().toString(36));
+$('stRes').onclick=()=>{if(!grid)return;stock.res[pidNow()]=needs().m;saveStock();autosave();renderNeed()};
+$('stUnres').onclick=()=>{delete stock.res[curId];saveStock();renderNeed()};
+$('stDed').onclick=()=>{if(!grid)return;const{m}=needs(),l=Object.entries(m);if(!l.length)return;
+  if(!confirm(T('dedQ',l.map(([k,n])=>`${k} ${n}`).join(', '))))return;const pid=pidNow(),nm=curName||pid;
+  l.forEach(([k,n])=>stockAdd(k,-n,nm));delete stock.res[pid];saveStock();renderNeed();renderStock()};
+// Yalnız stokta (ayrılmamış) bulunan renklerle eşleştir
+$('stMatch').onclick=()=>{if(!grid)return;loadDB().then(()=>{const L=DB.filter(x=>avail(x.code,curId)>0);if(!L.length){alert(T('stEmpty'));return}pushHist();
+  grid.db=grid.pal.map(c=>{const l=rgb2lab(c);return L.reduce((b,x)=>d2(x.lab,l)<d2(b.lab,l)?x:b).code});grid.pal=grid.db.map(k=>DB.find(x=>x.code===k).rgb.slice());mergeDup();renderAll();autosave()})};
+function renderStock(){if(!$('stockBox').open)return;loadDB().then(()=>{const ks=Object.keys(stock.items).sort();
+  $('stList').innerHTML=ks.map(k=>{const x=findDB(k),r=reservedBy(k,null);return`<div style="margin:3px 0"><button class="dbsw" data-stpick="${k}"><span class="dot" style="background:${x?hex(x.rgb):'#fff'}"></span>${k}</button> ${stock.items[k]} ${T('pcs')}${r?' · '+T('resBy',r):''} <button data-stdel="${k}">${T('del')}</button></div>`}).join('');
+  $('stLog').innerHTML=stock.log.slice(0,40).map(e=>`<div>${new Date(e.t).toLocaleDateString(L)} · ${e.code} · ${e.d>0?'+':''}${e.d}${e.note?' · '+esc(e.note):''}</div>`).join('')})}
+$('stockBox').ontoggle=renderStock;
+function stockForm(sign){loadDB().then(()=>{const x=findDB($('stCode').value),q=Math.round(+$('stQty').value);
+  if(!x){$('stMsg').textContent=T('stBad');return}if(!(q>0)){$('stMsg').textContent=T('stQtyBad');return}
+  stockAdd(x.code,sign*q,'');$('stMsg').textContent=`${x.code}: ${stock.items[x.code]} ${T('pcs')}`;$('stQty').value='';renderStock();renderNeed()})}
+$('stAdd').onclick=()=>stockForm(1);$('stSub').onclick=()=>stockForm(-1);
+$('stList').onclick=e=>{const p=e.target.closest('[data-stpick]'),d=e.target.closest('[data-stdel]');if(p){$('stCode').value=p.dataset.stpick;$('stQty').focus();return}
+  if(d&&confirm(T('delQ'))){const k=d.dataset.stdel;stockAdd(k,-(stock.items[k]||0),'');delete stock.items[k];saveStock();renderStock();renderNeed()}};
 // Boncuk ve maliyet: yalnız şablon verisinden. Ölçü kullanıcının girdiği boncuk ölçüsüdür (varsayılan tahmin).
 const CK='miyuki-calib',calib=(()=>{try{return JSON.parse(localStorage.getItem(CK))||{}}catch(e){return{}}})();
 function calcData(g,c){const cnt=g.pal.map(()=>0);g.cells.forEach(p=>{if(p>=0)cnt[p]++});
@@ -929,12 +1003,18 @@ $('projList').onclick=e=>{const o=e.target.dataset.open,d=e.target.dataset.del,r
   let p=o&&loadProjects().find(x=>x.id===o);if(!p)return;p=migrate(p);curId=p.id;curName=p.name||'';src=null;full=null;img=null;hist=[];fut=[];selR=null;$('undo').disabled=true;$('redo').disabled=true;
   grid={cols:p.cols,rows:p.rows,stitch:p.stitch,cells:Int16Array.from(p.cells),pal:p.pal,db:p.db||[],lock:p.lock||[],done:p.done||[]};st.stitch=p.stitch;sel=0;
   $('cutCard').hidden=true;$('setCard').hidden=true;$('app').hidden=false;$('out').hidden=true;$('outHint').hidden=true;fitZoom();renderAll();$('app').scrollIntoView({behavior:'smooth'})};
-$('bkExp').onclick=()=>{const bl=new Blob([JSON.stringify({miyuki:1,version:PV,projects:loadProjects()})],{type:'application/json'}),f=new File([bl],'miyuki-yedek.json',{type:'application/json'});
+function shareJSON(o,name){const bl=new Blob([JSON.stringify(o)],{type:'application/json'}),f=new File([bl],name,{type:'application/json'});
   if(!isAndroid&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(()=>{});return}
-  const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='miyuki-yedek.json';a.click()};
-$('bkImp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=name;a.click()}
+$('bkExp').onclick=()=>shareJSON({miyuki:1,version:PV,projects:loadProjects(),stock},'miyuki-yedek.json');
+$('stExp').onclick=()=>shareJSON({miyuki:1,version:PV,stock},'miyuki-stok.json');
+// Yedek dosyası: projeler eklenir (aynı kimlik güncellenir); stok varsa ve kullanıcı onaylarsa telefondaki stoğun yerine geçer
+async function importFile(e){const f=e.target.files[0];e.target.value='';if(!f)return;
   try{const j=JSON.parse(await f.text()),inc=(j.projects||[]).filter(p=>p&&p.id&&p.cells&&p.pal&&p.cols&&p.rows&&(p.stitch==='brick'||p.stitch==='peyote'||p.stitch==='loom')).map(migrate);
-    const ids=new Set(inc.map(p=>p.id));storeProjects(inc.concat(loadProjects().filter(x=>!ids.has(x.id))).slice(0,30));renderProjects()}catch(err){alert('?')}};
+    if(inc.length){const ids=new Set(inc.map(p=>p.id));storeProjects(inc.concat(loadProjects().filter(x=>!ids.has(x.id))).slice(0,30));renderProjects()}
+    const s2=j.stock;if(s2&&s2.items&&typeof s2.items==='object'&&confirm(T('stImpQ'))){stock.items={};for(const k in s2.items){const v=Math.round(+s2.items[k]);if(/^DB-\d{4}/.test(k)&&v>=0)stock.items[k]=v}
+      stock.res=s2.res&&typeof s2.res==='object'?s2.res:{};stock.log=Array.isArray(s2.log)?s2.log.slice(0,200):[];saveStock();renderStock();renderNeed()}}catch(err){alert('?')}}
+$('bkImp').onchange=importFile;$('stImp').onchange=importFile;
 $('save').onclick=()=>doSave(true);
 $('print').onclick=()=>doSave(false);
 function doSave(share){if(!grid)return;
@@ -974,6 +1054,8 @@ function doSave(share){if(!grid)return;
   // Geometri: ayna, komşu boncukları komşu bırakmalı (3 teknik, iki yön, tek/çift boyut)
   for(const s of['brick','peyote','loom'])for(const h of[true,false])for(const[rows,cols]of[[5,4],[4,5]]){const f=flipMap({r0:0,q0:0,r1:rows-1,q1:cols-1},h,s,rows,cols),md=nmode(s);
     for(let i=0;i<rows*cols;i++){const j=f(i);if(j<0)continue;nbrs(Math.floor(i/cols),i%cols,rows,cols,md).forEach(k=>{const l=f(k);console.assert(l<0||nbrs(Math.floor(j/cols),j%cols,rows,cols,md).includes(l),'ayna geometrisi hatalı',s,h,i,k)})}}
+  {const s0=JSON.stringify(stock.res);stock.res={zz1:{'DB-0010':30},zz2:{'DB-0010':5}};const it=stock.items['DB-0010'];stock.items['DB-0010']=100;
+    console.assert(avail('DB-0010','zz1')===95&&avail('DB-0010',null)===65&&reservedBy('DB-0010','zz2')===30,'stok hesabı hatalı');stock.res=JSON.parse(s0);if(it===undefined)delete stock.items['DB-0010'];else stock.items['DB-0010']=it}
   console.assert(famOf([0,0,0])==='black'&&famOf([255,255,255])==='white'&&famOf([200,30,45])==='red'&&famOf([30,80,180])==='blue'&&famOf([120,70,40])==='brown'&&dbNum('DB-0243')==='243'&&dbNum('db 22l')==='22L'&&dbNum('DB-0384-1')==='384-1','katalog hatalı');
   console.assert(nbrs(1,1,3,3,true).length===6&&nbrs(0,0,3,3,true).length===2&&nbrs(1,1,3,3,'loom').length===4,'komşu hatalı')})();
 initLang();renderProjects();
