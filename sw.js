@@ -1,6 +1,6 @@
 // Uygulama internetsiz de açılsın: önce ağ, olmazsa önbellek.
 // Karakter ayırma dosyaları (CDN, Google) ilk kullanımda önbelleğe girer.
-const C = 'miyuki-v4';
+const C = 'miyuki-v5';
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(['./', 'index.html', 'manifest.webmanifest', 'icon-180.png']))); });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {

@@ -117,7 +117,7 @@ select,#shapeTxt{font:inherit;padding:8px;border-radius:8px;border:1px solid var
       <h2 data-i18n="pattern">Şablon</h2>
       <p id="info" class="muted"></p>
       <p class="muted" data-i18n="tapBead">Bir boncuğa dokun: aşağıda seçili renge boyanır.</p>
-      <div class="row" style="margin-bottom:8px"><div class="row seg" id="tools"><button data-t="tap" aria-pressed="true" data-i18n="toolTap">Dokun</button><button data-t="draw" aria-pressed="false" data-i18n="toolDraw">Parmakla boya</button><button data-t="fill" aria-pressed="false" data-i18n="toolFill">Doldur</button></div><button id="undo" disabled data-i18n="undo">Geri al</button><button id="mir" aria-pressed="false" data-i18n="mirror">Ayna</button><button id="zo" data-aria="zoomOut" aria-label="-">−</button><button id="zi" data-aria="zoomIn" aria-label="+">+</button></div>
+      <div class="row" style="margin-bottom:8px"><div class="row seg" id="tools"><button data-t="tap" aria-pressed="true" data-i18n="toolTap">Dokun</button><button data-t="draw" aria-pressed="false" data-i18n="toolDraw">Parmakla boya</button><button data-t="fill" aria-pressed="false" data-i18n="toolFill">Doldur</button><button data-t="face" aria-pressed="false" data-i18n="toolFace">Yüz</button></div><button id="undo" disabled data-i18n="undo">Geri al</button><button id="mir" aria-pressed="false" data-i18n="mirror">Ayna</button><div class="row seg" id="faceKinds" hidden><button data-k="eye" aria-pressed="true" data-i18n="fEye">Göz</button><button data-k="mouth" aria-pressed="false" data-i18n="fMouth">Ağız</button><button data-k="brow" aria-pressed="false" data-i18n="fBrow">Kaş</button></div><button id="zo" data-aria="zoomOut" aria-label="-">−</button><button id="zi" data-aria="zoomIn" aria-label="+">+</button></div>
       <div id="wrap"><canvas id="cv" role="img" data-aria="pattern" aria-label="Pattern"></canvas></div>
     </section>
 
@@ -185,6 +185,10 @@ shCircle:['Daire','Circle','Círculo','Círculo','Cercle','Kreis','Cerchio','К�
 shText:['Yazı (harf)','Text (letters)','Texto (letras)','Texto (letras)','Texte (lettres)','Text (Buchstaben)','Testo (lettere)','Текст (буквы)','نص (حروف)'],
 zoomIn:['Yakınlaştır','Zoom in','Acercar','Aproximar','Zoom avant','Vergrößern','Ingrandisci','Приблизить','تكبير'],
 zoomOut:['Uzaklaştır','Zoom out','Alejar','Afastar','Zoom arrière','Verkleinern','Riduci','Отдалить','تصغير'],
+toolFace:['Yüz','Face','Cara','Rosto','Visage','Gesicht','Viso','Лицо','وجه'],
+fEye:['Göz','Eye','Ojo','Olho','Œil','Auge','Occhio','Глаз','عين'],
+fMouth:['Ağız','Mouth','Boca','Boca','Bouche','Mund','Bocca','Рот','فم'],
+fBrow:['Kaş','Eyebrow','Ceja','Sobrancelha','Sourcil','Augenbraue','Sopracciglio','Бровь','حاجب'],
 progress:[(d,n)=>`${d}/${n} sıra bitti`,(d,n)=>`${d} of ${n} rows done`,(d,n)=>`${d} de ${n} filas hechas`,(d,n)=>`${d} de ${n} linhas feitas`,(d,n)=>`${d} rangs sur ${n} terminés`,(d,n)=>`${d} von ${n} Reihen fertig`,(d,n)=>`${d} file su ${n} completate`,(d,n)=>`Готово рядов: ${d} из ${n}`,(d,n)=>`اكتمل ${d} من ${n} صفوف`]};
 ['tr','en','es','pt','fr','de','it','ru','ar'].forEach((l,i)=>{for(const k in NEWT)I18N[l][k]=NEWT[k][i]});
 let L='en';
@@ -307,36 +311,61 @@ function fitZoom(){const b=BEAD[grid.stitch],ww=$('wrap').clientWidth;st.zoom=ww
 
 // Yüz düzeltme: MediaPipe yüz noktalarıyla ten tek renk, gözler siyah, ağız kırmızı olur
 function faceFix(px,cells,pal,cols,rows){
-  const br=st.stitch==='brick',pe=st.stitch==='peyote';
+  const br=st.stitch==='brick',pe=st.stitch==='peyote',b0=BEAD[st.stitch],md=nmode(st.stitch);
   const center=i=>{const r=Math.floor(i/cols),q=i%cols;return[srcBox.x0+(q+.5+(br&&r%2?.5:0))/cols*srcBox.w,srcBox.y0+(r+.5+(pe&&q%2?.5:0))/rows*srcBox.h]};
   const cellAt=(nx,ny)=>{const u=(nx-srcBox.x0)/srcBox.w,v=(ny-srcBox.y0)/srcBox.h;let r,q;
     if(!pe){r=Math.floor(v*rows);q=Math.floor(u*cols-(br&&r%2?.5:0))}else{q=Math.floor(u*cols);r=Math.floor(v*rows-(q%2?.5:0))}
     return r>=0&&q>=0&&r<rows&&q<cols?r*cols+q:-1};
   const addCol=c=>{const lc=rgb2lab(c),j=pal.findIndex(p=>d2(rgb2lab(p),lc)<36);if(j>=0)return j;pal.push(c);return pal.length-1};
-  const inPoly=(x,y,P)=>{let s=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[xi,yi]=P[i],[xj,yj]=P[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)s=!s}return s};
+  const bd=(a,b)=>Math.hypot((a.x-b.x)/srcBox.w*cols*b0.w,(a.y-b.y)/srcBox.h*rows*b0.h)/b0.w;// iki nokta arası boncuk sayısı
   for(const lm of faces){
     const P=faceDet.OVAL.map(k=>[lm[k].x,lm[k].y]),fc=[];
-    for(let i=0;i<cells.length;i++){if(cells[i]<0)continue;const[x,y]=center(i);if(inPoly(x,y,P))fc.push(i)}
+    for(let i=0;i<cells.length;i++){if(cells[i]<0)continue;const[x,y]=center(i);if(polyIn(x,y,P))fc.push(i)}
     if(fc.length<6)continue;// yüz bu boyutta çok küçük
     const labs=fc.map(i=>rgb2lab(px[i])),med=k=>labs.map(c=>c[k]).sort((a,b)=>a-b)[labs.length>>1],m0=[med(0),med(1),med(2)];
     let sk=m0.slice();if(Math.hypot(sk[1],sk[2])<12)sk=[Math.max(sk[0],60),14,18];// gölgede gri kalan ten
     sk[0]=Math.min(92,sk[0]+5);const si=addCol(lab2rgb(sk));
     fc.forEach((i,n)=>{if(d2(labs[n],m0)<625)cells[i]=si});// sadece tene benzeyenler (saç, atkı, kapüşon kalır)
+    const fwB=bd(lm[234],lm[454]),big=fwB>=14,fcSet=new Set(fc);// büyük yüzde ayrıntı çizilir, küçükte eski sade hâl
+    // ten iki ton: açık + gölge (kopuk tek gölge boncukları açığa döner)
+    if(big){const lv=new Map(fc.filter(i=>cells[i]===si).map(i=>[i,rgb2lab(px[i])[0]]));
+      if(lv.size>=12){const Ls=[...lv.values()].sort((a,b)=>a-b),M=Ls[Ls.length>>1],low=[...lv].filter(([,l])=>l<M-6);
+        if(low.length>=lv.size*.06){const sl=low.reduce((s,[,l])=>s+l,0)/low.length,shade=addCol(lab2rgb([Math.min(sl,sk[0]-8),sk[1]+3,sk[2]]));
+          if(shade!==si){const sh=new Set(low.map(([i])=>i));
+            for(const i of sh)if(nbrs(Math.floor(i/cols),i%cols,rows,cols,md).filter(j=>sh.has(j)).length>=2)cells[i]=shade}}}}
     // göz ve ağız: tahmin eğik ya da orantısızsa (yüz kapalı/yarım görünüyorsa) dokunma, fotoğraftaki kalsın
     const avg=ks=>({x:ks.reduce((a,k)=>a+lm[k].x,0)/ks.length,y:ks.reduce((a,k)=>a+lm[k].y,0)/ks.length});
     const e1=avg([33,133,159,145]),e2=avg([362,263,386,374]),fw=Math.hypot(lm[234].x-lm[454].x,lm[234].y-lm[454].y),ed=Math.hypot(e2.x-e1.x,e2.y-e1.y);
     const tilt=Math.abs(Math.atan2(e2.y-e1.y,e2.x-e1.x)*180/Math.PI),ok=(tilt<15||tilt>165)&&ed>fw*.25&&ed<fw*.6;
     if(!ok)continue;
+    const inside=ks=>{const Q=ks.map(k=>[lm[k].x,lm[k].y]),o=[];for(let i=0;i<cells.length;i++){if(cells[i]<0)continue;const[x,y]=center(i);if(polyIn(x,y,Q))o.push(i)}return o};
     const black=addCol([20,20,24]);
-    for(const e of[e1,e2]){const i=cellAt(e.x,e.y);if(i>=0&&cells[i]>=0)cells[i]=black}
-    const mc=new Set();
-    for(let t=0;t<=1.001;t+=.1){const i=cellAt(lm[61].x+(lm[291].x-lm[61].x)*t,lm[61].y+(lm[291].y-lm[61].y)*t+((lm[13].y+lm[14].y)/2-(lm[61].y+lm[291].y)/2));if(i>=0&&cells[i]>=0)mc.add(i)}
-    const mL=[...mc].map(i=>rgb2lab(px[i])[0]).sort((a,b)=>a-b)[mc.size>>1];
-    if(mc.size&&mL>22){const red=addCol([190,50,64]);mc.forEach(i=>cells[i]=red)}// atkı/maske ile kapalıysa dokunma
+    const eyeAt=e=>{const i=cellAt(e.x,e.y);if(i>=0&&cells[i]>=0)cells[i]=black};
+    if(!big){eyeAt(e1);eyeAt(e2)}
+    else[[33,7,163,144,145,153,154,155,133,173,157,158,159,160,161,246],[362,382,381,380,374,373,390,249,263,466,388,387,386,385,384,398]].forEach((ks,n)=>{
+      const ec=n?e2:e1,cs=inside(ks);if(!cs.length){eyeAt(ec);return}
+      if(bd(lm[ks[0]],lm[ks[8]])>=3){const wh=addCol([238,238,238]);cs.forEach(i=>cells[i]=wh);// beyaz + ortada koyu iris
+        const ir=lm[n?473:468]||ec;let ii=cellAt(ir.x,ir.y);if(!cs.includes(ii))ii=cellAt(ec.x,ec.y);if(ii>=0&&cells[ii]>=0)cells[ii]=black}
+      else cs.forEach(i=>cells[i]=black)});
+    if(fwB>=18){// kaşlar: 1 boncuk kalın, fotoğraftaki kaş/saç rengi (tenden belirgin koyu)
+      [[70,63,105,66,107],[336,296,334,293,300]].forEach(ks=>{const set=new Set();
+        for(let s=0;s<ks.length-1;s++){const a=lm[ks[s]],c=lm[ks[s+1]],n=Math.max(1,Math.ceil(bd(a,c)*2));
+          for(let t=0;t<=n;t++){const i=cellAt(a.x+(c.x-a.x)*t/n,a.y+(c.y-a.y)*t/n);if(i>=0&&fcSet.has(i)&&cells[i]>=0)set.add(i)}}
+        if(!set.size)return;const ls=[...set].map(i=>rgb2lab(px[i])).sort((p,q)=>p[0]-q[0]),m=ls[ls.length>>1];
+        const col=addCol(lab2rgb([Math.max(10,Math.min(m[0],sk[0]-30)),m[1],m[2]]));set.forEach(i=>cells[i]=col)});
+      const ns=addCol(lab2rgb([sk[0]-14,sk[1]+4,sk[2]+2]));// burun delikleri: gölge ten
+      [98,327].forEach(k=>{const i=cellAt(lm[k].x,lm[k].y);if(i>=0&&fcSet.has(i)&&cells[i]>=0)cells[i]=ns})}
+    // ağız: büyük yüzde dış dudak poligonu fotoğraftaki dudak rengiyle dolar; küçükte kısa çizgi (yüzün eğimini izler)
+    const cs=big?inside([61,185,40,39,37,0,267,269,270,409,291,375,321,405,314,17,84,181,91,146]):[];
+    if(cs.length>=2){const ls=cs.map(i=>rgb2lab(px[i])),m3=k=>ls.map(c=>c[k]).sort((a,b)=>a-b)[ls.length>>1];let L=m3(0),A=m3(1),B=m3(2);
+      if(L>22){if(Math.hypot(L-sk[0],A-sk[1],B-sk[2])<18){L=sk[0]-16;A=Math.max(A+8,22)}// tene çok yakınsa koyulaştır/kırmızılaştır
+        const lip=addCol(lab2rgb([L,A,B]));cs.forEach(i=>cells[i]=lip)}}
+    else{const mc=new Set();
+      for(let t=0;t<=1.001;t+=.1){const i=cellAt(lm[61].x+(lm[291].x-lm[61].x)*t,lm[61].y+(lm[291].y-lm[61].y)*t+((lm[13].y+lm[14].y)/2-(lm[61].y+lm[291].y)/2));if(i>=0&&cells[i]>=0)mc.add(i)}
+      const mL=[...mc].map(i=>rgb2lab(px[i])[0]).sort((a,b)=>a-b)[mc.size>>1];
+      if(mc.size&&mL>22){const red=addCol([190,50,64]);mc.forEach(i=>cells[i]=red)}}// atkı/maske ile kapalıysa dokunma
   }
 }
-
-// br: tek sıralar yarım kayık (brick), pey: tek sütunlar yarım kayık (peyote), hr: sıralar yatay (brick ve loom)
 function geom(z){const b=BEAD[grid.stitch],s=grid.stitch;return{w:b.w*z,h:b.h*z,br:s==='brick',pey:s==='peyote',hr:s!=='peyote'}}
 function pos(i,g){const r=Math.floor(i/grid.cols),q=i%grid.cols;return[q*g.w+(g.br&&r%2?g.w/2:0),r*g.h+(g.pey&&q%2?g.h/2:0)]}
 function draw(cv,z,nums,fixedDpr,paper){
@@ -467,7 +496,7 @@ const zoomBy=d=>{st.zoom=Math.max(2,Math.min(30,st.zoom+d));$('zoom').value=st.z
 $('zi').onclick=()=>zoomBy(2);$('zo').onclick=()=>zoomBy(-2);
 // Araçlar: Dokun (sayfa kayar, tek boncuk boyanır), Parmakla boya (sürükleyerek boyar, sayfa kaymaz), Doldur (aynı renkli bitişik alanı boyar)
 let tool='tap',painting=false;
-function setTool(t){tool=t;[...$('tools').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));$('cv').style.touchAction=t==='draw'?'none':'pan-x pan-y'}
+function setTool(t){tool=t;$('faceKinds').hidden=t!=='face';[...$('tools').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));$('cv').style.touchAction=t==='draw'?'none':'pan-x pan-y'}
 $('tools').onclick=e=>{const t=e.target.dataset.t;if(t)setTool(t)};
 function cellAtEvent(e){const g=geom(st.zoom),rc=$('cv').getBoundingClientRect(),x=e.clientX-rc.left,y=e.clientY-rc.top;let r,q;
   if(g.hr){r=Math.floor(y/g.h);q=Math.floor((x-(g.br&&r%2?g.w/2:0))/g.w)}else{q=Math.floor(x/g.w);r=Math.floor((y-(q%2?g.h/2:0))/g.h)}
@@ -490,6 +519,7 @@ $('cv').onpointerdown=e=>{if(!grid)return;ptrs.set(e.pointerId,[e.clientX,e.clie
     const[d,mx,my]=pdist();pinch={d,z:st.zoom,z1:st.zoom,mx,my};return}
   if(ptrs.size>2||pinch)return;const i=cellAtEvent(e);if(i<0)return;
   if(tool==='fill'){fillAt(i);return}
+  if(tool==='face'){pushHist();stamp(i);const j=mir(i);if(j>=0)stamp(j);renderAll();autosave();return}
   if(tool==='draw'){painting=true;$('cv').setPointerCapture(e.pointerId);pushHist();paint(i)}};
 $('cv').onpointermove=e=>{if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,[e.clientX,e.clientY]);
   if(pinch&&ptrs.size>=2){const[d,mx,my]=pdist();pinch.z1=Math.max(2,Math.min(30,pinch.z*d/pinch.d));pinch.mx=mx;pinch.my=my;if(!pinchRaf)pinchRaf=requestAnimationFrame(pinchStep);return}
@@ -499,6 +529,13 @@ $('cv').onpointerup=$('cv').onpointercancel=e=>{ptrs.delete(e.pointerId);
   if(!painting)return;painting=false;renderAll();autosave()};
 $('cv').onclick=e=>{if(!grid||tool!=='tap'||Date.now()<noClick)return;const i=cellAtEvent(e);
   if(i<0||grid.cells[i]===sel)return;pushHist();paint(i);renderAll();autosave()};
+// Yüz aracı: dokunulan boncuğa 3 boncuk yatay hazır parça (göz/ağız/kaş). Aynı sıradaki q-1,q,q+1; peyote'de sütunlar yarım kayık olduğundan hafif zikzak görünür (doğal).
+let faceKind='eye';
+const FACE={eye:[[238,238,238],[20,20,24],[238,238,238]],mouth:[[190,50,64],[190,50,64],[190,50,64]],brow:[[70,45,30],[70,45,30],[70,45,30]]};
+function palIdx(c){const lc=rgb2lab(c),j=grid.pal.findIndex(p=>d2(rgb2lab(p),lc)<36);if(j>=0)return j;grid.pal.push(c.slice());return grid.pal.length-1}
+function stamp(i){const r=Math.floor(i/grid.cols),q=i%grid.cols,cs=FACE[faceKind].map(palIdx);
+  cs.forEach((p,k)=>{const qq=q+k-1;if(qq>=0&&qq<grid.cols)grid.cells[r*grid.cols+qq]=p})}
+$('faceKinds').onclick=e=>{const k=e.target.dataset.k;if(!k)return;faceKind=k;[...$('faceKinds').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k))};
 // Boş şablon: eşinin renkli kalemle boyadığı boş boncuk kâğıdının uygulamadaki karşılığı
 const DEFPAL=[[255,255,255],[20,20,24],[200,30,45],[245,200,30],[30,80,180],[40,150,70],[240,130,170],[240,120,30],[120,70,40],[150,150,155],[200,170,80],[110,60,160]];
 let bst='brick';
