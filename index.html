@@ -91,6 +91,7 @@ button:active,.btn:active{transform:scale(.97)}
 @media print{body *{visibility:hidden}#out,#out *{visibility:visible}#out{position:absolute;left:0;top:0;width:100%;max-height:98vh;object-fit:contain;border:0;margin:0}}
 .ni{font:inherit;width:5.5em;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
 #calcOut .chip{margin:2px 0}
+#wrap{position:relative}#selBox{position:absolute;border:2px dashed #e0a040;background:rgba(224,160,64,.12);pointer-events:none;box-sizing:border-box}
 #catList{display:flex;flex-wrap:wrap;gap:4px;max-height:50vh;overflow:auto;margin-top:8px}.dbsw{padding:4px 7px;font-size:.8em;min-width:0}#catFam button{padding:4px 8px;font-size:.85em}
 </style>
 </head>
@@ -165,8 +166,9 @@ button:active,.btn:active{transform:scale(.97)}
       <h2 data-i18n="pattern">Şablon</h2>
       <p id="info" class="muted"></p>
       <p class="muted" data-i18n="tapBead">Bir boncuğa dokun: aşağıda seçili renge boyanır.</p>
-      <div class="row" style="margin-bottom:8px"><div class="row seg" id="tools"><button data-t="tap" aria-pressed="true" data-i18n="toolTap">Dokun</button><button data-t="draw" aria-pressed="false" data-i18n="toolDraw">Parmakla boya</button><button data-t="fill" aria-pressed="false" data-i18n="toolFill">Doldur</button><button data-t="face" aria-pressed="false" data-i18n="toolFace">Yüz</button><button data-t="text" aria-pressed="false" data-i18n="toolText">Yazı</button></div><button id="undo" disabled data-i18n="undo">Geri al</button><button id="redo" disabled data-i18n="redo">İleri al</button><button id="flipH" data-i18n="flipH">Yatay çevir</button><button id="flipV" data-i18n="flipV">Dikey çevir</button><button id="mir" aria-pressed="false" data-i18n="mirror">Ayna</button><div class="row seg" id="faceKinds" hidden><button data-k="eye" aria-pressed="true" data-i18n="fEye">Göz</button><button data-k="mouth" aria-pressed="false" data-i18n="fMouth">Ağız</button><button data-k="brow" aria-pressed="false" data-i18n="fBrow">Kaş</button></div><button id="zo" data-aria="zoomOut" aria-label="-">−</button><button id="zi" data-aria="zoomIn" aria-label="+">+</button></div>
-      <div id="textOpts" hidden style="margin-bottom:8px"><p class="muted" data-i18n="txtTip" style="margin:0 0 6px"></p><p id="txtNote" hidden data-i18n="txtSmall" style="margin:0 0 6px;color:#e0a040"></p><div class="row"><textarea id="txtIn" rows="2" maxlength="80" data-aria="toolText" aria-label="Text" style="font:inherit;flex:1;min-width:10em;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)">Ayşe</textarea><label style="margin:0"><span data-i18n="txtH">Yazı boyu (sıra)</span><br><input id="txtH" type="number" min="5" max="60" value="10" inputmode="numeric" style="font:inherit;width:5em;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)"></label></div></div><div id="wrap"><canvas id="cv" role="img" data-aria="pattern" aria-label="Pattern"></canvas></div>
+      <div class="row" style="margin-bottom:8px"><div class="row seg" id="tools"><button data-t="tap" aria-pressed="true" data-i18n="toolTap">Dokun</button><button data-t="draw" aria-pressed="false" data-i18n="toolDraw">Parmakla boya</button><button data-t="fill" aria-pressed="false" data-i18n="toolFill">Doldur</button><button data-t="face" aria-pressed="false" data-i18n="toolFace">Yüz</button><button data-t="text" aria-pressed="false" data-i18n="toolText">Yazı</button><button data-t="sel" aria-pressed="false" data-i18n="toolSel">Seç</button><button data-t="swap" aria-pressed="false" data-i18n="toolSwap">Hepsini değiştir</button></div><button id="undo" disabled data-i18n="undo">Geri al</button><button id="redo" disabled data-i18n="redo">İleri al</button><button id="flipH" data-i18n="flipH">Yatay çevir</button><button id="flipV" data-i18n="flipV">Dikey çevir</button><button id="mir" aria-pressed="false" data-i18n="mirror">Ayna</button><div class="row seg" id="faceKinds" hidden><button data-k="eye" aria-pressed="true" data-i18n="fEye">Göz</button><button data-k="mouth" aria-pressed="false" data-i18n="fMouth">Ağız</button><button data-k="brow" aria-pressed="false" data-i18n="fBrow">Kaş</button></div><button id="zo" data-aria="zoomOut" aria-label="-">−</button><button id="zi" data-aria="zoomIn" aria-label="+">+</button></div>
+      <div id="selBar" hidden style="margin-bottom:8px"><p class="muted" data-i18n="selTip" style="margin:0 0 6px"></p><div class="row"><button id="sCopy" data-i18n="sCopy">Kopyala</button><button id="sCut" data-i18n="sCut">Taşı</button><button id="sPaste" data-i18n="sPaste">Yapıştır</button><button id="sRot" data-i18n="sRot">Döndür</button><button id="sFill" data-i18n="sFill">Seçili renkle doldur</button><button id="sDel" data-i18n="sDel">Sil</button><button id="sNone" data-i18n="sNone">Seçimi kaldır</button></div></div>
+      <div id="textOpts" hidden style="margin-bottom:8px"><p class="muted" data-i18n="txtTip" style="margin:0 0 6px"></p><p id="txtNote" hidden data-i18n="txtSmall" style="margin:0 0 6px;color:#e0a040"></p><div class="row"><textarea id="txtIn" rows="2" maxlength="80" data-aria="toolText" aria-label="Text" style="font:inherit;flex:1;min-width:10em;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)">Ayşe</textarea><label style="margin:0"><span data-i18n="txtH">Yazı boyu (sıra)</span><br><input id="txtH" type="number" min="5" max="60" value="10" inputmode="numeric" style="font:inherit;width:5em;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)"></label></div></div><div id="wrap"><canvas id="cv" role="img" data-aria="pattern" aria-label="Pattern"></canvas><div id="selBox" hidden></div></div>
     </section>
 
     <section class="card">
@@ -175,7 +177,7 @@ button:active,.btn:active{transform:scale(.97)}
       <div class="row" style="margin-top:10px">
         <label class="btn" style="margin:0"><span data-i18n="recolor">Seçili rengi değiştir</span> <input id="recolor" type="color"></label>
         <label class="btn" style="margin:0"><span data-i18n="addcol">+ Yeni renk</span> <input id="addcol" type="color" value="#ff0000"></label>
-        <button id="dbMatch" data-i18n="dbMatch">DB kodlarıyla eşleştir</button>
+        <button id="lockCol" aria-pressed="false" data-i18n="lockCol">Rengi kilitle</button><button id="dbMatch" data-i18n="dbMatch">DB kodlarıyla eşleştir</button>
       </div>
       <div id="nearBox" hidden style="margin-top:8px"><b data-i18n="nearH">En yakın Delica renkleri</b><div id="near" class="row" style="margin-top:4px"></div></div>
       <p id="total" class="muted"></p>
@@ -300,6 +302,18 @@ fam_gray:['Gri','Gray','Gris','Cinza','Gris','Grau','Grigio','Серый','رم�
 fam_white:['Beyaz','White','Blanco','Branco','Blanc','Weiß','Bianco','Белый','أبيض'],
 dbMatch:['DB kodlarıyla eşleştir','Match to DB codes','Asignar códigos DB','Associar códigos DB','Associer codes DB','DB-Codes zuordnen','Abbina codici DB','Подобрать коды DB','مطابقة رموز DB'],
 nearH:['En yakın Delica renkleri (seçili renk için, dokun: ata)','Closest Delica colors (for the selected color; tap to assign)','Delica más cercanos (toca para asignar)','Delica mais próximas (toque para atribuir)','Delica les plus proches (touche pour attribuer)','Nächste Delica-Farben (antippen zum Zuweisen)','Delica più vicine (tocca per assegnare)','Ближайшие Delica (нажми, чтобы назначить)','أقرب ألوان Delica (المس للتعيين)'],
+toolSel:['Seç','Select','Seleccionar','Selecionar','Sélection','Auswahl','Seleziona','Выделить','تحديد'],
+toolSwap:['Hepsini değiştir','Replace all','Reemplazar todo','Substituir tudo','Tout remplacer','Alle ersetzen','Sostituisci tutto','Заменить все','استبدال الكل'],
+selTip:['Parmağını sürükleyerek alan seç. Yapıştır\'a basınca yapıştırılacak yerin sol üst köşesine dokun. Çevir düğmeleri seçili alanı çevirir. Hepsini değiştir: bir boncuğa dokun, o renkteki bütün boncuklar seçili renk olur.','Drag to select an area. After Paste, tap the top-left corner of where it goes. Flip buttons flip the selected area. Replace all: tap a bead and every bead of that color becomes the selected color.','Arrastra para seleccionar. Tras Pegar, toca la esquina superior izquierda del destino. Voltear actúa sobre la selección. Reemplazar todo: toca una cuenta y todas las de ese color cambian al color elegido.','Arraste para selecionar. Depois de Colar, toque no canto superior esquerdo do destino. Virar age na seleção. Substituir tudo: toque numa conta e todas dessa cor mudam para a cor escolhida.','Glisse pour sélectionner. Après Coller, touche le coin haut gauche de la destination. Retourner agit sur la sélection. Tout remplacer : touche une perle, toutes celles de cette couleur prennent la couleur choisie.','Zum Auswählen ziehen. Nach Einfügen die linke obere Ecke des Ziels antippen. Spiegeln wirkt auf die Auswahl. Alle ersetzen: Perle antippen, alle Perlen dieser Farbe werden zur gewählten Farbe.','Trascina per selezionare. Dopo Incolla, tocca l\'angolo in alto a sinistra della destinazione. Capovolgi agisce sulla selezione. Sostituisci tutto: tocca una perlina e tutte quelle di quel colore diventano del colore scelto.','Проведи пальцем, чтобы выделить. После «Вставить» коснись левого верхнего угла места. Отражение действует на выделение. «Заменить все»: коснись бисерины, и все такого цвета станут выбранным цветом.','اسحب لتحديد منطقة. بعد اللصق المس الزاوية العليا اليسرى للمكان. أزرار القلب تقلب المنطقة المحددة. استبدال الكل: المس خرزة فتتحول كل خرزات ذلك اللون إلى اللون المختار.'],
+sCopy:['Kopyala','Copy','Copiar','Copiar','Copier','Kopieren','Copia','Копировать','نسخ'],
+sCut:['Taşı','Move','Mover','Mover','Déplacer','Verschieben','Sposta','Переместить','نقل'],
+sPaste:['Yapıştır','Paste','Pegar','Colar','Coller','Einfügen','Incolla','Вставить','لصق'],
+sRot:['Döndür','Rotate','Girar','Girar','Pivoter','Drehen','Ruota','Повернуть','تدوير'],
+sFill:['Seçili renkle doldur','Fill with selected color','Rellenar con el color','Preencher com a cor','Remplir de la couleur','Mit Farbe füllen','Riempi col colore','Залить цветом','تعبئة باللون'],
+sDel:['Sil','Clear','Borrar','Apagar','Effacer','Löschen','Cancella','Очистить','مسح'],
+sNone:['Seçimi kaldır','Deselect','Quitar selección','Desmarcar','Désélectionner','Auswahl aufheben','Deseleziona','Снять выделение','إلغاء التحديد'],
+lockCol:['Rengi kilitle','Lock color','Bloquear color','Bloquear cor','Verrouiller couleur','Farbe sperren','Blocca colore','Закрепить цвет','قفل اللون'],
+lockedW:['kilitli','locked','bloqueado','bloqueada','verrouillée','gesperrt','bloccato','закреплён','مقفل'],
 cPack:['paket','packs','paquetes','pacotes','sachets','Pack.','conf.','пак.','عبوات'],
 cSum:[(t,w,n)=>`Toplam ${t} boncuk, fire ile ${w}, ${n} renk.`,(t,w,n)=>`Total ${t} beads, ${w} with spare, ${n} colors.`,(t,w,n)=>`Total ${t} cuentas, ${w} con extra, ${n} colores.`,(t,w,n)=>`Total ${t} contas, ${w} com extra, ${n} cores.`,(t,w,n)=>`Total ${t} perles, ${w} avec marge, ${n} couleurs.`,(t,w,n)=>`Gesamt ${t} Perlen, ${w} mit Reserve, ${n} Farben.`,(t,w,n)=>`Totale ${t} perline, ${w} con scorta, ${n} colori.`,(t,w,n)=>`Всего ${t} бисерин, с запасом ${w}, цветов: ${n}.`,(t,w,n)=>`المجموع ${t} خرزة، ${w} مع الاحتياط، ${n} ألوان.`],
 cRows:[(n,m)=>`${n} sıra, sırada en çok ${m} boncuk.`,(n,m)=>`${n} rows, up to ${m} beads per row.`,(n,m)=>`${n} filas, hasta ${m} por fila.`,(n,m)=>`${n} linhas, até ${m} por linha.`,(n,m)=>`${n} rangs, jusqu'à ${m} par rang.`,(n,m)=>`${n} Reihen, bis ${m} pro Reihe.`,(n,m)=>`${n} file, fino a ${m} per fila.`,(n,m)=>`${n} рядов, до ${m} в ряду.`,(n,m)=>`${n} صفوف، حتى ${m} في الصف.`],
@@ -443,7 +457,7 @@ function build(){
   // temizlikten sonra hiç kullanılmayan renkleri listeden çıkar
   const used=[...new Set(cells)].filter(v=>v>=0).sort((a,b)=>a-b),map=new Map(used.map((v,j)=>[v,j]));
   cells.forEach((v,i)=>{if(v>=0)cells[i]=map.get(v)});
-  grid={cols,rows,stitch:st.stitch,cells,pal:used.map(v=>km.cent[v]),done:[]};sel=0;hist=[];fut=[];$('undo').disabled=true;$('redo').disabled=true;
+  grid={cols,rows,stitch:st.stitch,cells,pal:used.map(v=>km.cent[v]),done:[]};sel=0;hist=[];fut=[];selR=null;$('undo').disabled=true;$('redo').disabled=true;
   $('out').hidden=true;$('outHint').hidden=true;$('setCard').hidden=false;
   fitZoom();renderAll();autosave();
 }
@@ -551,7 +565,8 @@ function renderPal(){
   const cnt=grid.pal.map(()=>0);grid.cells.forEach(p=>{if(p>=0)cnt[p]++});
   const box=$('pal');box.innerHTML='';
   const add=(j,html)=>{const b=document.createElement('button');b.className='sw';b.setAttribute('aria-pressed',sel===j);b.setAttribute('aria-label',j>=0?`${j+1}, ${cnt[j]} ${T('pcs')}`:T('eraser'));b.innerHTML=html;b.onclick=()=>{sel=j;renderPal()};box.append(b)};
-  grid.pal.forEach((c,j)=>add(j,`<span class="dot" style="background:${hex(c)}"></span>${j+1}${dbOf(j)?' · '+dbOf(j):''} · ${cnt[j]} ${T('pcs')}`));
+  grid.pal.forEach((c,j)=>add(j,`<span class="dot" style="background:${hex(c)}"></span>${j+1}${dbOf(j)?' · '+dbOf(j):''} · ${cnt[j]} ${T('pcs')}${grid.lock&&grid.lock.includes(j)?' · '+T('lockedW'):''}`));
+  $('lockCol').setAttribute('aria-pressed',sel>=0&&!!grid.lock&&grid.lock.includes(sel));
   add(-1,T('eraser'));
   if(sel>=0)$('recolor').value=hex(grid.pal[sel]);
   if(DB)renderNear();else if(grid)loadDB().then(renderNear).catch(()=>{});
@@ -568,7 +583,7 @@ function renderRows(){
     const dn=done.includes(a);out.push(`<div class="r${dn?' done':''}"><button class="rb" data-a="${a}">${dn?'✓ ':''}${T(br?'row':'col')} ${a+1}</button>`+runs.map(([p,k])=>p<0?`<span class="muted">${T('empty',k)}</span>`:`<span class="chip"><span class="dot" style="background:${hex(grid.pal[p])}"></span>${k}×(${p+1})</span>`).join(' ')+'</div>')}
   $('rows').innerHTML=out.join('');
 }
-function renderAll(){draw($('cv'),st.zoom,st.nums);renderPal();renderRows();renderCalc()}
+function renderAll(){draw($('cv'),st.zoom,st.nums);updSel();renderPal();renderRows();renderCalc()}
 // Miyuki Delica DB kataloğu: kodlar resmi listeden, renk resmi numune kartı fotoğrafından (yaklaşık). Uydurma kod yok.
 let DB=null,catFam='';const FAM=['red','orange','yellow','green','blue','purple','pink','brown','black','gray','white'];
 function famOf(c){const[r,g,b]=c.map(v=>v/255),mx=Math.max(r,g,b),mn=Math.min(r,g,b),s=mx?(mx-mn)/mx:0;let h=0;
@@ -597,7 +612,7 @@ $('near').onclick=e=>{const b=e.target.closest('[data-near]');if(!b)return;const
   pushHist();grid.pal[sel]=x.rgb.slice();(grid.db=grid.db||[])[sel]=x.code;renderAll();autosave()};
 // Aynı DB koduna düşen renkleri birleştir (boncuk sayımı tek satırda olsun)
 function mergeDup(){const first={},keep=[],rm=[];grid.pal.forEach((c,j)=>{const k=dbOf(j)||'#'+j;if(first[k]===undefined){first[k]=keep.length;keep.push(j)}rm[j]=first[k]});
-  grid.cells=grid.cells.map(p=>p<0?p:rm[p]);grid.pal=keep.map(j=>grid.pal[j]);grid.db=keep.map(j=>dbOf(j));grid.done=grid.done||[];if(sel>=grid.pal.length)sel=0}
+  grid.cells=grid.cells.map(p=>p<0?p:rm[p]);grid.pal=keep.map(j=>grid.pal[j]);grid.db=keep.map(j=>dbOf(j));grid.lock=[...new Set((grid.lock||[]).map(j=>rm[j]))];grid.done=grid.done||[];if(sel>=grid.pal.length)sel=0}
 $('dbMatch').onclick=()=>{if(!grid)return;loadDB().then(()=>{pushHist();grid.db=grid.pal.map(c=>nearDB(c,1)[0][1].code);
   grid.pal=grid.db.map(code=>DB.find(x=>x.code===code).rgb.slice());mergeDup();renderAll();autosave()})};
 // Boncuk ve maliyet: yalnız şablon verisinden. Ölçü kullanıcının girdiği boncuk ölçüsüdür (varsayılan tahmin).
@@ -726,15 +741,48 @@ const zoomBy=d=>{st.zoom=Math.max(2,Math.min(30,st.zoom+d));$('zoom').value=st.z
 $('zi').onclick=()=>zoomBy(2);$('zo').onclick=()=>zoomBy(-2);
 // Araçlar: Dokun (sayfa kayar, tek boncuk boyanır), Parmakla boya (sürükleyerek boyar, sayfa kaymaz), Doldur (aynı renkli bitişik alanı boyar)
 let tool='tap',painting=false;
-function setTool(t){tool=t;$('faceKinds').hidden=t!=='face';$('textOpts').hidden=t!=='text';if(t==='text'&&grid&&grid.pal.length){sel=grid.pal.reduce((j,c,k)=>lum(c)<lum(grid.pal[j])?k:j,0);renderPal()}/* yazı için en koyu renk hazır seçilsin */[...$('tools').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));$('cv').style.touchAction=t==='draw'?'none':'pan-x pan-y'}
+function setTool(t){tool=t;$('faceKinds').hidden=t!=='face';$('textOpts').hidden=t!=='text';if(t==='text'&&grid&&grid.pal.length){sel=grid.pal.reduce((j,c,k)=>lum(c)<lum(grid.pal[j])?k:j,0);renderPal()}/* yazı için en koyu renk hazır seçilsin */[...$('tools').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));$('cv').style.touchAction=t==='draw'||t==='sel'?'none':'pan-x pan-y';if(t!=='sel'&&t!=='paste')selR=null;updSel()}
 $('tools').onclick=e=>{const t=e.target.dataset.t;if(t)setTool(t)};
 function cellAtEvent(e){const g=geom(st.zoom),rc=$('cv').getBoundingClientRect(),x=e.clientX-rc.left,y=e.clientY-rc.top;let r,q;
   if(g.hr){r=Math.floor(y/g.h);q=Math.floor((x-(g.br&&r%2?g.w/2:0))/g.w)}else{q=Math.floor(x/g.w);r=Math.floor((y-(q%2?g.h/2:0))/g.h)}
   return r<0||q<0||r>=grid.rows||q>=grid.cols?-1:r*grid.cols+q}
 function mir(i){if(!mirror)return -1;const r=Math.floor(i/grid.cols),q=i%grid.cols;// shortcut: brick'te sağ-sol, peyote'de alt-üst yansıma boncuk sırasına göre (yarım boncuk kayma yok sayılır)
   return grid.stitch!=='peyote'?r*grid.cols+grid.cols-1-q:(grid.rows-1-r)*grid.cols+q}
-function paint(i){grid.cells[i]=sel;redrawCell(i);const j=mir(i);if(j>=0){grid.cells[j]=sel;redrawCell(j)}}
-function fillAt(i){const t=grid.cells[i];if(t===sel)return;pushHist();const stk=[i],br=nmode(grid.stitch);
+// Renk kilidi: kilitli renkteki boncuklar boyama/doldurma/yapıştırma ile değişmez
+const locked=p=>p>=0&&!!grid.lock&&grid.lock.includes(p);
+const setCell=(i,p)=>{if(!locked(grid.cells[i]))grid.cells[i]=p};
+function paint(i){setCell(i,sel);redrawCell(i);const j=mir(i);if(j>=0){setCell(j,sel);redrawCell(j)}}
+// Hepsini değiştir: dokunulan renkteki bütün boncuklar seçili renk olur
+function swapAt(i){const t=grid.cells[i];if(t===sel||locked(t))return;pushHist();grid.cells=grid.cells.map(p=>p===t?sel:p);renderAll();autosave()}
+// Alan seçimi: dikdörtgen (sıra/sütun). shortcut: brick/peyote yarım boncuk kayması seçim kutusunda yaklaşık çizilir
+let selR=null,selA=-1,clip=null;
+const rcOf=i=>[Math.floor(i/grid.cols),i%grid.cols];
+function setSel(a,b){const[r1,q1]=rcOf(a),[r2,q2]=rcOf(b);selR={r0:Math.min(r1,r2),q0:Math.min(q1,q2),r1:Math.max(r1,r2),q1:Math.max(q1,q2)};updSel()}
+function updSel(){const bx=$('selBox'),cv=$('cv');$('selBar').hidden=!(tool==='sel'||tool==='swap'||tool==='paste'||selR);
+  ['sCopy','sCut','sRot','sFill','sDel','sNone'].forEach(id=>$(id).disabled=!selR);$('sPaste').disabled=!clip;$('sPaste').setAttribute('aria-pressed',tool==='paste');
+  if(!selR||!grid){bx.hidden=true;return}const g=geom(st.zoom);bx.hidden=false;
+  Object.assign(bx.style,{left:cv.offsetLeft+selR.q0*g.w+'px',top:cv.offsetTop+selR.r0*g.h+'px',width:(selR.q1-selR.q0+1)*g.w+(g.br?g.w/2:0)+'px',height:(selR.r1-selR.r0+1)*g.h+(g.pey?g.h/2:0)+'px'})}
+function selCells(){const o=[];for(let r=selR.r0;r<=selR.r1;r++)for(let q=selR.q0;q<=selR.q1;q++)o.push(r*grid.cols+q);return o}
+// 90° saat yönünde: (r,q) -> (q, h-1-r); w x h blok h x w olur
+function rotBlock(b,w,h){const o=new Array(w*h);for(let r=0;r<h;r++)for(let q=0;q<w;q++)o[q*h+(h-1-r)]=b[r*w+q];return o}
+function copySel(){clip={w:selR.q1-selR.q0+1,h:selR.r1-selR.r0+1,cells:selCells().map(i=>grid.cells[i]),pal:grid.pal.map(c=>c.slice())};updSel()}
+function pasteAt(i){const[r0,q0]=rcOf(i),map={};pushHist();
+  for(let r=0;r<clip.h;r++)for(let q=0;q<clip.w;q++){const p=clip.cells[r*clip.w+q],rr=r0+r,qq=q0+q;if(p<0||rr>=grid.rows||qq>=grid.cols)continue;
+    if(map[p]===undefined){const c=clip.pal[p],e=grid.pal[p];map[p]=e&&e.every((v,k)=>v===c[k])?p:palIdx(c)}setCell(rr*grid.cols+qq,map[p])}
+  selR={r0,q0,r1:Math.min(grid.rows-1,r0+clip.h-1),q1:Math.min(grid.cols-1,q0+clip.w-1)};renderAll();autosave()}
+function selDo(f){if(!selR)return;pushHist();f();renderAll();autosave()}
+$('sCopy').onclick=()=>{if(selR)copySel()};
+$('sCut').onclick=()=>{if(!selR)return;copySel();selDo(()=>selCells().forEach(i=>setCell(i,-1)));setTool('paste')};
+$('sPaste').onclick=()=>{if(clip)setTool('paste')};
+$('sDel').onclick=()=>selDo(()=>selCells().forEach(i=>setCell(i,-1)));
+$('sFill').onclick=()=>selDo(()=>selCells().forEach(i=>setCell(i,sel)));
+$('sNone').onclick=()=>{selR=null;updSel()};
+$('sRot').onclick=()=>selDo(()=>{const{r0,q0}=selR,w=selR.q1-q0+1,h=selR.r1-r0+1,b=rotBlock(selCells().map(i=>grid.cells[i]),w,h);
+  selCells().forEach(i=>setCell(i,-1));
+  for(let r=0;r<w;r++)for(let q=0;q<h;q++){const rr=r0+r,qq=q0+q;if(rr<grid.rows&&qq<grid.cols&&b[r*h+q]>=0)setCell(rr*grid.cols+qq,b[r*h+q])}
+  selR={r0,q0,r1:Math.min(grid.rows-1,r0+w-1),q1:Math.min(grid.cols-1,q0+h-1)}});
+$('lockCol').onclick=()=>{if(!grid||sel<0)return;pushHist();const L=grid.lock=grid.lock||[],k=L.indexOf(sel);if(k<0)L.push(sel);else L.splice(k,1);renderPal();autosave()};
+function fillAt(i){const t=grid.cells[i];if(t===sel||locked(t))return;pushHist();const stk=[i],br=nmode(grid.stitch);
   while(stk.length){const j=stk.pop();if(grid.cells[j]!==t)continue;grid.cells[j]=sel;stk.push(...nbrs(Math.floor(j/grid.cols),j%grid.cols,grid.rows,grid.cols,br))}
   renderAll();autosave()}
 // İki parmak yakınlaştırma (pinch): ptrs aktif parmaklar. Tek parmak boyama/kaydırma eskisi gibi.
@@ -745,10 +793,13 @@ function pinchStep(){pinchRaf=0;if(!pinch)return;const cv=$('cv'),w=$('wrap'),z0
   st.zoom=z;$('zoom').value=Math.round(z);draw(cv,z,st.nums);
   const r2=cv.getBoundingClientRect();w.scrollLeft+=r2.left+ux*z-pinch.mx;w.scrollTop+=r2.top+uy*z-pinch.my}
 $('cv').onpointerdown=e=>{if(!grid)return;ptrs.set(e.pointerId,[e.clientX,e.clientY]);
-  if(ptrs.size===2){if(painting){painting=false;const h=hist.pop();if(h)grid.cells=h.cells;$('undo').disabled=!hist.length;$('redo').disabled=true;}
+  if(ptrs.size===2){if(painting==='sel')painting=false;else if(painting){painting=false;const h=hist.pop();if(h)grid.cells=h.cells;$('undo').disabled=!hist.length;$('redo').disabled=true;}
     const[d,mx,my]=pdist();pinch={d,z:st.zoom,z1:st.zoom,mx,my};return}
   if(ptrs.size>2||pinch)return;const i=cellAtEvent(e);if(i<0)return;
   if(tool==='fill'){fillAt(i);return}
+  if(tool==='sel'){selA=i;painting='sel';$('cv').setPointerCapture(e.pointerId);setSel(i,i);return}
+  if(tool==='paste'){if(clip)pasteAt(i);return}
+  if(tool==='swap'){swapAt(i);return}
   if(tool==='text'){const m=fitText($('txtIn').value,grid.cols,grid.rows,grid.stitch,Math.max(5,Math.min(60,+$('txtH').value||10)));
     const nt=$('txtNote');nt.hidden=!!m&&m.H>=Math.max(5,Math.min(60,+$('txtH').value||10));nt.textContent=T(m?'txtSmall':'txtNone');if(!m)return;
     // dokunulan yere ortala ama taşmasın: yazının tamamı şablonda kalsın
@@ -758,10 +809,10 @@ $('cv').onpointerdown=e=>{if(!grid)return;ptrs.set(e.pointerId,[e.clientX,e.clie
   if(tool==='draw'){painting=true;$('cv').setPointerCapture(e.pointerId);pushHist();paint(i)}};
 $('cv').onpointermove=e=>{if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,[e.clientX,e.clientY]);
   if(pinch&&ptrs.size>=2){const[d,mx,my]=pdist();pinch.z1=Math.max(2,Math.min(30,pinch.z*d/pinch.d));pinch.mx=mx;pinch.my=my;if(!pinchRaf)pinchRaf=requestAnimationFrame(pinchStep);return}
-  if(!painting)return;const i=cellAtEvent(e);if(i>=0&&grid.cells[i]!==sel)paint(i)};
+  if(!painting)return;const i=cellAtEvent(e);if(painting==='sel'){if(i>=0)setSel(selA,i);return}if(i>=0&&grid.cells[i]!==sel)paint(i)};
 $('cv').onpointerup=$('cv').onpointercancel=e=>{ptrs.delete(e.pointerId);
   if(pinch){if(ptrs.size<2){pinch=null;noClick=Date.now()+400;renderPal();renderRows()}return}
-  if(!painting)return;painting=false;renderAll();autosave()};
+  if(!painting)return;if(painting==='sel'){painting=false;return}painting=false;renderAll();autosave()};
 $('cv').onclick=e=>{if(!grid||tool!=='tap'||Date.now()<noClick)return;const i=cellAtEvent(e);
   if(i<0||grid.cells[i]===sel)return;pushHist();paint(i);renderAll();autosave()};
 // Yüz aracı: dokunulan boncuğa 3 boncuk yatay hazır parça (göz/ağız/kaş). Aynı sıradaki q-1,q,q+1; peyote'de sütunlar yarım kayık olduğundan hafif zikzak görünür (doğal).
@@ -769,7 +820,7 @@ let faceKind='eye';
 const FACE={eye:[[238,238,238],[20,20,24],[238,238,238]],mouth:[[190,50,64],[190,50,64],[190,50,64]],brow:[[70,45,30],[70,45,30],[70,45,30]]};
 function palIdx(c){const lc=rgb2lab(c),j=grid.pal.findIndex(p=>d2(rgb2lab(p),lc)<36);if(j>=0)return j;grid.pal.push(c.slice());return grid.pal.length-1}
 function stamp(i){const r=Math.floor(i/grid.cols),q=i%grid.cols,cs=FACE[faceKind].map(palIdx);
-  cs.forEach((p,k)=>{const qq=q+k-1;if(qq>=0&&qq<grid.cols)grid.cells[r*grid.cols+qq]=p})}
+  cs.forEach((p,k)=>{const qq=q+k-1;if(qq>=0&&qq<grid.cols)setCell(r*grid.cols+qq,p)})}
 $('faceKinds').onclick=e=>{const k=e.target.dataset.k;if(!k)return;faceKind=k;[...$('faceKinds').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k))};
 // Boş şablon: eşinin renkli kalemle boyadığı boş boncuk kâğıdının uygulamadaki karşılığı
 const DEFPAL=[[255,255,255],[20,20,24],[200,30,45],[245,200,30],[30,80,180],[40,150,70],[240,130,170],[240,120,30],[120,70,40],[150,150,155],[200,170,80],[110,60,160]];
@@ -797,7 +848,7 @@ function fitText(text,cols,rows,stitch,Hmax){let best=null,bestH=0;const words=S
     let H=Math.min(Hmax,Math.floor(10*Math.min(cols/t.w,rows/t.h))+2);
     for(;H>=4&&H>bestH;H--){const m=textMask(tx,H,stitch,rot);if(m.w<=cols&&m.h<=rows){best=m;best.H=H;bestH=H;break}}}
   return best}
-function putMask(m,cells,cols,rows,r0,q0,col){for(let r=0;r<m.h;r++)for(let q=0;q<m.w;q++){const rr=r0+r,qq=q0+q;if(m.bits[r*m.w+q]&&rr>=0&&qq>=0&&rr<rows&&qq<cols)cells[rr*cols+qq]=col}}
+function putMask(m,cells,cols,rows,r0,q0,col){for(let r=0;r<m.h;r++)for(let q=0;q<m.w;q++){const rr=r0+r,qq=q0+q;if(m.bits[r*m.w+q]&&rr>=0&&qq>=0&&rr<rows&&qq<cols&&!(grid&&cells===grid.cells&&locked(cells[rr*cols+qq])))cells[rr*cols+qq]=col}}
 function polyIn(x,y,P){let s=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[xi,yi]=P[i],[xj,yj]=P[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)s=!s}return s}
 const STAR=Array.from({length:10},(_,k)=>{const a=-Math.PI/2+k*Math.PI/5,r=k%2?.42:1;return[r*Math.cos(a),r*Math.sin(a)]});
 function shapeCells(kind,cols,rows,stitch,text){const cells=new Int16Array(cols*rows).fill(-1),BK=1;// BK = DEFPAL'deki siyah
@@ -816,34 +867,34 @@ $('blank').onclick=()=>{$('blankForm').hidden=!$('blankForm').hidden};
 $('shape').onchange=()=>{$('shapeTxt').hidden=$('shape').value!=='text'};
 $('bst').onclick=e=>{const v=e.target.dataset.v;if(!v)return;bst=v;[...$('bst').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))};
 $('blankGo').onclick=()=>{const c=Math.max(3,Math.min(150,Math.round(+$('bw').value)||25)),r=Math.max(3,Math.min(400,Math.round(+$('bh').value)||90));
-  img=null;src=null;full=null;mask=null;faces=null;curId=null;curName='';hist=[];fut=[];$('undo').disabled=true;$('redo').disabled=true;st.stitch=bst;
+  img=null;src=null;full=null;mask=null;faces=null;curId=null;curName='';hist=[];fut=[];selR=null;$('undo').disabled=true;$('redo').disabled=true;st.stitch=bst;
   grid={cols:c,rows:r,stitch:bst,cells:$('shape').value?shapeCells($('shape').value,c,r,bst,$('shapeTxt').value):new Int16Array(c*r).fill(-1),pal:DEFPAL.map(x=>x.slice()),done:[]};sel=1;
   $('cutCard').hidden=true;$('setCard').hidden=true;$('app').hidden=false;$('out').hidden=true;$('outHint').hidden=true;$('blankForm').hidden=true;
   setTool('draw');fitZoom();renderAll();autosave();$('app').scrollIntoView({behavior:'smooth'});if($('shape').value==='text'&&!grid.cells.some(c=>c>=0))alert(T('txtNone'))};
 $('recolor').onchange=e=>{if(sel>=0){pushHist();grid.pal[sel]=unhex(e.target.value);if(grid.db)grid.db[sel]='';/* elle değişen renk artık o DB değil */renderAll();autosave()}};
 $('addcol').onchange=e=>{pushHist();grid.pal.push(unhex(e.target.value));sel=grid.pal.length-1;renderPal();autosave()};
-const snap=()=>({cells:grid.cells.slice(),pal:grid.pal.map(c=>c.slice()),done:(grid.done||[]).slice(),db:(grid.db||[]).slice()});
+const snap=()=>({cells:grid.cells.slice(),pal:grid.pal.map(c=>c.slice()),done:(grid.done||[]).slice(),db:(grid.db||[]).slice(),lock:(grid.lock||[]).slice()});
 function pushHist(){hist.push(snap());if(hist.length>50)hist.shift();fut=[];$('undo').disabled=false;$('redo').disabled=true}
 // Geri al / ileri al: iki yığın; yeni bir düzenleme ileri al listesini siler
-function restore(h){grid.cells=h.cells;grid.pal=h.pal;grid.done=h.done;grid.db=h.db||[];if(sel>=grid.pal.length)sel=0;$('undo').disabled=!hist.length;$('redo').disabled=!fut.length;renderAll();autosave()}
+function restore(h){grid.cells=h.cells;grid.pal=h.pal;grid.done=h.done;grid.db=h.db||[];grid.lock=h.lock||[];if(sel>=grid.pal.length)sel=0;$('undo').disabled=!hist.length;$('redo').disabled=!fut.length;renderAll();autosave()}
 $('undo').onclick=()=>{const h=hist.pop();if(!h)return;fut.push(snap());restore(h)};
 $('redo').onclick=()=>{const h=fut.pop();if(!h)return;hist.push(snap());restore(h)};
 // Tüm deseni çevir. shortcut: brick/peyote'de yarım boncuk kayması yönü değişmez (ayna aracıyla aynı yaklaşım); kesin simetri gerekirse sıra kaydırmalı çevirme eklenmeli
-function flip(h){if(!grid)return;pushHist();const{cols,rows}=grid,o=grid.cells.slice(),byRow=grid.stitch!=='peyote';
-  for(let r=0;r<rows;r++)for(let q=0;q<cols;q++)grid.cells[r*cols+q]=o[(h?r:rows-1-r)*cols+(h?cols-1-q:q)];
-  if(byRow!==h)grid.done=grid.done.map(a=>(byRow?rows:cols)-1-a);// biten sıralar da yer değiştirir
+function flip(h){if(!grid)return;pushHist();const{cols,rows}=grid,o=grid.cells.slice(),byRow=grid.stitch!=='peyote',R=selR||{r0:0,q0:0,r1:rows-1,q1:cols-1};
+  for(let r=R.r0;r<=R.r1;r++)for(let q=R.q0;q<=R.q1;q++)grid.cells[r*cols+q]=o[(h?r:R.r0+R.r1-r)*cols+(h?R.q0+R.q1-q:q)];
+  if(!selR&&byRow!==h)grid.done=grid.done.map(a=>(byRow?rows:cols)-1-a);// biten sıralar da yer değiştirir
   renderAll();autosave()}
 $('flipH').onclick=()=>flip(true);$('flipV').onclick=()=>flip(false);
 $('rows').onclick=e=>{const b=e.target.closest('.rb');if(!b)return;pushHist();const a=+b.dataset.a,d=grid.done,i=d.indexOf(a);if(i<0)d.push(a);else d.splice(i,1);renderAll();autosave()};
 // Projeler: bu telefonda saklanır (localStorage), en yeni 30 proje
 const PK='miyuki-projects',PV=2;let saveT=0;
 // Proje biçim sürümü. v1 (sürümsüz, v20 ve öncesi) alanları eksik olabilir; açarken tamamlanır, hiçbir veri silinmez.
-function migrate(p){if(!(p.v>=2)){p.name=p.name||'';p.done=p.done||[];p.notes=p.notes||''}p.db=p.db||[];p.v=PV;return p}
+function migrate(p){if(!(p.v>=2)){p.name=p.name||'';p.done=p.done||[];p.notes=p.notes||''}p.db=p.db||[];p.lock=p.lock||[];p.v=PV;return p}
 const loadProjects=()=>{try{return JSON.parse(localStorage.getItem(PK))||[]}catch(e){return[]}};
 function storeProjects(a){try{localStorage.setItem(PK,JSON.stringify(a));return true}catch(e){return false}}
 function autosave(){clearTimeout(saveT);saveT=setTimeout(()=>{if(!grid)return;const b=BEAD[grid.stitch],th=document.createElement('canvas');
   draw(th,Math.max(.5,Math.min(3,104/((grid.cols+.5)*b.w),104/((grid.rows+.5)*b.h))),false,1);
-  const p={v:PV,id:curId||(curId=Date.now().toString(36)),name:curName,date:Date.now(),cols:grid.cols,rows:grid.rows,stitch:grid.stitch,cells:Array.from(grid.cells),pal:grid.pal,db:grid.db||[],done:grid.done||[],thumb:th.toDataURL('image/png')};
+  const p={v:PV,id:curId||(curId=Date.now().toString(36)),name:curName,date:Date.now(),cols:grid.cols,rows:grid.rows,stitch:grid.stitch,cells:Array.from(grid.cells),pal:grid.pal,db:grid.db||[],lock:grid.lock||[],done:grid.done||[],thumb:th.toDataURL('image/png')};
   let a=loadProjects().filter(x=>x.id!==p.id);a.unshift(p);a=a.slice(0,30);while(a.length&&!storeProjects(a))a.pop();renderProjects()},600)}
 const esc=t=>String(t||'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 function renderProjects(){const a=loadProjects();$('projCard').hidden=!a.length;
@@ -851,8 +902,8 @@ function renderProjects(){const a=loadProjects();$('projCard').hidden=!a.length;
 $('projList').onclick=e=>{const o=e.target.dataset.open,d=e.target.dataset.del,rn=e.target.dataset.ren;
   if(rn){const a=loadProjects(),p=a.find(x=>x.id===rn);if(!p)return;const v=prompt(T('nameQ'),p.name||'');if(v===null)return;p.name=v.trim().slice(0,40);if(rn===curId)curName=p.name;storeProjects(a);renderProjects();return}
   if(d){if(confirm(T('delQ'))){storeProjects(loadProjects().filter(x=>x.id!==d));if(d===curId)curId=null;renderProjects()}return}
-  let p=o&&loadProjects().find(x=>x.id===o);if(!p)return;p=migrate(p);curId=p.id;curName=p.name||'';src=null;full=null;img=null;hist=[];fut=[];$('undo').disabled=true;$('redo').disabled=true;
-  grid={cols:p.cols,rows:p.rows,stitch:p.stitch,cells:Int16Array.from(p.cells),pal:p.pal,db:p.db||[],done:p.done||[]};st.stitch=p.stitch;sel=0;
+  let p=o&&loadProjects().find(x=>x.id===o);if(!p)return;p=migrate(p);curId=p.id;curName=p.name||'';src=null;full=null;img=null;hist=[];fut=[];selR=null;$('undo').disabled=true;$('redo').disabled=true;
+  grid={cols:p.cols,rows:p.rows,stitch:p.stitch,cells:Int16Array.from(p.cells),pal:p.pal,db:p.db||[],lock:p.lock||[],done:p.done||[]};st.stitch=p.stitch;sel=0;
   $('cutCard').hidden=true;$('setCard').hidden=true;$('app').hidden=false;$('out').hidden=true;$('outHint').hidden=true;fitZoom();renderAll();$('app').scrollIntoView({behavior:'smooth'})};
 $('bkExp').onclick=()=>{const bl=new Blob([JSON.stringify({miyuki:1,version:PV,projects:loadProjects()})],{type:'application/json'}),f=new File([bl],'miyuki-yedek.json',{type:'application/json'});
   if(!isAndroid&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(()=>{});return}
@@ -896,6 +947,7 @@ function doSave(share){if(!grid)return;
   const c=[200,120,40],back=lab2rgb(rgb2lab(c));console.assert(back.every((v,i)=>Math.abs(v-c[i])<=1),'lab hatalı',back);  {const g={cols:3,rows:2,stitch:'brick',pal:[[0,0,0],[9,9,9]],cells:Int16Array.from([0,0,1,-1,0,1])},c=calcData(g,{w:1.6,h:1.3,waste:10,pack:2,price:5});
     console.assert(c.tot===5&&c.tw===7&&c.cols[0].kw===4&&c.packs===4&&c.cost===20&&c.W==='0.6'&&c.n===2&&c.m===3,'hesap hatalı',c);
     const o=migrate({id:'a',cells:[0],pal:[[0,0,0]],cols:1,rows:1,stitch:'brick'});console.assert(o.v===2&&Array.isArray(o.done)&&o.name==='','migrate hatalı')}
+  console.assert(rotBlock([1,2,3,4,5,6],3,2).join()==='4,1,5,2,6,3','döndürme hatalı');
   console.assert(famOf([0,0,0])==='black'&&famOf([255,255,255])==='white'&&famOf([200,30,45])==='red'&&famOf([30,80,180])==='blue'&&famOf([120,70,40])==='brown'&&dbNum('DB-0243')==='243'&&dbNum('db 22l')==='22L'&&dbNum('DB-0384-1')==='384-1','katalog hatalı');
   console.assert(nbrs(1,1,3,3,true).length===6&&nbrs(0,0,3,3,true).length===2&&nbrs(1,1,3,3,'loom').length===4,'komşu hatalı')})();
 initLang();renderProjects();
