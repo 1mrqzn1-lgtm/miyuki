@@ -91,6 +91,7 @@ button:active,.btn:active{transform:scale(.97)}
 @media print{body *{visibility:hidden}#out,#out *{visibility:visible}#out{position:absolute;left:0;top:0;width:100%;max-height:98vh;object-fit:contain;border:0;margin:0}}
 .ni{font:inherit;width:5.5em;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
 #calcOut .chip{margin:2px 0}
+#catList{display:flex;flex-wrap:wrap;gap:4px;max-height:50vh;overflow:auto;margin-top:8px}.dbsw{padding:4px 7px;font-size:.8em;min-width:0}#catFam button{padding:4px 8px;font-size:.85em}
 </style>
 </head>
 <body>
@@ -174,7 +175,9 @@ button:active,.btn:active{transform:scale(.97)}
       <div class="row" style="margin-top:10px">
         <label class="btn" style="margin:0"><span data-i18n="recolor">Seçili rengi değiştir</span> <input id="recolor" type="color"></label>
         <label class="btn" style="margin:0"><span data-i18n="addcol">+ Yeni renk</span> <input id="addcol" type="color" value="#ff0000"></label>
+        <button id="dbMatch" data-i18n="dbMatch">DB kodlarıyla eşleştir</button>
       </div>
+      <div id="nearBox" hidden style="margin-top:8px"><b data-i18n="nearH">En yakın Delica renkleri</b><div id="near" class="row" style="margin-top:4px"></div></div>
       <p id="total" class="muted"></p>
       <details id="calcBox"><summary><b data-i18n="calcH">Boncuk ve maliyet hesabı</b></summary>
         <p class="muted" data-i18n="calcTip">Kendi boncuğunu ölçüp yaz; ölçü ve fiyat bu telefonda saklanır.</p>
@@ -183,6 +186,16 @@ button:active,.btn:active{transform:scale(.97)}
         <label style="margin:0"><span data-i18n="packPrice">Paket fiyatı</span><br><input id="cPrice" class="ni" type="number" step="0.01" min="0" inputmode="decimal"></label>
         <label style="margin:0"><span data-i18n="packCount">Paketteki boncuk</span><br><input id="cPack" class="ni" type="number" min="0" inputmode="numeric"></label></div>
         <div id="calcOut"></div>
+      </details>
+    </section>
+
+    <section class="card">
+      <details id="catBox"><summary><b data-i18n="catH">Miyuki Delica renk kataloğu</b></summary>
+        <p class="muted" data-i18n="catTip">Kodlar Miyuki'nin resmi listesinden. Renkler resmi numune kartı fotoğrafından ölçüldü; ekranda gerçek boncuktan farklı görünebilir.</p>
+        <input id="catQ" type="search" class="ni" style="width:100%" autocomplete="off">
+        <div id="catFam" class="row" style="margin-top:8px"></div>
+        <p id="catCount" class="muted" style="margin:8px 0 0"></p><p id="catInfo" class="muted" style="margin:4px 0 0"></p>
+        <div id="catList"></div>
       </details>
     </section>
 
@@ -269,6 +282,24 @@ beadMm:['Boncuk eni / boyu (mm)','Bead width / height (mm)','Ancho / alto (mm)',
 waste:['Fire payı (%)','Spare (%)','Extra (%)','Extra (%)','Marge (%)','Reserve (%)','Scorta (%)','Запас (%)','احتياط (%)'],
 packPrice:['Paket fiyatı','Pack price','Precio paquete','Preço do pacote','Prix du sachet','Packungspreis','Prezzo confezione','Цена пакета','سعر العبوة'],
 packCount:['Paketteki boncuk','Beads per pack','Cuentas por paquete','Contas por pacote','Perles par sachet','Perlen pro Packung','Perline per confezione','Бисерин в пакете','خرز في العبوة'],
+catH:['Miyuki Delica renk kataloğu','Miyuki Delica color catalog','Catálogo de colores Miyuki Delica','Catálogo de cores Miyuki Delica','Catalogue couleurs Miyuki Delica','Miyuki-Delica-Farbkatalog','Catalogo colori Miyuki Delica','Каталог цветов Miyuki Delica','كتالوج ألوان Miyuki Delica'],
+catTip:['Kodlar Miyuki\'nin resmi listesinden. Renkler resmi numune kartı fotoğrafından ölçüldü; ekranda gerçek boncuktan farklı görünebilir. Almadan önce gerçek boncuğa bak.','Codes are from Miyuki\'s official list. Colors were measured from the official sample card photo and may look different from real beads. Check real beads before buying.','Códigos de la lista oficial de Miyuki. Colores medidos de la foto de la carta oficial; pueden verse distintos. Mira las cuentas reales antes de comprar.','Códigos da lista oficial da Miyuki. Cores medidas da foto da cartela oficial; podem parecer diferentes. Veja as contas reais antes de comprar.','Codes issus de la liste officielle Miyuki. Couleurs mesurées sur la photo du nuancier officiel ; elles peuvent différer. Vérifie les vraies perles avant d\'acheter.','Codes aus der offiziellen Miyuki-Liste. Farben vom Foto der offiziellen Musterkarte gemessen; echte Perlen können anders aussehen. Vor dem Kauf echte Perlen prüfen.','Codici dalla lista ufficiale Miyuki. Colori misurati dalla foto della cartella ufficiale; possono sembrare diversi. Controlla le perline vere prima di comprare.','Коды из официального списка Miyuki. Цвета измерены по фото официальной карты и могут отличаться. Перед покупкой смотри настоящий бисер.','الرموز من قائمة Miyuki الرسمية. الألوان مقاسة من صورة البطاقة الرسمية وقد تختلف. افحص الخرز الحقيقي قبل الشراء.'],
+catQ:['DB kodu ya da cila ara (ör. 310, matte)','Search DB code or finish (e.g. 310, matte)','Busca código DB o acabado (ej. 310, matte)','Busque código DB ou acabamento (ex. 310, matte)','Code DB ou finition (ex. 310, matte)','DB-Code oder Finish (z. B. 310, matte)','Codice DB o finitura (es. 310, matte)','Код DB или покрытие (напр. 310, matte)','رمز DB أو اللمسة (مثل 310، matte)'],
+catCount:[(a,b)=>`${b} renkten ${a} gösteriliyor`,(a,b)=>`Showing ${a} of ${b} colors`,(a,b)=>`Mostrando ${a} de ${b} colores`,(a,b)=>`Mostrando ${a} de ${b} cores`,(a,b)=>`${a} couleurs sur ${b}`,(a,b)=>`${a} von ${b} Farben`,(a,b)=>`${a} di ${b} colori`,(a,b)=>`Показано ${a} из ${b}`,(a,b)=>`عرض ${a} من ${b} لون`],
+famAll:['Tümü','All','Todos','Todas','Toutes','Alle','Tutti','Все','الكل'],
+fam_red:['Kırmızı','Red','Rojo','Vermelho','Rouge','Rot','Rosso','Красный','أحمر'],
+fam_orange:['Turuncu','Orange','Naranja','Laranja','Orange','Orange','Arancione','Оранжевый','برتقالي'],
+fam_yellow:['Sarı','Yellow','Amarillo','Amarelo','Jaune','Gelb','Giallo','Жёлтый','أصفر'],
+fam_green:['Yeşil','Green','Verde','Verde','Vert','Grün','Verde','Зелёный','أخضر'],
+fam_blue:['Mavi','Blue','Azul','Azul','Bleu','Blau','Blu','Синий','أزرق'],
+fam_purple:['Mor','Purple','Morado','Roxo','Violet','Lila','Viola','Фиолетовый','بنفسجي'],
+fam_pink:['Pembe','Pink','Rosa','Rosa','Rose','Rosa','Rosa','Розовый','وردي'],
+fam_brown:['Kahve','Brown','Marrón','Marrom','Marron','Braun','Marrone','Коричневый','بني'],
+fam_black:['Siyah','Black','Negro','Preto','Noir','Schwarz','Nero','Чёрный','أسود'],
+fam_gray:['Gri','Gray','Gris','Cinza','Gris','Grau','Grigio','Серый','رمادي'],
+fam_white:['Beyaz','White','Blanco','Branco','Blanc','Weiß','Bianco','Белый','أبيض'],
+dbMatch:['DB kodlarıyla eşleştir','Match to DB codes','Asignar códigos DB','Associar códigos DB','Associer codes DB','DB-Codes zuordnen','Abbina codici DB','Подобрать коды DB','مطابقة رموز DB'],
+nearH:['En yakın Delica renkleri (seçili renk için, dokun: ata)','Closest Delica colors (for the selected color; tap to assign)','Delica más cercanos (toca para asignar)','Delica mais próximas (toque para atribuir)','Delica les plus proches (touche pour attribuer)','Nächste Delica-Farben (antippen zum Zuweisen)','Delica più vicine (tocca per assegnare)','Ближайшие Delica (нажми, чтобы назначить)','أقرب ألوان Delica (المس للتعيين)'],
 cPack:['paket','packs','paquetes','pacotes','sachets','Pack.','conf.','пак.','عبوات'],
 cSum:[(t,w,n)=>`Toplam ${t} boncuk, fire ile ${w}, ${n} renk.`,(t,w,n)=>`Total ${t} beads, ${w} with spare, ${n} colors.`,(t,w,n)=>`Total ${t} cuentas, ${w} con extra, ${n} colores.`,(t,w,n)=>`Total ${t} contas, ${w} com extra, ${n} cores.`,(t,w,n)=>`Total ${t} perles, ${w} avec marge, ${n} couleurs.`,(t,w,n)=>`Gesamt ${t} Perlen, ${w} mit Reserve, ${n} Farben.`,(t,w,n)=>`Totale ${t} perline, ${w} con scorta, ${n} colori.`,(t,w,n)=>`Всего ${t} бисерин, с запасом ${w}, цветов: ${n}.`,(t,w,n)=>`المجموع ${t} خرزة، ${w} مع الاحتياط، ${n} ألوان.`],
 cRows:[(n,m)=>`${n} sıra, sırada en çok ${m} boncuk.`,(n,m)=>`${n} rows, up to ${m} beads per row.`,(n,m)=>`${n} filas, hasta ${m} por fila.`,(n,m)=>`${n} linhas, até ${m} por linha.`,(n,m)=>`${n} rangs, jusqu'à ${m} par rang.`,(n,m)=>`${n} Reihen, bis ${m} pro Reihe.`,(n,m)=>`${n} file, fino a ${m} per fila.`,(n,m)=>`${n} рядов, до ${m} в ряду.`,(n,m)=>`${n} صفوف، حتى ${m} في الصف.`],
@@ -520,9 +551,10 @@ function renderPal(){
   const cnt=grid.pal.map(()=>0);grid.cells.forEach(p=>{if(p>=0)cnt[p]++});
   const box=$('pal');box.innerHTML='';
   const add=(j,html)=>{const b=document.createElement('button');b.className='sw';b.setAttribute('aria-pressed',sel===j);b.setAttribute('aria-label',j>=0?`${j+1}, ${cnt[j]} ${T('pcs')}`:T('eraser'));b.innerHTML=html;b.onclick=()=>{sel=j;renderPal()};box.append(b)};
-  grid.pal.forEach((c,j)=>add(j,`<span class="dot" style="background:${hex(c)}"></span>${j+1} · ${cnt[j]} ${T('pcs')}`));
+  grid.pal.forEach((c,j)=>add(j,`<span class="dot" style="background:${hex(c)}"></span>${j+1}${dbOf(j)?' · '+dbOf(j):''} · ${cnt[j]} ${T('pcs')}`));
   add(-1,T('eraser'));
   if(sel>=0)$('recolor').value=hex(grid.pal[sel]);
+  if(DB)renderNear();else if(grid)loadDB().then(renderNear).catch(()=>{});
   const b=BEAD[grid.stitch],tot=cnt.reduce((a,v)=>a+v,0);
   $('total').textContent=T('total',tot,cnt.filter(v=>v).length);
   $('info').textContent=T('info',grid.cols,grid.rows,(grid.cols*b.w/10).toFixed(1),(grid.rows*b.h/10).toFixed(1));
@@ -537,6 +569,37 @@ function renderRows(){
   $('rows').innerHTML=out.join('');
 }
 function renderAll(){draw($('cv'),st.zoom,st.nums);renderPal();renderRows();renderCalc()}
+// Miyuki Delica DB kataloğu: kodlar resmi listeden, renk resmi numune kartı fotoğrafından (yaklaşık). Uydurma kod yok.
+let DB=null,catFam='';const FAM=['red','orange','yellow','green','blue','purple','pink','brown','black','gray','white'];
+function famOf(c){const[r,g,b]=c.map(v=>v/255),mx=Math.max(r,g,b),mn=Math.min(r,g,b),s=mx?(mx-mn)/mx:0;let h=0;
+  if(mx>mn){h=mx===r?((g-b)/(mx-mn))%6:mx===g?(b-r)/(mx-mn)+2:(r-g)/(mx-mn)+4;h=(h*60+360)%360}
+  if(mx<.2)return'black';if(s<.15)return mx>.85?'white':'gray';if(h>=10&&h<50&&mx<.6)return'brown';
+  if(h<15||h>=345)return s<.5&&mx>.7?'pink':'red';return h<45?'orange':h<70?'yellow':h<170?'green':h<255?'blue':h<290?'purple':'pink'}
+const dbNum=t=>{const m=String(t).match(/(\d+)\s*(-1|[LF])?\s*$/i);return m?String(+m[1])+(m[2]||'').toUpperCase():''};
+function loadDB(){return DB?Promise.resolve(DB):fetch('delica-db.json').then(r=>r.json()).then(j=>DB=j.colors.map(([code,h,fin,disc])=>{const rgb=unhex('#'+h);return{code,rgb,lab:rgb2lab(rgb),fin,disc:!!disc,fam:famOf(rgb)}}))}
+function nearDB(c,n){const l=rgb2lab(c);return DB.filter(x=>!x.disc).map(x=>[Math.sqrt(d2(x.lab,l)),x]).sort((a,b)=>a[0]-b[0]).slice(0,n)}
+const dbOf=j=>(grid&&grid.db||[])[j]||'';
+function renderCat(){if(!$('catBox').open)return;$('catQ').placeholder=T('catQ');
+  $('catFam').innerHTML=['',...FAM].map(f=>`<button data-f="${f}" aria-pressed="${f===catFam}">${T(f?'fam_'+f:'famAll')}</button>`).join('');
+  loadDB().then(()=>{const q=$('catQ').value.trim(),qn=/\d/.test(q)?dbNum(q):'',ql=q.toLowerCase();
+    const list=DB.filter(x=>(!catFam||x.fam===catFam)&&(!q||(qn?dbNum(x.code).startsWith(qn):x.fin.toLowerCase().includes(ql))));
+    $('catCount').textContent=T('catCount',Math.min(list.length,240),list.length);
+    $('catList').innerHTML=list.slice(0,240).map(x=>`<button class="dbsw" data-db="${x.code}" aria-label="${x.code} ${esc(x.fin)}"><span class="dot" style="background:${hex(x.rgb)}"></span>${x.code.slice(3)}</button>`).join('')}).catch(()=>{$('catCount').textContent='?'})}
+$('catBox').ontoggle=renderCat;$('catQ').oninput=renderCat;
+$('catFam').onclick=e=>{const b=e.target.closest('button');if(!b)return;catFam=b.dataset.f;renderCat()};
+// Katalogda renge dokun: bilgisini göster, şablona renk olarak ekle (zaten varsa onu seç)
+$('catList').onclick=e=>{const b=e.target.closest('.dbsw');if(!b||!DB)return;const x=DB.find(y=>y.code===b.dataset.db);
+  $('catInfo').textContent=`${x.code} · ${x.fin} · ${hex(x.rgb)}`;if(!grid)return;let j=(grid.db||[]).indexOf(x.code);
+  if(j<0){pushHist();grid.pal.push(x.rgb.slice());j=grid.pal.length-1;(grid.db=grid.db||[])[j]=x.code;autosave()}sel=j;renderAll()};
+function renderNear(){const ok=DB&&grid&&sel>=0&&sel<grid.pal.length;$('nearBox').hidden=!ok;if(!ok)return;
+  $('near').innerHTML=nearDB(grid.pal[sel],6).map(([d,x])=>`<button class="dbsw" data-near="${x.code}" aria-pressed="${dbOf(sel)===x.code}"><span class="dot" style="background:${hex(x.rgb)}"></span>${x.code} · Δ${d.toFixed(0)}</button>`).join('')}
+$('near').onclick=e=>{const b=e.target.closest('[data-near]');if(!b)return;const x=DB.find(y=>y.code===b.dataset.near);
+  pushHist();grid.pal[sel]=x.rgb.slice();(grid.db=grid.db||[])[sel]=x.code;renderAll();autosave()};
+// Aynı DB koduna düşen renkleri birleştir (boncuk sayımı tek satırda olsun)
+function mergeDup(){const first={},keep=[],rm=[];grid.pal.forEach((c,j)=>{const k=dbOf(j)||'#'+j;if(first[k]===undefined){first[k]=keep.length;keep.push(j)}rm[j]=first[k]});
+  grid.cells=grid.cells.map(p=>p<0?p:rm[p]);grid.pal=keep.map(j=>grid.pal[j]);grid.db=keep.map(j=>dbOf(j));grid.done=grid.done||[];if(sel>=grid.pal.length)sel=0}
+$('dbMatch').onclick=()=>{if(!grid)return;loadDB().then(()=>{pushHist();grid.db=grid.pal.map(c=>nearDB(c,1)[0][1].code);
+  grid.pal=grid.db.map(code=>DB.find(x=>x.code===code).rgb.slice());mergeDup();renderAll();autosave()})};
 // Boncuk ve maliyet: yalnız şablon verisinden. Ölçü kullanıcının girdiği boncuk ölçüsüdür (varsayılan tahmin).
 const CK='miyuki-calib',calib=(()=>{try{return JSON.parse(localStorage.getItem(CK))||{}}catch(e){return{}}})();
 function calcData(g,c){const cnt=g.pal.map(()=>0);g.cells.forEach(p=>{if(p>=0)cnt[p]++});
@@ -548,7 +611,7 @@ function calcData(g,c){const cnt=g.pal.map(()=>0);g.cells.forEach(p=>{if(p>=0)cn
   return{cols,tot,tw,n,m,packs,cost:packs*price,W:W.toFixed(1),H:H.toFixed(1)}}
 function renderCalc(){if(!$('calcBox').open||!grid)return;const c=calcData(grid,calib);
   $('calcOut').innerHTML=`<p>${T('cSum',c.tot,c.tw,c.cols.length)}<br>${T('cRows',c.n,c.m)}<br>${T('cSize',c.W,c.H)}${calib.pack?'<br>'+T('cCost',c.packs,(c.cost).toFixed(2)):''}</p>`+
-    c.cols.map(x=>`<div class="chip"><span class="dot" style="background:${hex(grid.pal[x.j])}"></span>${x.j+1}: ${x.k} → ${x.kw} ${T('pcs')}${calib.pack?' · '+x.packs+' '+T('cPack'):''}</div>`).join(' ')}
+    c.cols.map(x=>`<div class="chip"><span class="dot" style="background:${hex(grid.pal[x.j])}"></span>${x.j+1}${dbOf(x.j)?' '+dbOf(x.j):''}: ${x.k} → ${x.kw} ${T('pcs')}${calib.pack?' · '+x.packs+' '+T('cPack'):''}</div>`).join(' ')}
 [['cW','w',1.6],['cH','h',1.3],['cWaste','waste',10],['cPrice','price',''],['cPack','pack','']].forEach(([id,k,d])=>{if(calib[k]===undefined)calib[k]=d;$(id).value=calib[k];
   $(id).oninput=e=>{calib[k]=e.target.value;try{localStorage.setItem(CK,JSON.stringify(calib))}catch(er){}renderCalc()}});
 $('calcBox').ontoggle=renderCalc;
@@ -757,12 +820,12 @@ $('blankGo').onclick=()=>{const c=Math.max(3,Math.min(150,Math.round(+$('bw').va
   grid={cols:c,rows:r,stitch:bst,cells:$('shape').value?shapeCells($('shape').value,c,r,bst,$('shapeTxt').value):new Int16Array(c*r).fill(-1),pal:DEFPAL.map(x=>x.slice()),done:[]};sel=1;
   $('cutCard').hidden=true;$('setCard').hidden=true;$('app').hidden=false;$('out').hidden=true;$('outHint').hidden=true;$('blankForm').hidden=true;
   setTool('draw');fitZoom();renderAll();autosave();$('app').scrollIntoView({behavior:'smooth'});if($('shape').value==='text'&&!grid.cells.some(c=>c>=0))alert(T('txtNone'))};
-$('recolor').onchange=e=>{if(sel>=0){pushHist();grid.pal[sel]=unhex(e.target.value);renderAll();autosave()}};
+$('recolor').onchange=e=>{if(sel>=0){pushHist();grid.pal[sel]=unhex(e.target.value);if(grid.db)grid.db[sel]='';/* elle değişen renk artık o DB değil */renderAll();autosave()}};
 $('addcol').onchange=e=>{pushHist();grid.pal.push(unhex(e.target.value));sel=grid.pal.length-1;renderPal();autosave()};
-const snap=()=>({cells:grid.cells.slice(),pal:grid.pal.map(c=>c.slice()),done:(grid.done||[]).slice()});
+const snap=()=>({cells:grid.cells.slice(),pal:grid.pal.map(c=>c.slice()),done:(grid.done||[]).slice(),db:(grid.db||[]).slice()});
 function pushHist(){hist.push(snap());if(hist.length>50)hist.shift();fut=[];$('undo').disabled=false;$('redo').disabled=true}
 // Geri al / ileri al: iki yığın; yeni bir düzenleme ileri al listesini siler
-function restore(h){grid.cells=h.cells;grid.pal=h.pal;grid.done=h.done;if(sel>=grid.pal.length)sel=0;$('undo').disabled=!hist.length;$('redo').disabled=!fut.length;renderAll();autosave()}
+function restore(h){grid.cells=h.cells;grid.pal=h.pal;grid.done=h.done;grid.db=h.db||[];if(sel>=grid.pal.length)sel=0;$('undo').disabled=!hist.length;$('redo').disabled=!fut.length;renderAll();autosave()}
 $('undo').onclick=()=>{const h=hist.pop();if(!h)return;fut.push(snap());restore(h)};
 $('redo').onclick=()=>{const h=fut.pop();if(!h)return;hist.push(snap());restore(h)};
 // Tüm deseni çevir. shortcut: brick/peyote'de yarım boncuk kayması yönü değişmez (ayna aracıyla aynı yaklaşım); kesin simetri gerekirse sıra kaydırmalı çevirme eklenmeli
@@ -775,12 +838,12 @@ $('rows').onclick=e=>{const b=e.target.closest('.rb');if(!b)return;pushHist();co
 // Projeler: bu telefonda saklanır (localStorage), en yeni 30 proje
 const PK='miyuki-projects',PV=2;let saveT=0;
 // Proje biçim sürümü. v1 (sürümsüz, v20 ve öncesi) alanları eksik olabilir; açarken tamamlanır, hiçbir veri silinmez.
-function migrate(p){if(!(p.v>=2)){p.name=p.name||'';p.done=p.done||[];p.notes=p.notes||''}p.v=PV;return p}
+function migrate(p){if(!(p.v>=2)){p.name=p.name||'';p.done=p.done||[];p.notes=p.notes||''}p.db=p.db||[];p.v=PV;return p}
 const loadProjects=()=>{try{return JSON.parse(localStorage.getItem(PK))||[]}catch(e){return[]}};
 function storeProjects(a){try{localStorage.setItem(PK,JSON.stringify(a));return true}catch(e){return false}}
 function autosave(){clearTimeout(saveT);saveT=setTimeout(()=>{if(!grid)return;const b=BEAD[grid.stitch],th=document.createElement('canvas');
   draw(th,Math.max(.5,Math.min(3,104/((grid.cols+.5)*b.w),104/((grid.rows+.5)*b.h))),false,1);
-  const p={v:PV,id:curId||(curId=Date.now().toString(36)),name:curName,date:Date.now(),cols:grid.cols,rows:grid.rows,stitch:grid.stitch,cells:Array.from(grid.cells),pal:grid.pal,done:grid.done||[],thumb:th.toDataURL('image/png')};
+  const p={v:PV,id:curId||(curId=Date.now().toString(36)),name:curName,date:Date.now(),cols:grid.cols,rows:grid.rows,stitch:grid.stitch,cells:Array.from(grid.cells),pal:grid.pal,db:grid.db||[],done:grid.done||[],thumb:th.toDataURL('image/png')};
   let a=loadProjects().filter(x=>x.id!==p.id);a.unshift(p);a=a.slice(0,30);while(a.length&&!storeProjects(a))a.pop();renderProjects()},600)}
 const esc=t=>String(t||'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 function renderProjects(){const a=loadProjects();$('projCard').hidden=!a.length;
@@ -789,7 +852,7 @@ $('projList').onclick=e=>{const o=e.target.dataset.open,d=e.target.dataset.del,r
   if(rn){const a=loadProjects(),p=a.find(x=>x.id===rn);if(!p)return;const v=prompt(T('nameQ'),p.name||'');if(v===null)return;p.name=v.trim().slice(0,40);if(rn===curId)curName=p.name;storeProjects(a);renderProjects();return}
   if(d){if(confirm(T('delQ'))){storeProjects(loadProjects().filter(x=>x.id!==d));if(d===curId)curId=null;renderProjects()}return}
   let p=o&&loadProjects().find(x=>x.id===o);if(!p)return;p=migrate(p);curId=p.id;curName=p.name||'';src=null;full=null;img=null;hist=[];fut=[];$('undo').disabled=true;$('redo').disabled=true;
-  grid={cols:p.cols,rows:p.rows,stitch:p.stitch,cells:Int16Array.from(p.cells),pal:p.pal,done:p.done||[]};st.stitch=p.stitch;sel=0;
+  grid={cols:p.cols,rows:p.rows,stitch:p.stitch,cells:Int16Array.from(p.cells),pal:p.pal,db:p.db||[],done:p.done||[]};st.stitch=p.stitch;sel=0;
   $('cutCard').hidden=true;$('setCard').hidden=true;$('app').hidden=false;$('out').hidden=true;$('outHint').hidden=true;fitZoom();renderAll();$('app').scrollIntoView({behavior:'smooth'})};
 $('bkExp').onclick=()=>{const bl=new Blob([JSON.stringify({miyuki:1,version:PV,projects:loadProjects()})],{type:'application/json'}),f=new File([bl],'miyuki-yedek.json',{type:'application/json'});
   if(!isAndroid&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(()=>{});return}
@@ -815,7 +878,7 @@ function doSave(share){if(!grid)return;
   for(let q=0;q<grid.cols;q++)if(fit||q===0||(q+1)%5===0){const cx=M+q*g.w+g.w/2;x.fillText(q+1,cx,TOP-12);x.fillText(q+1,cx,TOP+H+12)}
   x.textAlign='left';x.font='16px system-ui';
   used.forEach(([c,j],n)=>{const y=TOP+H+30+n*LH;x.fillStyle=hex(c);x.fillRect(20,y,20,20);x.strokeStyle='#999';x.strokeRect(20,y,20,20);
-    x.fillStyle='#000';x.fillText(`${j+1}  ·  ${cnt[j]} ${T('pcs')}  ·  ${hex(c)}`,50,y+10)});
+    x.fillStyle='#000';x.fillText(`${j+1}  ·  ${dbOf(j)?dbOf(j)+'  ·  ':''}${cnt[j]} ${T('pcs')}  ·  ${hex(c)}`,50,y+10)});
   // Resmi her durumda göster (basılı tutup kaydetmek için), sonra Claude'un indirme izniyle dosya olarak ver
   $('out').src=out.toDataURL('image/png');$('out').hidden=false;$('outHint').hidden=false;$('outHint').textContent=T(isAndroid?'saveHintA':'saveHint');
   if(!share){$('out').decode().catch(()=>{}).then(()=>window.print());return}
@@ -833,6 +896,7 @@ function doSave(share){if(!grid)return;
   const c=[200,120,40],back=lab2rgb(rgb2lab(c));console.assert(back.every((v,i)=>Math.abs(v-c[i])<=1),'lab hatalı',back);  {const g={cols:3,rows:2,stitch:'brick',pal:[[0,0,0],[9,9,9]],cells:Int16Array.from([0,0,1,-1,0,1])},c=calcData(g,{w:1.6,h:1.3,waste:10,pack:2,price:5});
     console.assert(c.tot===5&&c.tw===7&&c.cols[0].kw===4&&c.packs===4&&c.cost===20&&c.W==='0.6'&&c.n===2&&c.m===3,'hesap hatalı',c);
     const o=migrate({id:'a',cells:[0],pal:[[0,0,0]],cols:1,rows:1,stitch:'brick'});console.assert(o.v===2&&Array.isArray(o.done)&&o.name==='','migrate hatalı')}
+  console.assert(famOf([0,0,0])==='black'&&famOf([255,255,255])==='white'&&famOf([200,30,45])==='red'&&famOf([30,80,180])==='blue'&&famOf([120,70,40])==='brown'&&dbNum('DB-0243')==='243'&&dbNum('db 22l')==='22L'&&dbNum('DB-0384-1')==='384-1','katalog hatalı');
   console.assert(nbrs(1,1,3,3,true).length===6&&nbrs(0,0,3,3,true).length===2&&nbrs(1,1,3,3,'loom').length===4,'komşu hatalı')})();
 initLang();renderProjects();
 // Android Chrome: "Uygulamayı yükle" düğmesi (ana ekrana gerçek uygulama gibi kurar)
