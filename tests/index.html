@@ -5,13 +5,14 @@
 Veri testleri (otomatik kayıt, IndexedDB, sürüm, silme ve geri getirme, yedekten dönüş, hafıza dolu durumu, kareleme üretiminin baştan sona yürütülmesi) yalnız bilgisayarda <code>?full=1</code> ile ve <code>tools/yayin-oncesi.sh</code> içinde boş, geçici bir tarayıcı profilinde çalışır.
 iPhone için el ile kontrol listesi: <a href="iphone.html">iphone.html</a></p>
 <p id="sum">Çalışıyor...</p><ul id="r"></ul>
-<iframe id="f" src="../index.html?test=1"></iframe>
+<iframe id="f"></iframe>
 <script>
 const r=document.getElementById('r'),sleep=ms=>new Promise(x=>setTimeout(x,ms));let pass=0,fail=0;
 const ok=(name,c,info)=>{const li=document.createElement('li');li.className=c?'ok':'no';li.textContent=(c?'GEÇTİ: ':'KALDI: ')+name+(c||!info?'':' ('+info+')');r.append(li);c?pass++:fail++};
 const until=async(fn,ms=8000)=>{const t0=Date.now();while(Date.now()-t0<ms){try{if(await fn())return true}catch(e){}await sleep(100)}return false};
 const FULL=/[?&]full=1/.test(location.search)&&['localhost','127.0.0.1'].includes(location.hostname);
-document.getElementById('f').onload=()=>setTimeout(run,1500);
+// her açılışta yeni adres: tarayıcı önbelleğindeki eski sürüm test edilmesin
+const fr=document.getElementById('f');fr.onload=()=>setTimeout(run,1500);fr.src='../index.html?test='+Date.now();
 async function run(){const w=document.getElementById('f').contentWindow,$=id=>w.document.getElementById(id),E=s=>w.eval(s);
   w.confirm=()=>true;w.alert=()=>{};w.print=()=>{};
   try{
