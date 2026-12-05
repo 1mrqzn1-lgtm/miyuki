@@ -12,7 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
 <style>
 /* Atelier Yasmin tasarım sistemi: fildişi zemin, kum beji çizgi, gül kurusu, antrasit, şampanya altın. Tek düğme, tek kart, tek ikon dili. */
-:root{--bg:#f8f4ed;--card:#fffdf9;--soft:#f2ebe0;--line:#e6dccd;--fg:#2f2e33;--mut:#776d65;--acc:#2f2e33;--onacc:#fbf8f2;--gold:#a8834a;--goldl:#e4d3ae;--rose:#b98a86;--rosel:#f4e6e2;--sh:0 1px 2px #2f2e330a,0 10px 30px #2f2e3310;--r:20px;color-scheme:light}
+:root{--bg:#f8f4ed;--card:#fffdf9;--soft:#f2ebe0;--line:#e6dccd;--fg:#2f2e33;--mut:#776d65;--acc:#2f2e33;--onacc:#fbf8f2;--gold:#8a6a35;--goldl:#e4d3ae;--rose:#b98a86;--rosel:#f4e6e2;--sh:0 1px 2px #2f2e330a,0 10px 30px #2f2e3310;--r:20px;color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1b1f;--card:#26252a;--soft:#302f35;--line:#3d3b42;--fg:#f2ece3;--mut:#aca296;--acc:#e6d2a6;--onacc:#1c1b1f;--gold:#d9bd84;--goldl:#4d4433;--rose:#d4a7a2;--rosel:#3b2f30;--sh:0 1px 2px #0003,0 10px 30px #0004;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#1c1b1f;--card:#26252a;--soft:#302f35;--line:#3d3b42;--fg:#f2ece3;--mut:#aca296;--acc:#e6d2a6;--onacc:#1c1b1f;--gold:#d9bd84;--goldl:#4d4433;--rose:#d4a7a2;--rosel:#3b2f30;--sh:0 1px 2px #0003,0 10px 30px #0004;color-scheme:dark}
 *{box-sizing:border-box}
@@ -114,6 +114,9 @@ details>summary{cursor:pointer}
 #catList{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;margin-top:10px}
 .dbsw{flex-direction:column;gap:4px;padding:6px 4px 8px;border-radius:14px;font-size:.78rem;min-width:0;font-variant-numeric:tabular-nums}
 .dbsw .dot{width:100%;height:36px;border-radius:10px;box-shadow:inset 0 -6px 10px #0000002a,inset 0 4px 6px #ffffff50}
+#catPick{position:fixed;left:12px;right:12px;bottom:calc(80px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0;padding:12px 14px;animation:up .2s ease-out}
+#cpDot{width:44px;height:44px;border-radius:50%;box-shadow:inset 0 -6px 10px #0000002e,inset 0 4px 6px #ffffff59}.cpt{flex:1;min-width:120px;display:flex;flex-direction:column}
+@media (min-width:1000px){#catPick{left:260px;right:32px;bottom:24px;max-width:640px}}
 #catFam{gap:6px}#catFam button{min-height:36px;padding:6px 12px;font-size:.85rem}#catFam button[aria-pressed=true]{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
 /* Stüdyo: üst çubuk */
 .stbar{position:sticky;top:0;z-index:12;display:flex;align-items:center;gap:6px;padding:8px 6px;margin:-16px -6px 10px;background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
@@ -125,11 +128,13 @@ details>summary{cursor:pointer}
 .stacts{display:flex;gap:6px;align-items:center}
 @media (max-width:560px){#exportB span{display:none}#exportB{width:44px;padding:0}}
 @media (min-width:1000px){.stbar{margin:-28px -10px 16px;padding:12px 10px}}
+[dir=rtl] .stbar>.ib:first-child svg{transform:scaleX(-1)}
+.noproj .stname,.noproj .stacts{visibility:hidden}
 .empty{text-align:center;padding:40px 20px}.empty .row{justify-content:center;margin-top:16px}.empty svg{width:64px;height:64px;color:var(--gold)}
 /* Stüdyo: çalışma alanı */
 #app{display:flex;flex-direction:column;gap:10px}
 .side{display:contents}
-#cutCard{order:1}#setCard{order:2}.stage{order:3}#ptabs{order:4}#sheet{order:5}
+#cutCard{order:1}.stage{order:2}#setCard{order:3}#ptabs{order:4}#sheet{order:5}#wrap{scroll-margin-top:72px}
 #cutCard,#setCard{margin:0;padding:14px}#cutCard h2,#setCard h2{font-size:1rem}
 #lasso{max-height:34vh;width:auto!important;margin:0 auto;cursor:pointer}#cutCard p{font-size:.84rem}#setCard .seg button{padding:8px 11px}
 #wrap{position:relative;overflow:auto;max-height:max(260px,calc(100dvh - 330px));border-radius:18px;background:#fff;border:1px solid var(--line);box-shadow:var(--sh);overscroll-behavior:contain}
@@ -192,6 +197,7 @@ body[data-v=asst] .rail,body[data-v=asst] #ptabs,body[data-v=asst] .palstrip,bod
   .ptabs{flex-wrap:wrap}
   #sheet .panel{margin:0}
 }
+@media (max-width:999px) and (max-height:500px){#wrap{max-height:calc(100dvh - 140px);min-height:0}}
 @keyframes up{from{transform:translateY(40px);opacity:.3}}
 #toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:.9rem;z-index:70;box-shadow:0 8px 24px #0003;max-width:90vw;text-align:center;animation:up .2s ease-out}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -254,7 +260,8 @@ body[data-v=asst] .rail,body[data-v=asst] #ptabs,body[data-v=asst] .palstrip,bod
         <input id="catQ" type="search" class="ni" style="width:100%;max-width:520px" autocomplete="off">
         <div id="catFam" class="row" style="margin-top:8px"></div>
         <p id="catCount" class="muted" style="margin:8px 0 0"></p><p id="catInfo" class="muted" style="margin:4px 0 0"></p>
-        <div id="catList"></div>
+        <div id="catList"></div><div class="row" style="justify-content:center;margin-top:12px"><button id="catMore" hidden data-i18n="catMore"></button></div>
+        <div id="catPick" class="card" hidden><span id="cpDot" class="dot"></span><div class="cpt"><b id="cpCode"></b><small id="cpFin" class="muted"></small></div><button id="cpAdd" class="primary" data-i18n="addD"></button><button id="cpStock" data-i18n="addS"></button><button id="cpX" class="ib" data-aria="sheetClose" aria-label="x">×</button></div>
       </details>
     </section>
   </section>
@@ -279,6 +286,7 @@ body[data-v=asst] .rail,body[data-v=asst] #ptabs,body[data-v=asst] .palstrip,bod
     
       <div class="row" style="margin-top:12px"><label for="theme" style="margin:0" data-i18n="themeL">Görünüm</label><select id="theme"><option value="" data-i18n="thAuto"></option><option value="light" data-i18n="thLight"></option><option value="dark" data-i18n="thDark"></option></select></div>
       <p class="muted" data-i18n="setTip" style="margin-top:12px"></p>
+      <div class="row"><button id="bkExp2" class="primary" data-i18n="backup"></button><label class="btn" for="bkImp" style="margin:0"><span data-i18n="restore"></span></label></div>
     </section>
   </section>
 
@@ -621,10 +629,10 @@ fromPhoto:['Fotoğraftan tasarım','Design from a photo','Diseño desde una foto
 blankT:['Boş şablon','Blank pattern','Patrón en blanco','Padrão em branco','Grille vierge','Leeres Muster','Schema vuoto','Пустая схема','نموذج فارغ'],
 blankD:['Takı türünü seç, kendin çiz','Pick a jewelry type and draw','Elige la joya y dibuja','Escolha a joia e desenhe','Choisis le bijou et dessine','Schmuckart wählen und zeichnen','Scegli il gioiello e disegna','Выберите украшение и рисуйте','اختاري نوع الحلية وارسمي'],
 presetsH:['Hazır tasarımlar','Ready-made designs','Diseños listos','Designs prontos','Modèles prêts','Fertige Vorlagen','Modelli pronti','Готовые дизайны','تصاميم جاهزة'],
-pHeart:['Kalpli bileklik','Heart bracelet','Pulsera con corazón','Pulseira de coração','Bracelet cœur','Herz-Armband','Bracciale cuore','Браслет с сердцем','سوار بقلب'],
+pHeart:['Kalp kolye ucu','Heart pendant','Colgante de corazón','Pingente de coração','Pendentif cœur','Herzanhänger','Ciondolo cuore','Кулон-сердце','قلادة قلب'],
 pStar:['Yıldız küpe','Star earrings','Pendientes estrella','Brincos estrela','Boucles étoile','Stern-Ohrringe','Orecchini stella','Серьги-звёзды','أقراط نجمة'],
 pName:['İsimli bileklik','Name bracelet','Pulsera con nombre','Pulseira com nome','Bracelet prénom','Namensarmband','Bracciale con nome','Именной браслет','سوار بالاسم'],
-pCircle:['Daire kolye ucu','Round pendant','Colgante redondo','Pingente redondo','Pendentif rond','Runder Anhänger','Ciondolo tondo','Круглый кулон','قلادة دائرية'],
+pCircle:['Yuvarlak küpe','Round earrings','Pendientes redondos','Brincos redondos','Boucles rondes','Runde Ohrringe','Orecchini tondi','Круглые серьги','أقراط دائرية'],
 recentH:['Son projeler','Recent projects','Proyectos recientes','Projetos recentes','Projets récents','Letzte Projekte','Progetti recenti','Недавние проекты','المشاريع الأخيرة'],
 seeAll:['Tümünü gör','See all','Ver todo','Ver tudo','Tout voir','Alle ansehen','Vedi tutti','Все','عرض الكل'],
 quickH:['Hızlı erişim','Quick access','Acceso rápido','Acesso rápido','Accès rapide','Schnellzugriff','Accesso rapido','Быстрый доступ','وصول سريع'],
@@ -655,6 +663,15 @@ thDark:['Koyu','Dark','Oscuro','Escuro','Sombre','Dunkel','Scuro','Тёмная'
 selFirst:['Önce parmağınla bir alan seç.','First select an area with your finger.','Primero selecciona una zona con el dedo.','Primeiro selecione uma área com o dedo.','Sélectionne d\'abord une zone du doigt.','Wähle zuerst mit dem Finger einen Bereich.','Prima seleziona un\'area con il dito.','Сначала выделите область пальцем.','حدّدي منطقة بإصبعك أولاً.'],
 flipT:['Çevir','Flip','Voltear','Virar','Retourner','Wenden','Capovolgi','Отразить','قلب'],
 impErr:['Bu dosya okunamadı. Uygulamanın yedek dosyasını seç.','This file could not be read. Choose a backup file from this app.','No se pudo leer el archivo. Elige una copia de esta app.','Não foi possível ler o arquivo. Escolha um backup deste app.','Fichier illisible. Choisis une sauvegarde de cette appli.','Datei nicht lesbar. Wähle eine Sicherung dieser App.','File non leggibile. Scegli un backup di questa app.','Файл не читается. Выберите резервную копию этого приложения.','تعذّرت قراءة الملف. اختاري نسخة احتياطية من هذا التطبيق.'],
+saveFull:['Telefon hafızası dolu, bu tasarım kaydedilemedi. Projeler bölümünden yedek alıp kullanmadığın projeleri sil.','Phone storage is full, this design could not be saved. Back up from Projects and delete projects you no longer need.','La memoria está llena y no se pudo guardar el diseño. Haz una copia en Proyectos y borra los que no uses.','A memória está cheia e o design não foi salvo. Faça backup em Projetos e apague os que não usa.','Mémoire pleine, le design n’a pas pu être enregistré. Fais une sauvegarde dans Projets et supprime les projets inutiles.','Speicher voll, das Design wurde nicht gespeichert. Sichere unter Projekte und lösche nicht mehr benötigte Projekte.','Memoria piena, il design non è stato salvato. Fai un backup in Progetti ed elimina quelli che non usi.','Память заполнена, дизайн не сохранён. Сделайте копию в разделе «Проекты» и удалите ненужные.','ذاكرة الهاتف ممتلئة ولم يُحفظ التصميم. خذي نسخة احتياطية من المشاريع واحذفي ما لا تحتاجينه.'],
+copied:['Kopyalandı. Yapıştır\'a bas, sonra yerine dokun.','Copied. Press Paste, then tap where it goes.','Copiado. Pulsa Pegar y toca dónde va.','Copiado. Toque em Colar e depois no lugar.','Copié. Appuie sur Coller puis touche l’endroit voulu.','Kopiert. Einfügen drücken, dann Zielstelle antippen.','Copiato. Premi Incolla e tocca il punto.','Скопировано. Нажмите «Вставить» и коснитесь места.','تم النسخ. اضغطي لصق ثم المسي المكان.'],
+catMore:['Daha fazla göster','Show more','Mostrar más','Mostrar mais','Afficher plus','Mehr anzeigen','Mostra altri','Показать ещё','عرض المزيد'],
+addD:['Tasarıma ekle','Add to design','Añadir al diseño','Adicionar ao design','Ajouter au design','Zum Design','Aggiungi al design','В дизайн','أضيفي إلى التصميم'],
+addS:['Stoğa ekle','Add to stock','Añadir al stock','Adicionar ao estoque','Ajouter au stock','Zum Vorrat','Aggiungi alla scorta','В запас','أضيفي إلى المخزون'],
+addedD:[c=>`${c} tasarımın renklerine eklendi`,c=>`${c} added to the design colors`,c=>`${c} añadido a los colores`,c=>`${c} adicionado às cores`,c=>`${c} ajouté aux couleurs`,c=>`${c} zu den Farben hinzugefügt`,c=>`${c} aggiunto ai colori`,c=>`${c} добавлен в цвета`,c=>`أُضيف ${c} إلى ألوان التصميم`],
+discW:['üretimi durdu','discontinued','descatalogado','descontinuado','arrêté','eingestellt','fuori produzione','снят с производства','متوقف'],
+offSeg:['İnternet yok: karakter ayırma internet ister. Şimdilik tüm resim kullanılıyor.','No internet: separating the character needs a connection. Using the whole picture for now.','Sin internet: separar el personaje necesita conexión. Se usa toda la imagen.','Sem internet: separar o personagem precisa de conexão. Usando a imagem inteira.','Pas d’internet : la séparation du personnage en a besoin. Image entière utilisée.','Kein Internet: Das Freistellen braucht eine Verbindung. Ganzes Bild wird verwendet.','Niente internet: separare il personaggio richiede connessione. Uso l’immagine intera.','Нет интернета: для выделения персонажа нужна сеть. Используется всё изображение.','لا يوجد إنترنت: فصل الشخصية يحتاج اتصالاً. تُستخدم الصورة كاملة الآن.'],
+offline:['İnternet yok. Fotoğraftan karakter ayırma çalışmaz, diğer her şey çalışır.','No internet. Character separation from photos won’t work, everything else does.','Sin internet. Separar personajes no funciona, lo demás sí.','Sem internet. Separar personagens não funciona, o resto sim.','Pas d’internet. La séparation du personnage ne marche pas, le reste oui.','Kein Internet. Freistellen geht nicht, alles andere schon.','Niente internet. La separazione del personaggio non funziona, il resto sì.','Нет интернета. Выделение персонажа не работает, остальное работает.','لا يوجد إنترنت. فصل الشخصية لا يعمل، والباقي يعمل.'],
 tCalc:['Hesap','Cost','Costo','Custo','Coût','Kosten','Costi','Расчёт','الحساب'],
 tSave:['Kaydet','Save','Guardar','Salvar','Enregistrer','Speichern','Salva','Сохранить','حفظ'],
 tSet:['Ayarlar','Settings','Ajustes','Ajustes','Réglages','Optionen','Opzioni','Настройки','إعدادات'],
@@ -957,14 +974,19 @@ function renderCat(){if(!$('catBox').open)return;$('catQ').placeholder=T('catQ')
   $('catFam').innerHTML=['',...FAM].map(f=>`<button data-f="${f}" aria-pressed="${f===catFam}">${T(f?'fam_'+f:'famAll')}</button>`).join('');
   loadDB().then(()=>{const q=$('catQ').value.trim(),qn=/\d/.test(q)?dbNum(q):'',ql=q.toLowerCase();
     const list=DB.filter(x=>(!catFam||x.fam===catFam)&&(!q||(qn?dbNum(x.code).startsWith(qn):x.fin.toLowerCase().includes(ql))));
-    $('catCount').textContent=T('catCount',Math.min(list.length,240),list.length);
-    $('catList').innerHTML=list.slice(0,240).map(x=>`<button class="dbsw" data-db="${x.code}" aria-label="${x.code} ${esc(x.fin)}"><span class="dot" style="background:${hex(x.rgb)}"></span>${x.code.slice(3)}</button>`).join('')}).catch(()=>{$('catCount').textContent='?'})}
-$('catBox').ontoggle=renderCat;$('catQ').oninput=renderCat;
+    $('catCount').textContent=T('catCount',Math.min(list.length,catN),list.length);$('catMore').hidden=list.length<=catN;
+    $('catList').innerHTML=list.slice(0,catN).map(x=>`<button class="dbsw" data-db="${x.code}" aria-label="${x.code} ${esc(x.fin)}"><span class="dot" style="background:${hex(x.rgb)}"></span>${x.code.slice(3)}</button>`).join('')}).catch(()=>{$('catCount').textContent='?'})}
+let catN=240;$('catBox').ontoggle=renderCat;$('catQ').oninput=()=>{catN=240;renderCat()};$('catMore').onclick=()=>{catN+=240;renderCat()};
 $('catFam').onclick=e=>{const b=e.target.closest('button');if(!b)return;catFam=b.dataset.f;renderCat()};
 // Katalogda renge dokun: bilgisini göster, şablona renk olarak ekle (zaten varsa onu seç)
-$('catList').onclick=e=>{const b=e.target.closest('.dbsw');if(!b||!DB)return;const x=DB.find(y=>y.code===b.dataset.db);
-  $('catInfo').textContent=`${x.code} · ${x.fin} · ${hex(x.rgb)}`;if(!grid)return;let j=(grid.db||[]).indexOf(x.code);
-  if(j<0){pushHist();grid.pal.push(x.rgb.slice());j=grid.pal.length-1;(grid.db=grid.db||[])[j]=x.code;autosave()}sel=j;renderAll()};
+// Katalogda renge dokununca alttan kart çıkar; tasarıma ya da stoğa ekleme yalnız düğmeyle olur
+let catSel=null;
+$('catList').onclick=e=>{const b=e.target.closest('.dbsw');if(!b||!DB)return;catSel=DB.find(y=>y.code===b.dataset.db);
+  $('cpDot').style.background=hex(catSel.rgb);$('cpCode').textContent=catSel.code+(catSel.disc?' · '+T('discW'):'');$('cpFin').textContent=catSel.fin+' · '+hex(catSel.rgb);$('cpAdd').hidden=!grid;$('catPick').hidden=false};
+$('cpX').onclick=()=>{$('catPick').hidden=true};
+$('cpAdd').onclick=()=>{const x=catSel;if(!x||!grid)return;let j=(grid.db||[]).indexOf(x.code);
+  if(j<0){pushHist();grid.pal.push(x.rgb.slice());j=grid.pal.length-1;(grid.db=grid.db||[])[j]=x.code;autosave()}sel=j;renderAll();toast(T('addedD',x.code))};
+$('cpStock').onclick=()=>{if(!catSel)return;$('catPick').hidden=true;go('stock');$('stCode').value=catSel.code;$('stQty').focus()};
 function renderNear(){const ok=DB&&grid&&sel>=0&&sel<grid.pal.length;$('nearBox').hidden=!ok;if(!ok)return;
   $('near').innerHTML=nearDB(grid.pal[sel],6).map(([d,x])=>`<button class="dbsw" data-near="${x.code}" aria-pressed="${dbOf(sel)===x.code}"><span class="dot" style="background:${hex(x.rgb)}"></span>${x.code} · Δ${d.toFixed(0)}</button>`).join('')}
 $('near').onclick=e=>{const b=e.target.closest('[data-near]');if(!b)return;const x=DB.find(y=>y.code===b.dataset.near);
@@ -977,7 +999,7 @@ $('dbMatch').onclick=()=>{if(!grid)return;loadDB().then(()=>{pushHist();grid.db=
 // Boncuk stoğu (bu telefonda): items kod->adet, res proje id->{kod:adet} (ayrılan), log son 200 hareket. Düşme yalnız onayla.
 const SK='miyuki-stock',stock=(()=>{const e={items:{},res:{},log:[]};try{return Object.assign(e,JSON.parse(localStorage.getItem(SK)))}catch(er){return e}})();
 function saveStock(){try{localStorage.setItem(SK,JSON.stringify(stock))}catch(e){alert('?')}}
-function stockAdd(code,d,note){const o=stock.items[code]||0;stock.items[code]=Math.max(0,o+d);d=stock.items[code]-o;if(!d)return;stock.log.unshift({t:Date.now(),code,d,note:note||''});stock.log.length=Math.min(stock.log.length,200);saveStock()}
+function stockAdd(code,d,note){const o=stock.items[code]||0;stock.items[code]=Math.max(0,o+d);d=stock.items[code]-o;if(!stock.items[code]&&!Object.values(stock.res).some(r=>r[code]))delete stock.items[code];if(!d)return;stock.log.unshift({t:Date.now(),code,d,note:note||''});stock.log.length=Math.min(stock.log.length,200);saveStock()}
 const reservedBy=(code,pid)=>Object.entries(stock.res).reduce((a,[id,m])=>a+(id!==pid&&m[code]||0),0);
 const avail=(code,pid)=>Math.max(0,(stock.items[code]||0)-reservedBy(code,pid));
 const findDB=t=>{const n=dbNum(t);return n&&DB?DB.find(x=>dbNum(x.code)===n):null};
@@ -1127,7 +1149,7 @@ function renderCalc(){if(!$('calcBox').open||!grid)return;const c=calcData(grid,
 $('calcBox').ontoggle=renderCalc;
 
 // Olaylar
-function loadImg(s){const im=new Image();im.onload=()=>{img=im;mask=null;faces=null;curId=null;curName='';$('cutCard').hidden=false;$('app').hidden=false;go('studio');drawLasso();makeSrc()};im.src=s}
+function loadImg(s){const im=new Image();im.onload=()=>{img=im;mask=null;faces=null;curId=null;curName='';$('cutCard').hidden=false;$('app').hidden=false;$('flipBar').hidden=true;tool='tap';go('studio');drawLasso();makeSrc()};im.src=s}
 let faceDet=null,mpP=null;
 function getMP(){const u='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/';
   return mpP||(mpP=import(u+'vision_bundle.mjs').then(mp=>({mp,fs:{wasmLoaderPath:u+'wasm/vision_wasm_internal.js',wasmBinaryPath:u+'wasm/vision_wasm_internal.wasm'}})))}
@@ -1213,9 +1235,10 @@ $('lasso').onclick=async e=>{if(busy||!regenOk())return;busy=true;setTimeout(()=
     s.segment(base,{keypoint:{x:nx,y:ny}},res=>{const m=res.categoryMask;m0={a:Uint8Array.from(m.getAsUint8Array()),w:m.width,h:m.height}});
     const tx=Math.min(m0.w-1,Math.floor(nx*m0.w)),ty=Math.min(m0.h-1,Math.floor(ny*m0.h));m0.fg=m0.a[ty*m0.w+tx];// dokunulan noktanın değeri = karakter
     keepTapped(m0,tx,ty);mask=refineScribble(s,base,m0,tx,ty);
-    drawLasso();makeSrc();$('segMsg').textContent=T('seg2');busy=false;
-  }catch(err){console.error(err);busy=false;$('segMsg').textContent=T('segErr')}};
-$('lassoAll').onclick=()=>{if(!regenOk())return;mask=null;drawLasso();makeSrc()};
+    drawLasso();makeSrc();$('segMsg').textContent=T('seg2');busy=false;showResult();
+  }catch(err){console.error(err);busy=false;$('segMsg').textContent=T(navigator.onLine?'segErr':'offSeg')}};
+$('lassoAll').onclick=()=>{if(!regenOk())return;mask=null;drawLasso();makeSrc();showResult()};
+function showResult(){if(!wide.matches)setTimeout(()=>$('wrap').scrollIntoView({behavior:'smooth',block:'start'}),120)}
 $('outline').onchange=e=>{if(!regenOk()){e.target.checked=!e.target.checked;return}st.outline=e.target.checked;build()};
 $('face').onchange=e=>{if(!regenOk()){e.target.checked=!e.target.checked;return}st.face=e.target.checked;build()};
 $('style').onclick=e=>{const v=e.target.dataset.v;if(!v||e.target.getAttribute('aria-pressed')==='true'||!regenOk())return;st.duo=v==='1';
@@ -1235,12 +1258,12 @@ $('mir').onclick=()=>{mirror=!mirror;$('mir').setAttribute('aria-pressed',mirror
 const zoomBy=d=>{st.zoom=Math.max(2,Math.min(30,st.zoom+d));$('zoom').value=st.zoom;draw($('cv'),st.zoom,st.nums)};
 $('zi').onclick=()=>zoomBy(2);$('zo').onclick=()=>zoomBy(-2);
 // Araçlar: Dokun (sayfa kayar, tek boncuk boyanır), Parmakla boya (sürükleyerek boyar, sayfa kaymaz), Doldur (aynı renkli bitişik alanı boyar)
-let tool='tap',painting=false;
+let tool='tap',painting=false,paintLast=null;
 function setTool(t){tool=t;$('faceKinds').hidden=t!=='face';$('textOpts').hidden=t!=='text';if(t==='text'&&grid&&grid.pal.length){sel=grid.pal.reduce((j,c,k)=>lum(c)<lum(grid.pal[j])?k:j,0);renderPal()}/* yazı için en koyu renk hazır seçilsin */toolUI();$('cv').style.touchAction=t==='draw'||t==='sel'?'none':'pan-x pan-y';if(t!=='sel'&&t!=='paste')selR=null;updSel()}
 function toolUI(){$('tools').querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tool&&(tool!=='draw'||!!b.dataset.er===(sel<0))))}
 $('tools').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.id==='flipT'){const h=!$('flipBar').hidden;$('flipBar').hidden=h;b.setAttribute('aria-pressed',!h);return}
-  if(b.id==='copyT'){if(selR)$('sCopy').click();else{setTool('sel');toast(T('selFirst'))}return}
+  if(b.id==='copyT'){if(selR){copySel();toast(T('copied'))}else{setTool('sel');toast(T('selFirst'))}return}
   if(b.dataset.er){if(sel>=0)toolUI.last=sel;sel=-1}else if(b.dataset.t==='draw'&&sel<0)sel=Math.min(toolUI.last??0,grid.pal.length-1);// Sil = boşlukla boya; Boya'ya dönünce renk geri gelir
   setTool(b.dataset.t);if(grid)renderPal()};
 $('fRot').onclick=()=>{if(selR)$('sRot').click();else{setTool('sel');toast(T('selFirst'))}};
@@ -1280,7 +1303,7 @@ function pasteAt(i){const[r0,q0]=rcOf(i),map={};pushHist();
     if(map[p]===undefined){const c=clip.pal[p],e=grid.pal[p];map[p]=e&&e.every((v,k)=>v===c[k])?p:palIdx(c)}setCell(rr*grid.cols+qq,map[p])}
   selR={r0,q0,r1:Math.min(grid.rows-1,r0+clip.h-1),q1:Math.min(grid.cols-1,q0+clip.w-1)};renderAll();autosave()}
 function selDo(f){if(!selR)return;pushHist();f();renderAll();autosave()}
-$('sCopy').onclick=()=>{if(selR)copySel()};
+$('sCopy').onclick=()=>{if(selR){copySel();toast(T('copied'))}};
 $('sCut').onclick=()=>{if(!selR)return;copySel();selDo(()=>selCells().forEach(i=>setCell(i,-1)));setTool('paste')};
 $('sPaste').onclick=()=>{if(clip)setTool('paste')};
 $('sDel').onclick=()=>selDo(()=>selCells().forEach(i=>setCell(i,-1)));
@@ -1320,10 +1343,13 @@ $('cv').onpointerdown=e=>{if(!grid)return;ptrs.set(e.pointerId,[e.clientX,e.clie
     const r0=Math.max(0,Math.min(grid.rows-m.h,Math.floor(i/grid.cols)-Math.floor(m.h/2))),q0=Math.max(0,Math.min(grid.cols-m.w,i%grid.cols-Math.floor(m.w/2)));
     pushHist();putMask(m,grid.cells,grid.cols,grid.rows,r0,q0,sel<0?1:sel);renderAll();autosave();return}
   if(tool==='face'){pushHist();stamp(i);const j=mir(i);if(j>=0)stamp(j);renderAll();autosave();return}
-  if(tool==='draw'){painting=true;$('cv').setPointerCapture(e.pointerId);pushHist();paint(i)}};
+  if(tool==='draw'){painting=true;paintLast=[e.clientX,e.clientY];$('cv').setPointerCapture(e.pointerId);pushHist();paint(i)}};
 $('cv').onpointermove=e=>{if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,[e.clientX,e.clientY]);
   if(pinch&&ptrs.size>=2){const[d,mx,my]=pdist();pinch.z1=Math.max(2,Math.min(30,pinch.z*d/pinch.d));pinch.mx=mx;pinch.my=my;if(!pinchRaf)pinchRaf=requestAnimationFrame(pinchStep);return}
-  if(!painting)return;const i=cellAtEvent(e);if(painting==='sel'){if(i>=0)setSel(selA,i);return}if(i>=0&&grid.cells[i]!==sel)paint(i)};
+  if(!painting)return;const i=cellAtEvent(e);if(painting==='sel'){if(i>=0)setSel(selA,i);return}
+  // hızlı kaydırmada olaylar arası boşluk: yarım boncuk adımlarla ara noktalar da boyanır
+  const g=geom(st.zoom),[x0,y0]=paintLast||[e.clientX,e.clientY],dx=e.clientX-x0,dy=e.clientY-y0,n=Math.min(400,Math.max(1,Math.ceil(Math.hypot(dx,dy)/(Math.min(g.w,g.h)/2))));
+  for(let k=1;k<=n;k++){const j=cellAtEvent({clientX:x0+dx*k/n,clientY:y0+dy*k/n});if(j>=0&&grid.cells[j]!==sel)paint(j)}paintLast=[e.clientX,e.clientY]};
 $('cv').onpointerup=$('cv').onpointercancel=e=>{ptrs.delete(e.pointerId);
   if(pinch){if(ptrs.size<2){pinch=null;noClick=Date.now()+400;renderPal();renderRows()}return}
   if(!painting)return;if(painting==='sel'){painting=false;return}painting=false;renderAll();autosave()};
@@ -1365,7 +1391,7 @@ function fitText(text,cols,rows,stitch,Hmax){let best=null,bestH=0;const words=S
 function putMask(m,cells,cols,rows,r0,q0,col){for(let r=0;r<m.h;r++)for(let q=0;q<m.w;q++){const rr=r0+r,qq=q0+q;if(m.bits[r*m.w+q]&&rr>=0&&qq>=0&&rr<rows&&qq<cols&&!(grid&&cells===grid.cells&&locked(cells[rr*cols+qq])))cells[rr*cols+qq]=col}}
 function polyIn(x,y,P){let s=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[xi,yi]=P[i],[xj,yj]=P[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)s=!s}return s}
 const STAR=Array.from({length:10},(_,k)=>{const a=-Math.PI/2+k*Math.PI/5,r=k%2?.42:1;return[r*Math.cos(a),r*Math.sin(a)]});
-function shapeCells(kind,cols,rows,stitch,text){const cells=new Int16Array(cols*rows).fill(-1),BK=1;// BK = DEFPAL'deki siyah
+function shapeCells(kind,cols,rows,stitch,text,fill=-1){const cells=new Int16Array(cols*rows).fill(-1),BK=1;// BK = DEFPAL'deki siyah
   if(kind==='text'){const m=fitText(text,cols-2,rows-2,stitch,rows);
     if(m)putMask(m,cells,cols,rows,Math.floor((rows-m.h)/2),Math.floor((cols-m.w)/2),BK);return cells}
   const b=BEAD[stitch],PW=cols*b.w,PH=rows*b.h,m=Math.min(PW,PH)/2,ins=new Uint8Array(cols*rows);
@@ -1375,14 +1401,14 @@ function shapeCells(kind,cols,rows,stitch,text){const cells=new Int16Array(cols*
     else if(kind==='star')ins[i]=polyIn(u/.97,v/.97,STAR);
     else if(kind==='heart'){const X=u*1.2,Y=-v*1.2+.1,a=X*X+Y*Y-1;ins[i]=a*a*a-X*X*Y*Y*Y<=0}}
   const md=nmode(stitch),full=md==='loom'?4:6;
-  for(let i=0;i<ins.length;i++)if(ins[i]){const nb=nbrs(Math.floor(i/cols),i%cols,rows,cols,md);if(nb.length<full-(md==='loom'?0:2)||nb.some(j=>!ins[j]))cells[i]=BK}
+  for(let i=0;i<ins.length;i++)if(ins[i]){const nb=nbrs(Math.floor(i/cols),i%cols,rows,cols,md);if(nb.length<full-(md==='loom'?0:2)||nb.some(j=>!ins[j]))cells[i]=BK;else if(fill>=0)cells[i]=fill}
   return cells}
 $('blank').onclick=()=>{$('blankForm').hidden=!$('blankForm').hidden};
 $('shape').onchange=()=>{$('shapeTxt').hidden=$('shape').value!=='text'};
 $('bst').onclick=e=>{const v=e.target.dataset.v;if(!v)return;bst=v;[...$('bst').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))};
 $('blankGo').onclick=()=>{const c=Math.max(3,Math.min(150,Math.round(+$('bw').value)||25)),r=Math.max(3,Math.min(400,Math.round(+$('bh').value)||90));
   img=null;src=null;full=null;mask=null;faces=null;curId=null;curName='';hist=[];fut=[];selR=null;$('undo').disabled=true;$('redo').disabled=true;st.stitch=bst;
-  grid={jt:$('jtype').value,cols:c,rows:r,stitch:bst,cells:$('shape').value?shapeCells($('shape').value,c,r,bst,$('shapeTxt').value):new Int16Array(c*r).fill(-1),pal:DEFPAL.map(x=>x.slice()),done:[]};sel=1;
+  grid={jt:$('jtype').value,cols:c,rows:r,stitch:bst,cells:$('shape').value?shapeCells($('shape').value,c,r,bst,$('shapeTxt').value,presetFill):new Int16Array(c*r).fill(-1),pal:DEFPAL.map(x=>x.slice()),done:[]};sel=1;
   $('cutCard').hidden=true;$('setCard').hidden=true;$('app').hidden=false;$('out').hidden=true;$('outHint').hidden=true;$('blankForm').hidden=true;
   v3.model=JT[grid.jt].m;go('studio');setTool('draw');fitZoom();renderAll();autosave();if($('shape').value==='text'&&!grid.cells.some(c=>c>=0))alert(T('txtNone'))};
 $('recolor').onchange=e=>{if(sel>=0){pushHist();grid.pal[sel]=unhex(e.target.value);if(grid.db)grid.db[sel]='';/* elle değişen renk artık o DB değil */renderAll();autosave()}};
@@ -1426,9 +1452,11 @@ function saveProj(){if(!grid)return;const th=thumb();
   const p={v:PV,id,name:curName,folder:old.folder||'',notes:grid.notes||'',hist:old.hist||[],date:Date.now(),cols:grid.cols,rows:grid.rows,stitch:grid.stitch,cells:Array.from(grid.cells),pal:grid.pal,db:grid.db||[],lock:grid.lock||[],jt:grid.jt||'',bd:grid.bd||[],cur:grid.cur||0,done:grid.done||[],thumb:th.toDataURL('image/png')};
   // Sürüm geçmişi: önceki kayıt 30 dakikadan eskiyse onun kopyası saklanır (son 3, sıkıştırılmış)
   if(old.cells&&(!p.hist.length||Date.now()-p.hist.at(-1).date>18e5)&&old.cells.join()!==p.cells.join()){p.hist.push(verOf(old));p.hist=p.hist.slice(-3)}
-  let a=loadProjects().filter(x=>x.id!==p.id);a.unshift(p);a=a.slice(0,30);
+  let a=loadProjects().filter(x=>x.id!==p.id);a.unshift(p);
   // telefon hafızası dolarsa önce en eski projelerin geçmiş sürümleri, sonra en eski projeler bırakılır
-  while(a.length&&!storeProjects(a)){const h=a.slice().reverse().find(x=>x.hist&&x.hist.length);if(h)h.hist.shift();else a.pop()}renderProjects();
+  // hafıza dolarsa yalnız eski sürümler (Geçmiş) bırakılır; proje asla sessizce silinmez
+  let ok=storeProjects(a);while(!ok){const h=a.slice().reverse().find(x=>x.hist&&x.hist.length);if(!h)break;h.hist.shift();ok=storeProjects(a)}
+  if(!ok){$('saveState').textContent=T('saveFull');if(!saveProj.warned){saveProj.warned=1;alert(T('saveFull'))}return}saveProj.warned=0;renderProjects();
   $('saveState').textContent=T('savedAt',new Date().toLocaleTimeString(L,{hour:'2-digit',minute:'2-digit'}))}
 // Elle düzeltme varken şablonu yeniden çıkaracak bir ayar değişirse önce sorulur; kabul edilirse mevcut hâl proje Geçmiş'ine sürüm olarak yazılır
 function regenOk(){if(!grid||!src||!hist.length)return true;if(!confirm(T('regenQ')))return false;
@@ -1441,7 +1469,7 @@ function renderProjects(){const a=loadProjects(),fs=[...new Set(a.map(p=>p.folde
   f.innerHTML=`<option value="*">${T('allFolders')}</option>`+fs.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('')+(fs.length?`<option value="">${T('noFolder')}</option>`:'');f.hidden=!fs.length;f.value=[...f.options].some(o=>o.value===cur)?cur:'*';
   $('projQ').placeholder=T('projQ');
   const q=$('projQ').value.trim().toLocaleLowerCase(L),so=$('projSort').value,list=a.filter(p=>(f.value==='*'||(p.folder||'')===f.value)&&(!q||(p.name||'').toLocaleLowerCase(L).includes(q)));
-  if(so==='old')list.reverse();else if(so==='name')list.sort((x,y)=>(x.name||'').localeCompare(y.name||'',L));
+  if(so==='old')list.reverse();else if(so==='name')list.sort((x,y)=>(!x.name)-(!y.name)||(x.name||'').localeCompare(y.name||'',L));
   const tech=s=>s==='loom'?T('loom'):s[0].toUpperCase()+s.slice(1);
   $('projList').innerHTML=list.length?list.map(p=>{const pr=progOf(p);return`<div class="pc"><button class="pthumb" data-open="${p.id}" aria-label="${T('edit')}"><img src="${p.thumb}" alt=""></button><div class="pbody"><b>${esc(p.name)||T('untitled')}</b><div class="muted">${T('lastEd',new Date(p.date).toLocaleString(L,{dateStyle:'short',timeStyle:'short'}))}</div><div><span class="tag">${tech(p.stitch)}</span>${p.jt&&JT[p.jt]?`<span class="tag">${jtName(p.jt)}</span>`:''}<span class="tag">${p.cols} × ${p.rows}</span>${pr.p?`<span class="tag">%${pr.p}</span>`:''}${p.folder?`<span class="tag">${esc(p.folder)}</span>`:''}</div><div class="pacts"><button class="primary" data-open="${p.id}">${T('edit')}</button><button data-cp="${p.id}">${T('sCopy')}</button><button data-del="${p.id}">${T('del')}</button><details class="pmore"><summary aria-label="…">⋯</summary><div class="row"><button data-ren="${p.id}">${T('rename')}</button><button data-fo="${p.id}">${T('folderB')}</button><button data-hi="${p.id}">${T('histB')}</button></div></details></div></div></div>`}).join(''):`<p class="muted">${T(a.length?'noMatch':'noProj')}</p>`;
   renderHome(a)}
@@ -1453,16 +1481,16 @@ $('histPanel').onclick=e=>{const b=e.target.closest('[data-hres]');if(!b||!confi
   renderProjects();openProject(p.id)};
 $('projList').onclick=e=>{const o=e.target.dataset.open,d=e.target.dataset.del,rn=e.target.dataset.ren,cp=e.target.dataset.cp,fo=e.target.dataset.fo,hi=e.target.dataset.hi;
   if(cp){const a=loadProjects(),p=a.find(x=>x.id===cp);if(!p)return;const n={...JSON.parse(JSON.stringify(p)),id:Date.now().toString(36),name:((p.name||T('pattern'))+' ('+T('copySuf')+')').slice(0,40),date:Date.now(),hist:[]};
-    a.unshift(n);while(a.length&&!storeProjects(a.slice(0,30)))a.pop();renderProjects();return}
+    a.unshift(n);if(!storeProjects(a)){alert(T('saveFull'));return}renderProjects();return}
   if(fo){const a=loadProjects(),p=a.find(x=>x.id===fo);if(!p)return;const v=prompt(T('folderQ'),p.folder||'');if(v===null)return;p.folder=v.trim().slice(0,30);storeProjects(a);renderProjects();return}
   if(hi){const p=loadProjects().find(x=>x.id===hi),hp=$('histPanel');if(!p)return;hp.hidden=false;
-    hp.innerHTML=`<b>${esc(p.name)||T('histB')}</b>`+((p.hist||[]).length?(p.hist||[]).map((v,k)=>`<div class="row" style="margin-top:6px"><span>${new Date(v.date).toLocaleString(L,{dateStyle:'short',timeStyle:'short'})} · ${v.cols} × ${v.rows}</span><button data-hres="${hi}" data-k="${k}">${T('histRes')}</button></div>`).reverse().join(''):`<p class="muted">${T('histNone')}</p>`);return}
+    hp.innerHTML=`<b>${esc(p.name)||T('histB')}</b>`+((p.hist||[]).length?(p.hist||[]).map((v,k)=>`<div class="row" style="margin-top:6px"><span>${new Date(v.date).toLocaleString(L,{dateStyle:'short',timeStyle:'short'})} · ${v.cols} × ${v.rows}</span><button data-hres="${hi}" data-k="${k}">${T('histRes')}</button></div>`).reverse().join(''):`<p class="muted">${T('histNone')}</p>`);hp.scrollIntoView({behavior:'smooth',block:'center'});return}
   if(rn){const a=loadProjects(),p=a.find(x=>x.id===rn);if(!p)return;const v=prompt(T('nameQ'),p.name||'');if(v===null)return;p.name=v.trim().slice(0,40);if(rn===curId){curName=p.name;nameUI()}storeProjects(a);renderProjects();return}
   if(d){if(confirm(T('delQ'))){storeProjects(loadProjects().filter(x=>x.id!==d));if(d===curId)curId=null;renderProjects()}return}
   if(o)openProject(o)};
 function openProject(o){let p=loadProjects().find(x=>x.id===o);if(!p)return;p=migrate(p);curId=p.id;curName=p.name||'';src=null;full=null;img=null;hist=[];fut=[];selR=null;$('undo').disabled=true;$('redo').disabled=true;
   grid={cols:p.cols,rows:p.rows,stitch:p.stitch,cells:Int16Array.from(p.cells),pal:p.pal,db:p.db||[],lock:p.lock||[],bd:p.bd||[],cur:p.cur||0,jt:p.jt||'',notes:p.notes||'',done:p.done||[]};asOpen=false;if(JT[grid.jt])v3.model=JT[grid.jt].m;st.stitch=p.stitch;sel=0;
-  $('cutCard').hidden=true;$('setCard').hidden=true;$('app').hidden=false;$('out').hidden=true;$('outHint').hidden=true;$('flipBar').hidden=true;go('studio');fitZoom();renderAll();$('saveState').textContent=''}
+  $('cutCard').hidden=true;$('setCard').hidden=true;$('app').hidden=false;$('out').hidden=true;$('outHint').hidden=true;$('flipBar').hidden=true;go('studio');fitZoom();setTool('tap');renderAll();$('saveState').textContent=''}
 function shareJSON(o,name){const bl=new Blob([JSON.stringify(o)],{type:'application/json'}),f=new File([bl],name,{type:'application/json'});
   if(!isAndroid&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(()=>{});return}
   const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=name;a.click()}
@@ -1471,10 +1499,10 @@ $('stExp').onclick=()=>shareJSON({miyuki:1,version:PV,stock},'miyuki-stok.json')
 // Yedek dosyası: projeler eklenir (aynı kimlik güncellenir); stok varsa ve kullanıcı onaylarsa telefondaki stoğun yerine geçer
 async function importFile(e){const f=e.target.files[0];e.target.value='';if(!f)return;
   try{const j=JSON.parse(await f.text()),inc=(j.projects||[]).filter(p=>p&&p.id&&p.cells&&p.pal&&p.cols&&p.rows&&(p.stitch==='brick'||p.stitch==='peyote'||p.stitch==='loom')).map(migrate);
-    if(inc.length){const ids=new Set(inc.map(p=>p.id));storeProjects(inc.concat(loadProjects().filter(x=>!ids.has(x.id))).slice(0,30));renderProjects()}
+    if(inc.length){const ids=new Set(inc.map(p=>p.id));if(!storeProjects(inc.concat(loadProjects().filter(x=>!ids.has(x.id)))))alert(T('saveFull'));renderProjects()}
     const s2=j.stock;if(s2&&s2.items&&typeof s2.items==='object'&&confirm(T('stImpQ'))){stock.items={};for(const k in s2.items){const v=Math.round(+s2.items[k]);if(/^DB-\d{4}/.test(k)&&v>=0)stock.items[k]=v}
       stock.res=s2.res&&typeof s2.res==='object'?s2.res:{};stock.log=Array.isArray(s2.log)?s2.log.slice(0,200):[];saveStock();renderStock();renderNeed()}}catch(err){alert(T('impErr'))}}
-$('bkImp').onchange=importFile;$('stImp').onchange=importFile;
+$('bkImp').onchange=importFile;$('bkExp2').onclick=()=>$('bkExp').click();$('stImp').onchange=importFile;
 $('save').onclick=()=>doSave(true);
 $('print').onclick=()=>{$('pdfOpts').hidden=!$('pdfOpts').hidden};
 const pdfO={col:'color',paper:'A4',k:2.5};
@@ -1529,9 +1557,9 @@ const wide=matchMedia('(min-width:1000px)');
 function showTab(id){[...$('ptabs').children].forEach(b=>b.setAttribute('aria-selected',b.dataset.p===id));
   document.querySelectorAll('#app .panel').forEach(p=>{const on=p.id===id;p.hidden=!on;p.querySelectorAll('details[id]').forEach(d=>{if(d.open!==on&&d.id!=='rowsBox')d.open=on})});
   $('sheetT').textContent=id?$('ptabs').querySelector(`[data-p="${id}"]`).textContent:'';
-  const sh=!!id&&!wide.matches&&document.body.dataset.v==='studio';document.body.classList.toggle('sheet',sh);$('sheetBg').hidden=!sh;v3Req()}
-$('ptabs').onclick=e=>{const b=e.target.closest('[data-p]');if(b)showTab(!wide.matches&&b.getAttribute('aria-selected')==='true'?null:b.dataset.p)};
-$('sheetX').onclick=$('sheetBg').onclick=()=>showTab(wide.matches?'palCard':null);
+  const sh=!!id&&!wide.matches&&document.body.dataset.v==='studio';if(sh&&!document.body.classList.contains('sheet'))history.pushState({sheet:1},'',location.hash);document.body.classList.toggle('sheet',sh);$('sheetBg').hidden=!sh;v3Req()}
+$('ptabs').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;if(!wide.matches&&b.getAttribute('aria-selected')==='true')$('sheetX').click();else showTab(b.dataset.p)};
+$('sheetX').onclick=$('sheetBg').onclick=()=>{if(history.state&&history.state.sheet)history.back();else showTab(wide.matches?'palCard':null)};
 wide.addEventListener('change',()=>showTab(wide.matches?'palCard':null));
 $('exportB').onclick=()=>showTab('saveCard');
 $('saveNow').onclick=()=>{if(!grid)return;clearTimeout(saveT);saveProj();toast(T('savedT'))};
@@ -1543,12 +1571,13 @@ const VIEWS={home:'vHome',studio:'vStudio',asst:'vStudio',proj:'vProj',cat:'vCat
 function view(v){if(!VIEWS[v])v='home';const was=document.body.dataset.v;document.body.dataset.v=v;
   document.querySelectorAll('.screen').forEach(s=>s.hidden=s.id!==VIEWS[v]);
   $('nav').querySelectorAll('[data-go]').forEach(b=>b.setAttribute('aria-current',b.dataset.go===v?'page':'false'));
-  if(v==='cat')$('catBox').open=true;if(v==='stock')$('stockBox').open=true;if(v==='proj')$('projBox').open=true;if(v==='home')renderHome();
-  $('stEmpty').hidden=!$('app').hidden;
+  $('catPick').hidden=true;if(v==='cat')$('catBox').open=true;if(v==='stock')$('stockBox').open=true;if(v==='proj')$('projBox').open=true;if(v==='home')renderHome();
+  $('stEmpty').hidden=!$('app').hidden;$('vStudio').classList.toggle('noproj',$('app').hidden);
   if(v==='asst'&&grid)showTab('asstCard');else if(was==='asst'||v!=='studio')showTab(wide.matches?'palCard':null);
   if(was!==v)scrollTo(0,0)}
 function go(v){view(v);if(location.hash.slice(1)!==v)history.pushState(null,'','#'+v)}
-addEventListener('popstate',()=>view(location.hash.slice(1)));
+addEventListener('offline',()=>toast(T('offline')));
+addEventListener('popstate',()=>{if(document.body.classList.contains('sheet')&&document.body.dataset.v==='studio'){showTab(null);return}view(location.hash.slice(1))});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const k=b.dataset.go;
   if(k==='new'){go('home');$('blankForm').hidden=false;$('blankForm').scrollIntoView({behavior:'smooth',block:'center'})}else go(k)});
 $('notes').oninput=e=>{if(grid){grid.notes=e.target.value;autosave()}};
@@ -1600,19 +1629,22 @@ function doSave(share){if(!grid)return;
   console.assert(famOf([0,0,0])==='black'&&famOf([255,255,255])==='white'&&famOf([200,30,45])==='red'&&famOf([30,80,180])==='blue'&&famOf([120,70,40])==='brown'&&dbNum('DB-0243')==='243'&&dbNum('db 22l')==='22L'&&dbNum('DB-0384-1')==='384-1','katalog hatalı');
   console.assert(nbrs(1,1,3,3,true).length===6&&nbrs(0,0,3,3,true).length===2&&nbrs(1,1,3,3,'loom').length===4,'komşu hatalı')})();
 // Ana sayfa: son projeler, hazır tasarımlar (gerçek şablon üreticisiyle), hızlı erişim
-const PRESETS=[['heart','bracelet','pHeart'],['star','earring','pStar'],['text','bracelet','pName'],['circle','pendant','pCircle']];
-function miniPat(c,s){const cols=s==='text'?22:13,rows=s==='text'?11:11,cells=shapeCells(s,cols,rows,'brick','Aa'),x=c.getContext('2d'),b=BEAD.brick,
-  k=Math.min(c.width/((cols+.5)*b.w),c.height/(rows*b.h))*.86,w=b.w*k,h=b.h*k,ox=(c.width-(cols+.5)*w)/2,oy=(c.height-rows*h)/2;x.clearRect(0,0,c.width,c.height);
-  cells.forEach((p,i)=>{const r=Math.floor(i/cols),q=i%cols;x.fillStyle=p<0?'rgba(140,110,80,.13)':hex(DEFPAL[p]);x.beginPath();x.ellipse(ox+(q+.5+(r%2?.5:0))*w,oy+(r+.5)*h,w*.45,h*.43,0,0,7);x.fill()})}
+// [şekil, takı türü, ad, iç renk (DEFPAL sırası)]
+const PRESETS=[['heart','pendant','pHeart',2],['star','earring','pStar',3],['text','bracelet','pName',-1],['circle','tassel','pCircle',4]];let presetFill=-1;
+// Önizleme oluşacak şablonun kendisi: aynı takı ölçüsü, aynı şekil, aynı renk. Uzun takı yatay çizilir.
+function miniPat(c,[s,jt,,fill]){const[cols,rows]=jtDims(jt,'brick'),cells=shapeCells(s,cols,rows,'brick','Ada',fill),x=c.getContext('2d'),b=BEAD.brick,tr=rows*b.h>cols*b.w*3,
+  W=tr?rows*b.h:(cols+.5)*b.w,H=tr?(cols+.5)*b.w:rows*b.h,k=Math.min(c.width/W,c.height/H)*.9,ox=(c.width-W*k)/2,oy=(c.height-H*k)/2;x.clearRect(0,0,c.width,c.height);
+  cells.forEach((p,i)=>{const r=Math.floor(i/cols),q=i%cols,u=(q+.5+(r%2?.5:0))*b.w*k,v=(r+.5)*b.h*k;x.fillStyle=p<0?'rgba(140,110,80,.13)':hex(DEFPAL[p]);x.beginPath();
+    if(tr)x.ellipse(ox+v,oy+H*k-u,b.h*k*.43,b.w*k*.45,0,0,7);else x.ellipse(ox+u,oy+v,b.w*k*.45,b.h*k*.43,0,0,7);x.fill()})}
 function renderHome(a=loadProjects()){$('fpD').textContent=['st1','st2','st3'].map(k=>T(k)).join(' · ');
   $('recent').innerHTML=a.slice(0,8).map(p=>`<button class="rc" data-open="${p.id}"><img src="${p.thumb}" alt=""><b>${esc(p.name)||T('untitled')}</b><small>${new Date(p.date).toLocaleDateString(L)}</small></button>`).join('');
   $('recent').hidden=$('recentHead').hidden=!a.length;
   $('qProj').textContent=T('qProj',a.length);$('qStock').textContent=T('qStock',Object.keys(stock.items).length);$('qAsst').textContent=T('qAsst');$('qCat').textContent=T('qCat',DB?DB.length:1192);
   if(renderHome.l!==L){renderHome.l=L;$('presets').innerHTML=PRESETS.map(([s,j,k],i)=>`<button class="pre" data-i="${i}"><canvas width="160" height="110"></canvas><b>${T(k)}</b><small>${jtName(j)}</small></button>`).join('');
-    $('presets').querySelectorAll('canvas').forEach((c,i)=>miniPat(c,PRESETS[i][0]))}}
+    $('presets').querySelectorAll('canvas').forEach((c,i)=>miniPat(c,PRESETS[i]))}}
 $('recent').onclick=e=>{const b=e.target.closest('[data-open]');if(b)openProject(b.dataset.open)};
-$('presets').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const[s,j]=PRESETS[+b.dataset.i];$('jtype').value=j;$('jtype').onchange();$('shape').value=s;$('shape').onchange();
-  if(s==='text'){$('blankForm').hidden=false;$('blankForm').scrollIntoView({behavior:'smooth',block:'center'});$('shapeTxt').focus();return}$('blankGo').click();const w=$('wrap');w.scrollTop=(w.scrollHeight-w.clientHeight)/2};// uzun takıda şekil ortada: görünsün
+$('presets').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const[s,j,,f]=PRESETS[+b.dataset.i];$('jtype').value=j;$('jtype').onchange();$('shape').value=s;$('shape').onchange();
+  if(s==='text'){$('blankForm').hidden=false;$('blankForm').scrollIntoView({behavior:'smooth',block:'center'});$('shapeTxt').focus();return}presetFill=f;try{$('blankGo').click()}finally{presetFill=-1}const w=$('wrap');w.scrollTop=(w.scrollHeight-w.clientHeight)/2};// uzun takıda şekil ortada: görünsün
 {const ap=v=>{if(v)document.documentElement.dataset.theme=v;else delete document.documentElement.dataset.theme;document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()};
  let v='';try{v=localStorage.getItem('theme')||''}catch(e){}$('theme').value=v;ap(v);$('theme').onchange=e=>{try{localStorage.setItem('theme',e.target.value)}catch(_){}ap(e.target.value)}}
 initLang();renderProjects();fillJt($('jtype'),'bracelet');$('jtype').onchange();bstPic();
