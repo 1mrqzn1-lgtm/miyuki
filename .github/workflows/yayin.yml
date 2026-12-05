@@ -26,7 +26,8 @@ jobs:
           python3 -m http.server 8800 --bind 127.0.0.1 >/dev/null 2>&1 &
           sleep 2
           for TRY in 1 2; do
-            google-chrome --headless=new --no-sandbox --disable-gpu --no-first-run --user-data-dir=/tmp/prof$TRY \
+            # testler Türkçe yazıları da kontrol eder: tarayıcı Türkçe açılmalı
+            LANGUAGE=tr LANG=tr_TR.UTF-8 google-chrome --lang=tr-TR --accept-lang=tr-TR,tr --headless=new --no-sandbox --disable-gpu --no-first-run --user-data-dir=/tmp/prof$TRY \
               --virtual-time-budget=600000 --window-size=390,844 \
               --dump-dom "http://127.0.0.1:8800/tests/index.html?full=1" > /tmp/out.html 2>/dev/null || true
             grep -q 'data-done=' /tmp/out.html && break
