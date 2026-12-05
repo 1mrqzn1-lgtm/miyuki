@@ -30,6 +30,9 @@ async function run(){const w=document.getElementById('f').contentWindow,$=id=>w.
     ok('Eğitimde 5 kaynak bağlantısı',w.document.querySelectorAll('#vLearn .src a').length===5);
     ok('Mobil alt menüde 5 öğe (dar ekranda Stok ve Üretim gizli, ana sayfada hızlı erişimde)',w.getComputedStyle(w.document.querySelector('.nav [data-go=stock]')).display==='none'||w.innerWidth>=1000);
     w.view('home');
+    // v41 tasarım: koyu araç panelleri, beyaz tuval, ana sayfa başlığı
+    {const cs=el=>w.getComputedStyle(el).backgroundColor;ok('Tasarım: stüdyo araç paneli ve üst çubuk koyu, tuval beyaz',cs($('rail'))==='rgb(41, 40, 43)'&&cs(w.document.querySelector('.stbar'))==='rgb(41, 40, 43)'&&cs($('wrap'))==='rgb(255, 255, 255)',cs($('rail'))+' / '+cs($('wrap')));
+     ok('Tasarım: ana sayfa başlığı "Hayal et. Tasarla. Üret."',w.document.querySelector('[data-i18n=heroH]').textContent===E("T('heroH')")&&E("T('heroH')").length>5)}
     // 2. PDF: dört teknik, geçici desenle (kayıtlı proje değişmez)
     w.__g0=E('grid');
     for(const s of E('STITCHES')){E(`grid={cols:6,rows:5,stitch:'${s}',cells:Int16Array.from({length:30},(_,i)=>i%7===3?-1:i%3),pal:[[200,40,60],[240,220,170],[60,90,150]],db:['DB-0010','',''],lock:[],done:[],bd:[],cur:0,jt:'',notes:''}`);
@@ -56,6 +59,8 @@ async function full(w,$,E){const ids=[];IDBW=w;
   ok('Sürüm kaydet',E('loadProjects()').find(p=>p.id===id).hist.length===h0+1);
   E('pushHist();grid.cells[1]=0;renderAll();clearTimeout(saveT);saveProj()');$('verList').querySelector('[data-vk]').click();await sleep(300);
   ok('Sürümden geri yükleme + Geri al',E('grid.cells[1]')!==0&&($('undo').click(),E('grid.cells[1]')===0));
+  w.go('proj');await sleep(200);w.document.querySelector(`[data-fav="${id}"]`).click();E('openProject('+JSON.stringify(id)+')');E('pushHist();grid.cells[2]=0;renderAll();clearTimeout(saveT);saveProj()');
+  ok('Favori: işaretleniyor, otomatik kayıtta kalıyor',E('loadProjects()').find(p=>p.id===id).fav===true);
   w.go('proj');await sleep(200);w.document.querySelector(`[data-del="${id}"]`).click();await until(async()=>!E('loadProjects()').some(p=>p.id===id)&&((await E("idbGet('trash')"))||[]).some(x=>x.p.id===id));
   const tr=(await E("idbGet('trash')"))||[];ok('Silinen proje Silinenler kutusunda',!E('loadProjects()').some(p=>p.id===id)&&tr.some(x=>x.p.id===id));
   w.go('set');await sleep(500);await until(()=>$('trList').querySelector('[data-tr]'));const tb=tr.find(x=>x.p.id===id);if(tb)$('trList').querySelector(`[data-tr="${tb.t}"]`).click();await until(()=>E('loadProjects()').some(p=>p.id===id));
