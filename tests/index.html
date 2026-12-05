@@ -1,6 +1,6 @@
 <!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Miyuki testleri</title>
 <style>body{font:15px system-ui;margin:20px}li.ok{color:#1d7a3a}li.no{color:#b3261e;font-weight:600}iframe{width:390px;height:700px;border:1px solid #ccc}</style>
-<h1>Miyuki uygulama testleri</h1><p>Bu sayfa verilere dokunmaz: yalnız hesapları ve ekranları kontrol eder.</p><ul id="r"></ul>
+<h1>Miyuki uygulama testleri</h1><p>Bu sayfa verilere dokunmaz (kayıtlı projeler değişmez): yalnız hesapları ve ekranları kontrol eder.</p><ul id="r"></ul>
 <iframe id="f" src="../index.html?test=1"></iframe>
 <script>
 const r=document.getElementById('r'),ok=(name,c,info)=>{const li=document.createElement('li');li.className=c?'ok':'no';li.textContent=(c?'GEÇTİ: ':'KALDI: ')+name+(c||!info?'':' '+info);r.append(li)};
@@ -15,6 +15,10 @@ document.getElementById('f').onload=()=>setTimeout(()=>{const w=document.getElem
     ok('IndexedDB açık',!!w.eval('IDB').db);
     ok('Araç açıklaması alanı var',!!$('toolHint'));
     ok('Sekme sayısı 5 (Renkler, 3D, Malzeme, Üretim, Ayarlar)',[...$('ptabs').children].filter(b=>!b.hidden).length===5);
+    ok('Dört teknik: Brick, Peyote, Loom, Kareleme',w.eval('STITCHES').join()==='brick,peyote,loom,square');
+    ok('Teknik menülerinde Kareleme var',['bst','stitch'].every(id=>$(id).querySelector('[data-v="square"]'))&&!!$('convSt').querySelector('[data-s="square"]'));
+    w.view('learn');ok('Kareleme eğitimi: 15 başlık, her birinde çizim',w.document.querySelectorAll('.lt').length===15&&[...w.document.querySelectorAll('.lt')].every(d=>d.querySelector('svg')));
+    ok('Eğitimde kaynak bağlantıları',w.document.querySelectorAll('#vLearn .src a').length===5);
     w.view('home');
   }catch(e){ok('Beklenmeyen hata',false,e.message)}
 },1500);
