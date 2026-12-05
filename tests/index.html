@@ -1,0 +1,21 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Miyuki testleri</title>
+<style>body{font:15px system-ui;margin:20px}li.ok{color:#1d7a3a}li.no{color:#b3261e;font-weight:600}iframe{width:390px;height:700px;border:1px solid #ccc}</style>
+<h1>Miyuki uygulama testleri</h1><p>Bu sayfa verilere dokunmaz: yalnız hesapları ve ekranları kontrol eder.</p><ul id="r"></ul>
+<iframe id="f" src="../index.html?test=1"></iframe>
+<script>
+const r=document.getElementById('r'),ok=(name,c,info)=>{const li=document.createElement('li');li.className=c?'ok':'no';li.textContent=(c?'GEÇTİ: ':'KALDI: ')+name+(c||!info?'':' '+info);r.append(li)};
+document.getElementById('f').onload=()=>setTimeout(()=>{const w=document.getElementById('f').contentWindow,$=id=>w.document.getElementById(id);
+  try{
+    // birim: uygulamanın kendi kontrolleri (hesap, gram, paket, stok, sürüm birleştirme, yüzey türü, satıcı bağlantısı...)
+    const f=w.selfTest();ok('Birim kontrolleri ('+f.length+' hata)',!f.length,f.join(', '));
+    // 9 dil: her metin 9 dilde var
+    const L=['tr','en','es','pt','fr','de','it','ru','ar'],miss=[];for(const k in w.eval('I18N').tr)for(const l of L)if(w.eval('I18N')[l][k]===undefined)miss.push(l+':'+k);ok('9 dilde metin eksiği yok',!miss.length,miss.slice(0,10).join(' '));
+    // entegrasyon: her ekran açılır, hata vermez
+    for(const v of ['home','proj','cat','stock','set'])ok('Ekran açılıyor: '+v,(w.view(v),w.document.body.dataset.v===v));
+    ok('IndexedDB açık',!!w.eval('IDB').db);
+    ok('Araç açıklaması alanı var',!!$('toolHint'));
+    ok('Sekme sayısı 5 (Renkler, 3D, Malzeme, Üretim, Ayarlar)',[...$('ptabs').children].filter(b=>!b.hidden).length===5);
+    w.view('home');
+  }catch(e){ok('Beklenmeyen hata',false,e.message)}
+},1500);
+</script></html>
