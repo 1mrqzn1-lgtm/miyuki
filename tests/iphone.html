@@ -1,0 +1,41 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>iPhone kontrolü</title>
+<style>body{font:16px -apple-system,system-ui;margin:16px;padding-bottom:env(safe-area-inset-bottom);color:#2f2e33;background:#f8f4ed}h1{font-size:1.3rem}
+.env div{padding:6px 0;border-bottom:1px solid #e6dccd}.y{color:#1d7a3a}.n{color:#b3261e}
+label{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #e6dccd}input{width:22px;height:22px;flex:none;margin-top:2px}
+button{font:inherit;padding:12px 18px;border-radius:999px;border:0;background:#2f2e33;color:#fff;margin:14px 6px 0 0}small{color:#776d65}</style>
+<h1>iPhone kontrol listesi</h1>
+<p><small>Bu sayfa projelere dokunmaz. Önce Safari'de, sonra ana ekrana eklenmiş uygulamada açıp maddeleri tek tek dene, olanları işaretle. Bitince "Sonucu gönder" ile bana yolla.</small></p>
+<h2>Telefonun otomatik raporu</h2><div class="env" id="env"></div>
+<h2>El ile denenecekler</h2><div id="list"></div>
+<button id="send">Sonucu gönder</button><button id="clear" style="background:#776d65">Sıfırla</button>
+<script>
+const K='miyuki-iphone-test',st=JSON.parse(localStorage.getItem(K)||'{}');
+const L=['Safari\'de aç: ana sayfa düzgün görünüyor, alt menüde 5 öğe var (Ana sayfa, Stüdyo, Projeler, Renkler, Ayarlar).',
+ 'Paylaş > Ana Ekrana Ekle; uygulamayı ana ekrandan aç: tam ekran açılıyor, üstte Safari çubuğu yok.',
+ 'Stüdyo: parmakla boya ve Dokun aracı doğru boncuğu boyuyor; iki parmakla kaydırma ve yakınlaştırma çalışıyor.',
+ 'Alttaki araç çubuğu kayıyor; Renkler / 3D / Malzeme / Üretim / Ayarlar alttan açılıyor ve X ile kapanıyor.',
+ 'Malzeme sekmesinde bir sayı kutusuna dokun: klavye açılınca kutu görünür kalıyor, klavye kapanınca ekran yerine dönüyor.',
+ 'Dışa aktar > Şablonu galeriye kaydet: paylaş menüsü açılıyor, "Resmi Kaydet" ile Fotoğraflar\'a gidiyor.',
+ 'Dışa aktar > Yazdır / PDF > PDF oluştur: yazdırma ekranı açılıyor, PDF olarak paylaşılabiliyor; sayfalar okunaklı.',
+ '3D sekmesi: parmakla çevirme ve iki parmakla yakınlaştırma çalışıyor; renkler desenle aynı.',
+ 'Kareleme bir tasarımda Üretim > Üretime başla: "Adım tamam" ve "Önceki adım" çalışıyor; şablonda sıradaki boncuk altın çerçeveli.',
+ 'Uygulamayı tamamen kapat (alttan yukarı kaydırıp at), tekrar aç: projeler ve kaldığın adım yerinde.',
+ 'Ayarlar > Yedekle: paylaş menüsü açılıyor, dosya Dosyalar\'a kaydedilebiliyor; Yedekten yükle ile geri yüklenebiliyor.',
+ 'Uçak modunu aç, uygulamayı aç: internet yokken de açılıyor ve projeler görünüyor.'];
+const list=document.getElementById('list');list.innerHTML=L.map((t,i)=>`<label><input type="checkbox" data-i="${i}" ${st[i]?'checked':''}><span>${i+1}. ${t}</span></label>`).join('');
+list.onchange=e=>{st[e.target.dataset.i]=e.target.checked;localStorage.setItem(K,JSON.stringify(st))};
+const env=[];const row=(n,v,good)=>env.push(`<div class="${good===undefined?'':good?'y':'n'}">${n}: <b>${v}</b></div>`);
+(async()=>{const ua=navigator.userAgent,ios=/iPhone|iPad/.test(ua);row('Cihaz',ios?'iPhone/iPad':'iPhone değil',ios);
+  const sa=navigator.standalone||matchMedia('(display-mode: standalone)').matches;row('Ana ekrandan açıldı',sa?'evet':'hayır (Safari)');
+  // uygulamanın veritabanını açmıyoruz (boş sürüm oluşturup bozmasın); yalnız varlığına bakılır
+  let idb=typeof indexedDB!=='undefined',has='bilinmiyor';try{if(indexedDB.databases)has=(await indexedDB.databases()).some(d=>d.name==='miyuki')?'var':'henüz yok'}catch(e){}row('IndexedDB (büyük kayıt yeri)',idb?'destekleniyor, uygulama kaydı: '+has:'yok',idb);
+  let per='bilinmiyor';try{per=navigator.storage&&navigator.storage.persisted?(await navigator.storage.persisted()?'kalıcı':'kalıcı değil'):'desteklenmiyor'}catch(e){}row('Kayıtların kalıcılığı',per);
+  let pr=0;try{pr=JSON.parse(localStorage.getItem('miyuki-projects')||'[]').length}catch(e){}row('Bu tarayıcıdaki proje sayısı',pr);
+  const f=new File(['x'],'a.png',{type:'image/png'});row('Galeriye/dosyaya paylaşma',navigator.canShare&&navigator.canShare({files:[f]})?'var':'yok',!!(navigator.canShare&&navigator.canShare({files:[f]})));
+  row('Çevrimdışı çalışan (service worker)',navigator.serviceWorker&&navigator.serviceWorker.controller?'etkin':'etkin değil (önce uygulamayı bir kez aç)',!!(navigator.serviceWorker&&navigator.serviceWorker.controller));
+  row('Ekran',innerWidth+' × '+innerHeight);row('Tarayıcı',ua.replace(/^Mozilla\/5.0 /,''));
+  document.getElementById('env').innerHTML=env.join('')})();
+document.getElementById('send').onclick=()=>{const txt='Miyuki iPhone kontrolü\n'+document.getElementById('env').innerText+'\n'+L.map((t,i)=>(st[i]?'[x] ':'[ ] ')+(i+1)+'. '+t.split(':')[0]).join('\n');
+  if(navigator.share)navigator.share({text:txt}).catch(()=>{});else navigator.clipboard&&navigator.clipboard.writeText(txt).then(()=>alert('Kopyalandı'))};
+document.getElementById('clear').onclick=()=>{localStorage.removeItem(K);location.reload()};
+</script></html>

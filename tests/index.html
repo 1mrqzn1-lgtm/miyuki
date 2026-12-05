@@ -1,25 +1,72 @@
 <!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Miyuki testleri</title>
-<style>body{font:15px system-ui;margin:20px}li.ok{color:#1d7a3a}li.no{color:#b3261e;font-weight:600}iframe{width:390px;height:700px;border:1px solid #ccc}</style>
-<h1>Miyuki uygulama testleri</h1><p>Bu sayfa verilere dokunmaz (kayıtlı projeler değişmez): yalnız hesapları ve ekranları kontrol eder.</p><ul id="r"></ul>
+<style>body{font:15px system-ui;margin:20px}li.ok{color:#1d7a3a}li.no{color:#b3261e;font-weight:600}#sum{font-weight:700}iframe{width:390px;height:700px;border:1px solid #ccc}</style>
+<h1>Miyuki uygulama testleri</h1>
+<p>Normal açılışta bu sayfa kayıtlı projelere dokunmaz: hesapları, ekranları, 3D ve PDF çıktısını geçici örnek desenlerle kontrol eder.
+Veri testleri (otomatik kayıt, IndexedDB, sürüm, silme ve geri getirme, yedekten dönüş, hafıza dolu durumu, kareleme üretiminin baştan sona yürütülmesi) yalnız bilgisayarda <code>?full=1</code> ile ve <code>tools/yayin-oncesi.sh</code> içinde boş, geçici bir tarayıcı profilinde çalışır.
+iPhone için el ile kontrol listesi: <a href="iphone.html">iphone.html</a></p>
+<p id="sum">Çalışıyor...</p><ul id="r"></ul>
 <iframe id="f" src="../index.html?test=1"></iframe>
 <script>
-const r=document.getElementById('r'),ok=(name,c,info)=>{const li=document.createElement('li');li.className=c?'ok':'no';li.textContent=(c?'GEÇTİ: ':'KALDI: ')+name+(c||!info?'':' '+info);r.append(li)};
-document.getElementById('f').onload=()=>setTimeout(()=>{const w=document.getElementById('f').contentWindow,$=id=>w.document.getElementById(id);
+const r=document.getElementById('r'),sleep=ms=>new Promise(x=>setTimeout(x,ms));let pass=0,fail=0;
+const ok=(name,c,info)=>{const li=document.createElement('li');li.className=c?'ok':'no';li.textContent=(c?'GEÇTİ: ':'KALDI: ')+name+(c||!info?'':' ('+info+')');r.append(li);c?pass++:fail++};
+const until=async(fn,ms=8000)=>{const t0=Date.now();while(Date.now()-t0<ms){try{if(await fn())return true}catch(e){}await sleep(100)}return false};
+const FULL=/[?&]full=1/.test(location.search)&&['localhost','127.0.0.1'].includes(location.hostname);
+document.getElementById('f').onload=()=>setTimeout(run,1500);
+async function run(){const w=document.getElementById('f').contentWindow,$=id=>w.document.getElementById(id),E=s=>w.eval(s);
+  w.confirm=()=>true;w.alert=()=>{};w.print=()=>{};
   try{
-    // birim: uygulamanın kendi kontrolleri (hesap, gram, paket, stok, sürüm birleştirme, yüzey türü, satıcı bağlantısı...)
+    // 1. birim: uygulamanın kendi kontrolleri (hesap, gram/paket, stok, sürüm birleştirme, dört teknik geometrisi, kareleme adımları, 3D eşleşme...)
     const f=w.selfTest();ok('Birim kontrolleri ('+f.length+' hata)',!f.length,f.join(', '));
-    // 9 dil: her metin 9 dilde var
-    const L=['tr','en','es','pt','fr','de','it','ru','ar'],miss=[];for(const k in w.eval('I18N').tr)for(const l of L)if(w.eval('I18N')[l][k]===undefined)miss.push(l+':'+k);ok('9 dilde metin eksiği yok',!miss.length,miss.slice(0,10).join(' '));
-    // entegrasyon: her ekran açılır, hata vermez
-    for(const v of ['home','proj','cat','stock','set'])ok('Ekran açılıyor: '+v,(w.view(v),w.document.body.dataset.v===v));
-    ok('IndexedDB açık',!!w.eval('IDB').db);
+    const L=['tr','en','es','pt','fr','de','it','ru','ar'],I=E('I18N'),miss=[];for(const k in I.tr)for(const l of L)if(I[l][k]===undefined)miss.push(l+':'+k);ok('9 dilde metin eksiği yok',!miss.length,miss.slice(0,10).join(' '));
+    for(const v of['home','proj','cat','stock','set','learn'])ok('Ekran açılıyor: '+v,(w.view(v),w.document.body.dataset.v===v));
+    await w.idbReady;ok('IndexedDB açık',!!E('IDB').db);
     ok('Araç açıklaması alanı var',!!$('toolHint'));
-    ok('Sekme sayısı 5 (Renkler, 3D, Malzeme, Üretim, Ayarlar)',[...$('ptabs').children].filter(b=>!b.hidden).length===5);
-    ok('Dört teknik: Brick, Peyote, Loom, Kareleme',w.eval('STITCHES').join()==='brick,peyote,loom,square');
+    ok('Stüdyo sekmeleri 5 (Renkler, 3D, Malzeme, Üretim, Ayarlar)',[...$('ptabs').children].filter(b=>!b.hidden).length===5);
+    ok('Dört teknik: Brick, Peyote, Loom, Kareleme',E('STITCHES').join()==='brick,peyote,loom,square');
     ok('Teknik menülerinde Kareleme var',['bst','stitch'].every(id=>$(id).querySelector('[data-v="square"]'))&&!!$('convSt').querySelector('[data-s="square"]'));
     w.view('learn');ok('Kareleme eğitimi: 15 başlık, her birinde çizim',w.document.querySelectorAll('.lt').length===15&&[...w.document.querySelectorAll('.lt')].every(d=>d.querySelector('svg')));
-    ok('Eğitimde kaynak bağlantıları',w.document.querySelectorAll('#vLearn .src a').length===5);
+    ok('Eğitimde 5 kaynak bağlantısı',w.document.querySelectorAll('#vLearn .src a').length===5);
+    ok('Mobil alt menüde 5 öğe (dar ekranda Stok ve Üretim gizli, ana sayfada hızlı erişimde)',w.getComputedStyle(w.document.querySelector('.nav [data-go=stock]')).display==='none'||w.innerWidth>=1000);
     w.view('home');
-  }catch(e){ok('Beklenmeyen hata',false,e.message)}
-},1500);
+    // 2. PDF: dört teknik, geçici desenle (kayıtlı proje değişmez)
+    w.__g0=E('grid');
+    for(const s of E('STITCHES')){E(`grid={cols:6,rows:5,stitch:'${s}',cells:Int16Array.from({length:30},(_,i)=>i%7===3?-1:i%3),pal:[[200,40,60],[240,220,170],[60,90,150]],db:['DB-0010','',''],lock:[],done:[],bd:[],cur:0,jt:'',notes:''}`);
+      await w.makePDF();const pa=$('printArea'),tx=pa.textContent,pgs=pa.querySelectorAll('.pg').length,name=E('stName')(s),rowsN=(pa.querySelector('.rl').innerHTML.match(new RegExp('<b>('+E("T('row')")+'|'+E("T('col')")+') \\d+','g'))||[]).length;
+      const want=s==='peyote'?6:5,sq=s==='square';
+      ok('PDF '+name+': kapak, ızgara, sıra listesi, teknik adı',pgs>=3&&tx.includes(name)&&rowsN===want&&tx.includes('DB-0010'),`sayfa ${pgs}, liste ${rowsN}/${want}`);
+      ok('PDF '+name+(sq?': kareleme talimatı ve sıra yönleri var':': kareleme talimatı yok'),sq?tx.includes(E("T('sqInstrH')"))&&/→/.test(tx)&&/←/.test(tx)&&tx.includes(E("T('sqNotLoom')")):!tx.includes(E("T('sqInstrH')")));
+      w.document.body.classList.remove('pdf');pa.innerHTML=''}
+    E('grid=window.__g0');
+    if(FULL)await full(w,$,E);
+  }catch(e){ok('Beklenmeyen hata',false,e.message+' '+(e.stack||'').split('\n')[1])}
+  document.getElementById('sum').textContent=`SONUÇ: ${pass} geçti, ${fail} kaldı${FULL?' (veri testleri dahil)':''}`;document.body.dataset.done=fail?'fail':'pass'}
+// Veri testleri: yalnız ?full=1 ve yerel adreste; sonunda eklenen test projeleri silinir
+async function full(w,$,E){const ids=[];
+  w.go('home');await sleep(200);w.document.querySelector('#presets [data-i="1"]').click();await sleep(900);const id=E('curId')||(E('saveProj()'),E('curId'));ids.push(id);
+  E('pushHist();grid.cells[0]=0;renderAll();autosave()');await sleep(1000);
+  const lp=E('loadProjects()').find(p=>p.id===id),ip=(await E("idbGet('projects')")).a.find(p=>p.id===id),ls=JSON.parse(w.localStorage.getItem('miyuki-projects')).find(p=>p.id===id);
+  ok('Otomatik kayıt: localStorage ve IndexedDB aynı projeyi tutuyor',lp&&ip&&ls&&lp.cells[0]===0&&ip.cells[0]===0&&ls.cells[0]===0);
+  $('saveNow').click();await sleep(200);const h0=E('loadProjects()').find(p=>p.id===id).hist.length;$('verSave').click();await sleep(200);
+  ok('Sürüm kaydet',E('loadProjects()').find(p=>p.id===id).hist.length===h0+1);
+  E('pushHist();grid.cells[1]=0;renderAll();clearTimeout(saveT);saveProj()');$('verList').querySelector('[data-vk]').click();await sleep(300);
+  ok('Sürümden geri yükleme + Geri al',E('grid.cells[1]')!==0&&($('undo').click(),E('grid.cells[1]')===0));
+  w.go('proj');await sleep(200);w.document.querySelector(`[data-del="${id}"]`).click();await until(async()=>!E('loadProjects()').some(p=>p.id===id)&&((await E("idbGet('trash')"))||[]).some(x=>x.p.id===id));
+  const tr=(await E("idbGet('trash')"))||[];ok('Silinen proje Silinenler kutusunda',!E('loadProjects()').some(p=>p.id===id)&&tr.some(x=>x.p.id===id));
+  w.go('set');await sleep(500);await until(()=>$('trList').querySelector('[data-tr]'));const tb=tr.find(x=>x.p.id===id);if(tb)$('trList').querySelector(`[data-tr="${tb.t}"]`).click();await until(()=>E('loadProjects()').some(p=>p.id===id));
+  ok('Silinen proje geri getirildi',E('loadProjects()').some(p=>p.id===id));
+  await E('autoSnap()');const ks=(await E('idbKeys()')).map(String);ok('Günlük otomatik yedek var',ks.some(k=>k.startsWith('snap-')));
+  let c=0;w.confirm=()=>++c===1;const n0=E('loadProjects()').map(p=>p.id);await sleep(100);w.renderSafe();await until(()=>$('abList').querySelector('[data-snap]'));$('abList').querySelector('[data-snap]').click();await until(()=>c>=2,3000);w.confirm=()=>true;
+  ok('Otomatik yedekten dönüş hiçbir projeyi silmiyor',n0.every(i=>E('loadProjects()').some(p=>p.id===i)));
+  const si=w.Storage.prototype.setItem;w.Storage.prototype.setItem=function(k,v){if(k.startsWith('miyuki-projects'))throw new w.DOMException('dolu','QuotaExceededError');return si.call(this,k,v)};
+  const a=E('loadProjects()');a.find(p=>p.id===id).name='KOTA';const st=w.storeProjects(a);await sleep(300);w.Storage.prototype.setItem=si;E('PJ=null');await w.idbBoot();
+  ok('Hafıza dolu: tam kopya IndexedDB\'de, yeniden açılışta geri geliyor',st&&E('loadProjects()').find(p=>p.id===id).name==='KOTA');
+  // kareleme: küçük örnek desen, bütün üretim adımları
+  w.go('home');await sleep(200);$('blank').click();$('jtype').value='bracelet';$('jtype').onchange();w.document.querySelector('#bst [data-v="square"]').click();$('bw').value=7;$('bh').value=6;$('shape').value='';$('blankGo').click();await sleep(700);
+  E(`pushHist();const Z=[[0,0,1,1,1,0,0],[0,1,1,2,1,1,0],[1,1,2,2,2,1,1],[1,1,2,2,2,1,1],[0,1,1,-1,1,1,0],[0,0,1,1,1,0,-1]];grid.pal=[[240,230,210],[190,60,80],[50,80,140]];grid.cells=Int16Array.from(Z.flat(),v=>v===0?-1:v);renderAll();clearTimeout(saveT);saveProj()`);ids.push(E('curId'));
+  w.showTab('asstCard');await sleep(200);$('asStart').click();await sleep(200);let steps=0,txt=new Set();while(E('progOf(grid).p')<100&&steps<300){txt.add($('sqStepT').textContent);$('sqNext').click();steps++}
+  const pr=E('progOf(grid)');ok(`Kareleme üretimi baştan sona (${steps} adım, ${pr.t} boncuk)`,pr.p===100&&steps>pr.t&&[...txt].some(x=>x.startsWith('Artırma'))&&[...txt].some(x=>x.includes('azaltma')));
+  $('sqPrev').click();ok('Kareleme: önceki adıma dönüş',E('progOf(grid).p')<100);
+  E('clearTimeout(saveT);saveProj()');const kp=E('loadProjects()').find(p=>p.id===ids[1]);E('openProject('+JSON.stringify(ids[1])+')');ok('Kareleme: kaldığı yer kaydediliyor',kp.sk>=0&&E('grid.cur')===kp.cur&&E('grid.sk')===kp.sk);
+  // temizlik
+  w.storeProjects(E('loadProjects()').filter(p=>!ids.includes(p.id)));await E(`idbPut('trash',[])`);}
 </script></html>
