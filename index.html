@@ -1913,7 +1913,8 @@ async function makePDF(){if(!grid)return;await loadDB().catch(()=>{});const o={b
     h+=`<section class="pg rl"><h2>${T('rowsH')}</h2>${out.join('')}</section>`}
   if(grid.stitch==='square'){const sh=[];for(let r=0;r<grid.rows;r++){const x=sqSteps(grid,r).filter(s=>/inc|dec|skip/.test(s.t)||(s.t==='turn'&&s.n));if(x.length)sh.push(`<div><b>${T('row')} ${r+1}:</b> ${x.map(s=>esc(sqText(grid,r,s))).join(' ')}</div>`)}
     h+=`<section class="pg rl"><h2>${T('sqInstrH')}</h2><p><b>${T('square')}</b> · ${T('sqNotLoom')}</p><ol>${[4,5,6,7,8,9,10,12,13,14].map(i=>`<li><b>${esc(T('lt'+i))}:</b> ${esc(T('ld'+i))}</li>`).join('')}</ol>${sh.length?`<h2>${T('sqShapeH')}</h2>${sh.join('')}`:''}<p>${esc(T('sqPass'))}</p><p>${esc(T('sqNeedle'))}</p><p style="font-size:8pt">Beadworkers Guild (2011): Square Stitch; Shaping in Square Stitch · Tsubuzukan · Miyuki Beading</p></section>`}
-  const pa=$('printArea');pa.innerHTML=h;await Promise.all([...pa.querySelectorAll('img')].map(im=>im.decode().catch(()=>{})));
+  const pa=$('printArea');pa.innerHTML=h;// decode bazı tarayıcılarda gizli alanda hiç bitmiyor: en fazla 1,5 sn beklenir, yazdırma ekranı her durumda açılır
+  await Promise.all([...pa.querySelectorAll('img')].map(im=>Promise.race([im.decode().catch(()=>{}),new Promise(r=>setTimeout(r,1500))])));
   let ps=$('pgSize');if(!ps){ps=document.createElement('style');ps.id='pgSize';document.head.append(ps)}ps.textContent=`@page{size:${pdfO.paper} portrait;margin:10mm}`;
   document.body.classList.add('pdf');window.print()}
 addEventListener('afterprint',()=>{document.body.classList.remove('pdf');$('printArea').innerHTML=''});
