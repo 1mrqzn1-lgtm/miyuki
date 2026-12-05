@@ -1,0 +1,51 @@
+# Test ve yayın: main'e her yüklemede testler çalışır; biri bile kalırsa site GÜNCELLENMEZ (eski sürüm yayında kalır).
+# Testler tools/yayin-oncesi.sh ile aynı: sözdizimi + tests/index.html?full=1 (boş, geçici tarayıcı profili).
+name: Test ve yayin
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Testler
+        run: |
+          awk '/<script>/{f=1;next}/<\/script>/{f=0}f' index.html > /tmp/app.js
+          node --check /tmp/app.js
+          node --check sw.js
+          echo "GECTI: sozdizimi"
+          python3 -m http.server 8800 --bind 127.0.0.1 >/dev/null 2>&1 &
+          sleep 2
+          for TRY in 1 2; do
+            google-chrome --headless=new --no-sandbox --disable-gpu --no-first-run --user-data-dir=/tmp/prof$TRY \
+              --virtual-time-budget=600000 --window-size=390,844 \
+              --dump-dom "http://127.0.0.1:8800/tests/index.html?full=1" > /tmp/out.html 2>/dev/null || true
+            grep -q 'data-done=' /tmp/out.html && break
+            echo "Test sayfasi bitmedi, yeniden deneniyor ($TRY)"
+          done
+          grep -o '<li class="[a-z]*">[^<]*' /tmp/out.html | sed 's/<li class="[a-z]*">//'
+          grep -o 'SONUÇ: [0-9][^<]*' /tmp/out.html || echo "SONUC YOK: test sayfasi bitmedi"
+          grep -q 'data-done="pass"' /tmp/out.html
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - id: d
+        uses: actions/deploy-pages@v4
