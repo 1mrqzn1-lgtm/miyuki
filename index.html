@@ -241,6 +241,58 @@ body[data-v=asst] .rail,body[data-v=asst] #ptabs,body[data-v=asst] .palstrip,bod
 .hhead{padding-bottom:14px;border-bottom:1px solid transparent;border-image:linear-gradient(90deg,var(--gold),transparent 70%) 1}
 .brand h1{font-size:1.65rem;letter-spacing:.01em}.tagl{margin:4px 0 0;font:italic 400 .86rem Lora,Georgia,serif;color:var(--mut)}
 .brand .mono{width:52px;height:52px}
+
+/* v41 ATELIER YASMIN - LUXURY CREATIVE STUDIO. Yalnız görünüm katmanı: işlev kodu ve düğme bağlantıları aynı.
+   Açık tema: fildişi zemin, antrasit yazı; altın yalnız vurguda. Koyu tema eski kurallarda (daha özgül seçici) aynen kalır. */
+:root{--bg:#F5F0E7;--card:#FFFFFF;--soft:#EFE8DC;--line:#DDD0BF;--sand:#D9CBB9;--fg:#29282B;--mut:#6B635C;--acc:#29282B;--onacc:#F5F0E7;--gold:#7D6139;--champ:#B99A68;--goldl:#EADFCB;--rose:#94676B;--rosel:#F2E7E6;--sh:0 1px 2px #29282B0a,0 8px 24px #29282B0d;--r:16px}
+/* altın yazı açık zeminde koyu tonla (#7D6139, okunurluk 5:1); şampanya #B99A68 koyu panelde ve ince vurguda */
+h1{font-weight:500;font-size:1.75rem;letter-spacing:-.005em}
+h2{font-weight:500}
+button,.btn{border-radius:12px}
+.primary{box-shadow:0 1px 2px #29282B26}
+.seg{border-radius:14px}.seg button{border-radius:10px}
+.card{border-radius:var(--r)}
+.eyebrow{letter-spacing:.2em;font-size:.68rem}
+input[type=range]{accent-color:var(--champ)}
+/* menü */
+.nav button[aria-current=page] svg{color:var(--gold)}
+@media (min-width:1000px){.nav button{border-radius:10px}.nav button[aria-current=page]{background:var(--soft);box-shadow:inset 2px 0 0 var(--champ)}}
+/* ana sayfa */
+.hhead{border-image:none;border-bottom:1px solid var(--line)}
+.welcome{background:var(--card);padding:30px 24px 24px}
+.welcome .eyebrow{margin-bottom:8px}
+.welcome h2{font-size:clamp(1.9rem,6vw,2.6rem);font-weight:500;line-height:1.08;letter-spacing:-.01em;margin:0 0 8px}
+.act{border-radius:14px}.act .ai{border-radius:12px}
+.act:not(.main){background:var(--card)}
+.sechead h2{font-size:1.25rem}
+.pre,.rc,.qk,.pc{border-radius:14px;box-shadow:none}
+@media (hover:hover){.pre:hover,.rc:hover,.qk:hover,.pc:hover{box-shadow:var(--sh)}}
+.pthumb{background:var(--soft)}
+.tag{background:var(--soft);border:1px solid var(--line);color:var(--fg)}
+.pfav{width:38px;height:38px;min-height:38px;padding:0;font-size:1.1rem;color:var(--mut)}.pfav[aria-pressed=true]{color:var(--champ);border-color:var(--champ)}
+/* katalog: gerçek boncuk rengi kartta, tema rengi yalnız çerçevede */
+.dbsw{background:var(--card);border-radius:12px}.dbsw .dot{border-radius:8px}
+/* STÜDYO: açık çalışma alanı, koyu araç panelleri. Koyu panellerde değişkenler yeniden tanımlanır, içindeki bütün düğme ve alanlar kendiliğinden koyulaşır. */
+.stbar,.rail,.side,.bpanel{--card:#343337;--soft:#3C3B40;--line:#4B494F;--fg:#F5F0E7;--mut:#B8AFA5;--acc:#B99A68;--onacc:#29282B;--gold:#C9AD7E;--goldl:#4A4232;--rose:#D3AEB0;--rosel:#43393C;--sh:none;color-scheme:dark;color:var(--fg)}
+.stbar{background:#29282B;border-bottom:0;-webkit-backdrop-filter:none;backdrop-filter:none;margin:calc(-16px - env(safe-area-inset-top,0px)) -16px 12px;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px}
+.stbar .ib{background:transparent;border-color:transparent}
+@media (hover:hover){.stbar .ib:hover{border-color:var(--line)}}
+.stbar .primary{background:var(--champ)!important;border-color:var(--champ)!important;color:#29282B!important}
+.rail{background:#29282B;border-top-color:#29282B}
+.rail button{color:var(--mut)}.rail button[aria-pressed=true]{background:var(--champ);color:#29282B}
+.side .seg button[aria-pressed=true],.bpanel .seg button[aria-pressed=true]{background:#F5F0E7;color:#29282B}
+.side .card{background:var(--card);border-color:var(--line);box-shadow:none}
+.bpanel{background:#29282B;border-radius:14px;padding:4px 8px 10px;margin-top:10px}
+.bpanel .psw[aria-pressed=true]{outline-color:var(--champ)}
+#wrap{background:#FFFFFF;border-radius:14px;box-shadow:none}
+.ctx>div{background:var(--card)}
+@media (max-width:999px){body.sheet #sheet{background:#29282B}body.sheet #sheet .shead{background:#29282B}body.sheet #sheet .panel{background:none}}
+@media (min-width:1000px){
+  .stbar{margin:-28px -32px 18px;padding:10px 24px}
+  .rail{background:#29282B;border:0;border-radius:16px}
+  .side{background:#29282B;border-radius:18px;padding:12px}.side>*{flex-shrink:0}/* sekmeler ezilip panelin altında kalmasın */
+  .side .ptabs button{min-height:36px;padding:6px 12px;font-size:.84rem}
+}
 </style>
 </head>
 <body data-v="home">
@@ -250,7 +302,7 @@ body[data-v=asst] .rail,body[data-v=asst] #ptabs,body[data-v=asst] .palstrip,bod
     <header class="hhead"><div class="brand"><svg class="mono" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="mg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ecd7a4"/><stop offset=".55" stop-color="#bf9a57"/><stop offset="1" stop-color="#8c6a33"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="14" fill="#2b2727"/><rect x="3.5" y="3.5" width="41" height="41" rx="11.5" fill="none" stroke="url(#mg2)" stroke-width="1"/><text x="24" y="28.5" text-anchor="middle" font-family="Lora,Georgia,serif" font-style="italic" font-size="18" fill="url(#mg2)">AY</text><g fill="url(#mg2)"><rect x="14.5" y="34" width="5" height="3.4" rx="1.2"/><rect x="21.5" y="34" width="5" height="3.4" rx="1.2"/><rect x="28.5" y="34" width="5" height="3.4" rx="1.2"/></g></svg><div><h1>Atelier Yasmin</h1><p class="eyebrow">Miyuki Studio</p><p class="tagl" data-i18n="tagline"></p></div></div><button id="install" class="primary" hidden data-i18n="install" style="margin-right:6px">Uygulamayı yükle</button></header>
     <div class="card welcome">
       <div id="heroArt" aria-hidden="true"></div>
-      <div class="wtext"><h2 data-i18n="newH">Yeni tasarım oluştur</h2><p class="muted" data-i18n="sub">Resim seç, Miyuki Delica şablonu çıksın</p></div>
+      <div class="wtext"><p class="eyebrow" data-i18n="newH">Yeni tasarım oluştur</p><h2 data-i18n="heroH">Hayal et. Tasarla. Üret.</h2><p class="muted" data-i18n="sub">Resim seç, Miyuki Delica şablonu çıksın</p></div>
       <div class="acts">
         <label class="btn act main" for="file"><span class="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg></span><span><b data-i18n="fromPhoto">Fotoğraftan tasarım</b><small id="fpD"></small></span></label>
         <button class="act" id="blank"><span class="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18M9 3v6M15 9v6M9 15v6"/></svg></span><span><b data-i18n="blankT">Boş şablon</b><small data-i18n="blankD"></small></span></button>
@@ -492,7 +544,10 @@ de:{name:'Deutsch',title:'Perlenvorlage',sub:'Bild wählen, Miyuki-Delica-Vorlag
 it:{name:'Italiano',title:'Schema perline',sub:"Scegli un'immagine, ottieni uno schema Miyuki Delica",pick:'Scegli immagine',tapH:'Tocca il personaggio',tapP:'Tocca una volta il personaggio da mettere nello schema. Lo sfondo viene rimosso automaticamente.',useAll:"Usa tutta l'immagine",size:'Dimensione',small:'Piccolo',medium:'Medio',large:'Grande',more:'Altre impostazioni',colors:'Numero di colori:',zoom:'Zoom',outline:'Bordo nero intorno',bg:'Rimuovi sfondo uniforme',nums:'Mostra numeri sulle perline',reset:"Cambiando un'impostazione lo schema viene rifatto e le modifiche manuali si perdono.",pattern:'Schema',tapBead:'Tocca una perlina per colorarla con il colore scelto sotto.',palH:'Colori e materiali',recolor:'Cambia colore scelto',addcol:'+ Nuovo colore',rowsH:'Lista di lettura fila per fila',save:'Salva schema in Foto',saveHint:'Nel menu che si apre, tocca "Salva immagine". Se il menu non si apre, tieni premuta l\'immagine sotto e scegli "Aggiungi a Foto".',total:(n,c)=>`Totale ${n} perline, ${c} colori.`,info:(c,r,w,h)=>`${c} × ${r} perline, circa ${w} × ${h} cm`,row:'Fila',col:'Colonna',empty:k=>`vuoto ${k}`,pcs:'pz',eraser:'Gomma',seg1:'Separazione del personaggio, la prima volta può richiedere un momento...',seg2:'Fatto. Se è stata scelta la parte sbagliata, tocca un altro punto del personaggio.',segErr:"Impossibile separare il personaggio. Viene usata tutta l'immagine.",outAlt:'Schema di perline e lista colori'},
 ru:{name:'Русский',title:'Схема из бисера',sub:'Выберите картинку и получите схему Miyuki Delica',pick:'Выбрать картинку',tapH:'Коснитесь персонажа',tapP:'Коснитесь один раз персонажа, который должен попасть в схему. Фон удалится автоматически.',useAll:'Использовать всю картинку',size:'Размер',small:'Маленький',medium:'Средний',large:'Большой',more:'Другие настройки',colors:'Количество цветов:',zoom:'Масштаб',outline:'Чёрная обводка по краю',bg:'Удалить однотонный фон',nums:'Показывать номера на бисеринах',reset:'При изменении настройки схема создаётся заново, ручные правки удаляются.',pattern:'Схема',tapBead:'Коснитесь бисерины, чтобы закрасить её выбранным ниже цветом.',palH:'Цвета и материалы',recolor:'Изменить выбранный цвет',addcol:'+ Новый цвет',rowsH:'Список по рядам',save:'Сохранить схему в Фото',saveHint:'В открывшемся меню нажмите «Сохранить изображение». Если меню не открылось, нажмите и удерживайте картинку ниже и выберите «Добавить в Фото».',total:(n,c)=>`Всего бисерин: ${n}, цветов: ${c}.`,info:(c,r,w,h)=>`${c} × ${r} бисерин, примерно ${w} × ${h} см`,row:'Ряд',col:'Столбец',empty:k=>`пусто ${k}`,pcs:'шт.',eraser:'Ластик',seg1:'Отделяем персонажа, в первый раз это может занять время...',seg2:'Готово. Если выбрана не та часть, коснитесь другого места персонажа.',segErr:'Не удалось отделить персонажа. Используется вся картинка.',outAlt:'Схема из бисера и список цветов'},
 ar:{name:'العربية',title:'نموذج الخرز',sub:'اختر صورة واحصل على نموذج ميوكي ديليكا',pick:'اختر صورة',tapH:'المس الشخصية',tapP:'المس مرة واحدة الشخصية التي تريدها في النموذج. ستُزال الخلفية تلقائيًا.',useAll:'استخدم الصورة كاملة',size:'الحجم',small:'صغير',medium:'متوسط',large:'كبير',more:'إعدادات أخرى',colors:'عدد الألوان:',zoom:'تكبير',outline:'إطار أسود حول الحافة',bg:'إزالة الخلفية السادة',nums:'إظهار الأرقام على الخرز',reset:'عند تغيير أي إعداد يُعاد إنشاء النموذج وتُحذف تعديلاتك اليدوية.',pattern:'النموذج',tapBead:'المس خرزة لتلوينها باللون المختار في الأسفل.',palH:'الألوان والمواد',recolor:'غيّر اللون المختار',addcol:'+ لون جديد',rowsH:'قائمة القراءة صفًا بصف',save:'احفظ النموذج في الصور',saveHint:'في القائمة التي تظهر، المس "حفظ الصورة". إن لم تظهر القائمة، اضغط مطولًا على الصورة في الأسفل واختر "إضافة إلى الصور".',total:(n,c)=>`المجموع ${n} خرزة، ${c} ألوان.`,info:(c,r,w,h)=>`${c} × ${r} خرزة، حوالي ${w} × ${h} سم`,row:'صف',col:'عمود',empty:k=>`فارغ ${k}`,pcs:'قطعة',eraser:'ممحاة',seg1:'جارٍ فصل الشخصية، قد تستغرق المرة الأولى بعض الوقت...',seg2:'تم. إن اختير الجزء الخطأ، المس مكانًا آخر من الشخصية.',segErr:'تعذّر فصل الشخصية. تُستخدم الصورة كاملة.',outAlt:'نموذج الخرز وقائمة الألوان'}};
-const NEWT={pdfFile:['PDF dosyası oluştur','Create PDF file','Crear archivo PDF','Criar arquivo PDF','Créer le fichier PDF','PDF-Datei erstellen','Crea file PDF','Создать PDF-файл','إنشاء ملف PDF'],
+const NEWT={heroH:['Hayal et. Tasarla. Üret.','Imagine. Design. Create.','Imagina. Diseña. Crea.','Imagine. Desenhe. Crie.','Imaginez. Dessinez. Créez.','Träumen. Entwerfen. Fertigen.','Immagina. Disegna. Crea.','Мечтай. Рисуй. Создавай.','تخيّلي. صمّمي. اصنعي.'],
+favB:['Favori','Favorite','Favorito','Favorito','Favori','Favorit','Preferito','Избранное','مفضّل'],
+favs:['Favoriler','Favorites','Favoritos','Favoritos','Favoris','Favoriten','Preferiti','Избранное','المفضّلة'],
+pdfFile:['PDF dosyası oluştur','Create PDF file','Crear archivo PDF','Criar arquivo PDF','Créer le fichier PDF','PDF-Datei erstellen','Crea file PDF','Создать PDF-файл','إنشاء ملف PDF'],
 pdfWait:['PDF hazırlanıyor...','Preparing PDF...','Preparando PDF...','Preparando PDF...','Préparation du PDF...','PDF wird erstellt...','Preparazione PDF...','Готовим PDF...','جارٍ تجهيز PDF...'],
 pdfReady:['PDF hazır: paylaş / kaydet','PDF ready: share / save','PDF listo: compartir / guardar','PDF pronto: compartilhar / salvar','PDF prêt : partager / enregistrer','PDF fertig: teilen / speichern','PDF pronto: condividi / salva','PDF готов: поделиться / сохранить','PDF جاهز: مشاركة / حفظ'],
 pdfPrn:['Yazıcıya gönder','Send to printer','Enviar a la impresora','Enviar à impressora','Envoyer à l\'imprimante','An Drucker senden','Invia alla stampante','Отправить на принтер','إرسال إلى الطابعة'],
@@ -1809,7 +1864,7 @@ function thumb(){const{cols,rows}=grid,b=BEAD[grid.stitch],px=document.createEle
 function autosave(){clearTimeout(saveT);$('saveState').textContent=T('saving');saveT=setTimeout(saveProj,600)}
 function saveProj(){if(!grid)return;const th=thumb();
   const id=curId||(curId=Date.now().toString(36)),old=loadProjects().find(x=>x.id===id)||{};
-  const p={v:PV,id,name:curName,folder:old.folder||'',notes:grid.notes||'',hist:old.hist||[],date:Date.now(),cols:grid.cols,rows:grid.rows,stitch:grid.stitch,cells:Array.from(grid.cells),pal:grid.pal,db:grid.db||[],lock:grid.lock||[],jt:grid.jt||'',bd:grid.bd||[],cur:grid.cur||0,sk:grid.sk||0,done:grid.done||[],thumb:th.toDataURL('image/png')};
+  const p={v:PV,id,name:curName,folder:old.folder||'',fav:!!old.fav,notes:grid.notes||'',hist:old.hist||[],date:Date.now(),cols:grid.cols,rows:grid.rows,stitch:grid.stitch,cells:Array.from(grid.cells),pal:grid.pal,db:grid.db||[],lock:grid.lock||[],jt:grid.jt||'',bd:grid.bd||[],cur:grid.cur||0,sk:grid.sk||0,done:grid.done||[],thumb:th.toDataURL('image/png')};
   // Sürüm geçmişi: önceki kayıt 30 dakikadan eskiyse onun kopyası saklanır (son 10, sıkıştırılmış)
   if(old.cells&&(!p.hist.length||Date.now()-p.hist.at(-1).date>18e5)&&old.cells.join()!==p.cells.join()){p.hist.push(verOf(old));p.hist=p.hist.slice(-HN)}
   let a=loadProjects().filter(x=>x.id!==p.id);a.unshift(p);
@@ -1826,12 +1881,13 @@ const unrle=t=>t?t.split(',').flatMap(x=>{const[v,n]=x.split('*');return Array(+
 const verOf=o=>({date:o.date,cols:o.cols,rows:o.rows,stitch:o.stitch,jt:o.jt||'',pal:o.pal,db:o.db||[],cells:rle(Array.from(o.cells))});
 const esc=t=>String(t||'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 function renderProjects(){const a=loadProjects(),fs=[...new Set(a.map(p=>p.folder||''))].filter(Boolean).sort(),f=$('projFolder'),cur=f.dataset.v??'*';
-  f.innerHTML=`<option value="*">${T('allFolders')}</option>`+fs.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('')+(fs.length?`<option value="">${T('noFolder')}</option>`:'');f.hidden=!fs.length;f.value=[...f.options].some(o=>o.value===cur)?cur:'*';
+  const fv=a.some(p=>p.fav);// "★" = yalnız favoriler
+  f.innerHTML=`<option value="*">${T('allFolders')}</option>`+(fv?`<option value="★">★ ${T('favs')}</option>`:'')+fs.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('')+(fs.length?`<option value="">${T('noFolder')}</option>`:'');f.hidden=!fs.length&&!fv;f.value=[...f.options].some(o=>o.value===cur)?cur:'*';
   $('projQ').placeholder=T('projQ');
-  const q=$('projQ').value.trim().toLocaleLowerCase(L),so=$('projSort').value,list=a.filter(p=>(f.value==='*'||(p.folder||'')===f.value)&&(!q||(p.name||'').toLocaleLowerCase(L).includes(q)));
+  const q=$('projQ').value.trim().toLocaleLowerCase(L),so=$('projSort').value,list=a.filter(p=>(f.value==='*'||(f.value==='★'?p.fav:(p.folder||'')===f.value))&&(!q||(p.name||'').toLocaleLowerCase(L).includes(q)));
   if(so==='old')list.reverse();else if(so==='name')list.sort((x,y)=>(!x.name)-(!y.name)||(x.name||'').localeCompare(y.name||'',L));
   const tech=s=>s==='loom'?T('loom'):s==='square'?T('squareS'):s[0].toUpperCase()+s.slice(1);
-  $('projList').innerHTML=list.length?list.map(p=>{const pr=progOf(p);return`<div class="pc"><button class="pthumb" data-open="${p.id}" aria-label="${T('edit')}"><img src="${p.thumb}" alt=""></button><div class="pbody"><b>${esc(p.name)||T('untitled')}</b><div class="muted">${T('lastEd',new Date(p.date).toLocaleString(L,{dateStyle:'short',timeStyle:'short'}))}</div><div><span class="tag">${tech(p.stitch)}</span>${p.jt&&JT[p.jt]?`<span class="tag">${jtName(p.jt)}</span>`:''}<span class="tag">${p.cols} × ${p.rows}</span>${pr.p?`<span class="tag">%${pr.p}</span>`:''}${p.folder?`<span class="tag">${esc(p.folder)}</span>`:''}</div><div class="pacts"><button class="primary" data-open="${p.id}">${T('edit')}</button><button data-cp="${p.id}">${T('sCopy')}</button><button data-del="${p.id}">${T('del')}</button><details class="pmore"><summary aria-label="…">⋯</summary><div class="row"><button data-ren="${p.id}">${T('rename')}</button><button data-fo="${p.id}">${T('folderB')}</button><button data-hi="${p.id}">${T('histB')}</button></div></details></div></div></div>`}).join(''):`<p class="muted">${T(a.length?'noMatch':'noProj')}</p>`;
+  $('projList').innerHTML=list.length?list.map(p=>{const pr=progOf(p);return`<div class="pc"><button class="pthumb" data-open="${p.id}" aria-label="${T('edit')}"><img src="${p.thumb}" alt=""></button><div class="pbody"><b>${esc(p.name)||T('untitled')}</b><div class="muted">${T('lastEd',new Date(p.date).toLocaleString(L,{dateStyle:'short',timeStyle:'short'}))}</div><div><span class="tag">${tech(p.stitch)}</span>${p.jt&&JT[p.jt]?`<span class="tag">${jtName(p.jt)}</span>`:''}<span class="tag">${p.cols} × ${p.rows}</span>${pr.p?`<span class="tag">%${pr.p}</span>`:''}${p.folder?`<span class="tag">${esc(p.folder)}</span>`:''}</div><div class="pacts"><button class="primary" data-open="${p.id}">${T('edit')}</button><button data-cp="${p.id}">${T('sCopy')}</button><button data-del="${p.id}">${T('del')}</button><button class="pfav" data-fav="${p.id}" aria-pressed="${!!p.fav}" aria-label="${T('favB')}" title="${T('favB')}">${p.fav?'★':'☆'}</button><details class="pmore"><summary aria-label="…">⋯</summary><div class="row"><button data-ren="${p.id}">${T('rename')}</button><button data-fo="${p.id}">${T('folderB')}</button><button data-hi="${p.id}">${T('histB')}</button></div></details></div></div></div>`}).join(''):`<p class="muted">${T(a.length?'noMatch':'noProj')}</p>`;
   renderHome(a)}
 $('projQ').oninput=$('projSort').onchange=()=>renderProjects();
 $('projFolder').onchange=e=>{e.target.dataset.v=e.target.value;renderProjects()};
@@ -1839,7 +1895,8 @@ $('histPanel').onclick=e=>{const b=e.target.closest('[data-hres]');if(!b||!confi
   const v=p.hist[+b.dataset.k],now=verOf(p);Object.assign(p,{cols:v.cols,rows:v.rows,stitch:v.stitch,jt:v.jt,pal:v.pal,db:v.db,cells:unrle(v.cells),done:[],bd:[],cur:0,date:Date.now()});
   p.hist=p.hist.filter((_,k)=>k!==+b.dataset.k).concat([now]).slice(-HN);storeProjects(a);$('histPanel').hidden=true;if(curId===p.id)curId=null;
   renderProjects();openProject(p.id)};
-$('projList').onclick=e=>{const o=e.target.dataset.open,d=e.target.dataset.del,rn=e.target.dataset.ren,cp=e.target.dataset.cp,fo=e.target.dataset.fo,hi=e.target.dataset.hi;
+$('projList').onclick=e=>{const o=e.target.dataset.open,d=e.target.dataset.del,rn=e.target.dataset.ren,cp=e.target.dataset.cp,fo=e.target.dataset.fo,hi=e.target.dataset.hi,fv=e.target.dataset.fav;
+  if(fv){const a=loadProjects(),p=a.find(x=>x.id===fv);if(!p)return;p.fav=!p.fav;storeProjects(a);renderProjects();return}
   if(cp){const a=loadProjects(),p=a.find(x=>x.id===cp);if(!p)return;const n={...JSON.parse(JSON.stringify(p)),id:Date.now().toString(36),name:((p.name||T('pattern'))+' ('+T('copySuf')+')').slice(0,40),date:Date.now(),hist:[]};
     a.unshift(n);if(!storeProjects(a)){alert(T('saveFull'));return}renderProjects();return}
   if(fo){const a=loadProjects(),p=a.find(x=>x.id===fo);if(!p)return;const v=prompt(T('folderQ'),p.folder||'');if(v===null)return;p.folder=v.trim().slice(0,30);storeProjects(a);renderProjects();return}
