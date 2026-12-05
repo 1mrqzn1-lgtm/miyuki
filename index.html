@@ -176,6 +176,8 @@ details>summary{cursor:pointer}
 .asb{width:30px;height:30px;min-height:30px;padding:0;border-radius:8px;min-width:0;font-size:.75em}.asb[aria-pressed=true]{opacity:.35}
 #out{max-width:100%;border:1px solid var(--line);border-radius:12px;margin-top:10px}
 #calcOut .chip{margin:2px 0}
+.ctot{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.ctot>div{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column}.ctot b{font:600 1.25rem Lora,Georgia,serif}.ctot small,.crow small{color:var(--mut);font-size:.76rem}
+.crows{display:flex;flex-direction:column;border-top:1px solid var(--line)}.crow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.crow>div{flex:1;min-width:0;display:flex;flex-direction:column}.crow .dot{border-radius:50%}.crow>b{font-variant-numeric:tabular-nums;white-space:nowrap}.crow small.est{color:var(--rose)}
 body[data-v=asst] .rail,body[data-v=asst] #ptabs,body[data-v=asst] .palstrip,body[data-v=asst] #cutCard,body[data-v=asst] #setCard,body[data-v=asst] .ctx{display:none!important}
 @media (max-width:999px){
   body.sheet{overflow:hidden}
@@ -261,7 +263,7 @@ body[data-v=asst] .rail,body[data-v=asst] #ptabs,body[data-v=asst] .palstrip,bod
         <div id="catFam" class="row" style="margin-top:8px"></div>
         <p id="catCount" class="muted" style="margin:8px 0 0"></p><p id="catInfo" class="muted" style="margin:4px 0 0"></p>
         <div id="catList"></div><div class="row" style="justify-content:center;margin-top:12px"><button id="catMore" hidden data-i18n="catMore"></button></div>
-        <div id="catPick" class="card" hidden><span id="cpDot" class="dot"></span><div class="cpt"><b id="cpCode"></b><small id="cpFin" class="muted"></small></div><button id="cpAdd" class="primary" data-i18n="addD"></button><button id="cpStock" data-i18n="addS"></button><button id="cpX" class="ib" data-aria="sheetClose" aria-label="x">×</button></div>
+        <div id="catPick" class="card" hidden><span id="cpDot" class="dot"></span><div class="cpt"><b id="cpCode"></b><small id="cpFin" class="muted"></small><small id="cpPrice"></small></div><button id="cpAdd" class="primary" data-i18n="addD"></button><button id="cpStock" data-i18n="addS"></button><button id="cpX" class="ib" data-aria="sheetClose" aria-label="x">×</button></div>
       </details>
     </section>
   </section>
@@ -378,8 +380,10 @@ body[data-v=asst] .rail,body[data-v=asst] #ptabs,body[data-v=asst] .palstrip,bod
         <p class="muted" data-i18n="calcTip">Kendi boncuğunu ölçüp yaz; ölçü ve fiyat bu telefonda saklanır.</p>
         <div class="row"><label style="margin:0"><span data-i18n="beadMm">Boncuk eni / boyu (mm)</span><br><input id="cW" class="ni" type="number" step="0.01" min="0.5" max="5" inputmode="decimal"> <input id="cH" class="ni" type="number" step="0.01" min="0.5" max="5" inputmode="decimal"></label>
         <label style="margin:0"><span data-i18n="waste">Fire payı (%)</span><br><input id="cWaste" class="ni" type="number" min="0" max="100" inputmode="numeric"></label>
-        <label style="margin:0"><span data-i18n="packPrice">Paket fiyatı</span><br><input id="cPrice" class="ni" type="number" step="0.01" min="0" inputmode="decimal"></label>
-        <label style="margin:0"><span data-i18n="packCount">Paketteki boncuk</span><br><input id="cPack" class="ni" type="number" min="0" inputmode="numeric"></label></div>
+        <label style="margin:0"><span data-i18n="bpgL">Gramdaki boncuk</span><br><input id="cBpg" class="ni" type="number" min="50" max="400" inputmode="numeric"></label></div>
+        <div class="row seg" id="cSrc" style="margin-top:12px"><button data-v="tr" aria-pressed="true" data-i18n="srcTr">Türkiye fiyatı</button><button data-v="own" aria-pressed="false" data-i18n="srcOwn">Kendi fiyatım</button></div>
+        <div class="row" id="ownBox" style="margin-top:8px"><label style="margin:0"><span data-i18n="pgL">Paket (gram)</span><br><input id="cPg" class="ni" type="number" step="0.1" min="0.5" inputmode="decimal"></label>
+        <label style="margin:0"><span data-i18n="packPrice">Paket fiyatı</span><br><input id="cPrice" class="ni" type="number" step="0.01" min="0" inputmode="decimal"></label></div>
         <div id="calcOut"></div>
       </details>
     </section>
@@ -672,6 +676,20 @@ addedD:[c=>`${c} tasarımın renklerine eklendi`,c=>`${c} added to the design co
 discW:['üretimi durdu','discontinued','descatalogado','descontinuado','arrêté','eingestellt','fuori produzione','снят с производства','متوقف'],
 offSeg:['İnternet yok: karakter ayırma internet ister. Şimdilik tüm resim kullanılıyor.','No internet: separating the character needs a connection. Using the whole picture for now.','Sin internet: separar el personaje necesita conexión. Se usa toda la imagen.','Sem internet: separar o personagem precisa de conexão. Usando a imagem inteira.','Pas d’internet : la séparation du personnage en a besoin. Image entière utilisée.','Kein Internet: Das Freistellen braucht eine Verbindung. Ganzes Bild wird verwendet.','Niente internet: separare il personaggio richiede connessione. Uso l’immagine intera.','Нет интернета: для выделения персонажа нужна сеть. Используется всё изображение.','لا يوجد إنترنت: فصل الشخصية يحتاج اتصالاً. تُستخدم الصورة كاملة الآن.'],
 offline:['İnternet yok. Fotoğraftan karakter ayırma çalışmaz, diğer her şey çalışır.','No internet. Character separation from photos won’t work, everything else does.','Sin internet. Separar personajes no funciona, lo demás sí.','Sem internet. Separar personagens não funciona, o resto sim.','Pas d’internet. La séparation du personnage ne marche pas, le reste oui.','Kein Internet. Freistellen geht nicht, alles andere schon.','Niente internet. La separazione del personaggio non funziona, il resto sì.','Нет интернета. Выделение персонажа не работает, остальное работает.','لا يوجد إنترنت. فصل الشخصية لا يعمل، والباقي يعمل.'],
+bpgL:['Gramdaki boncuk','Beads per gram','Cuentas por gramo','Contas por grama','Perles par gramme','Perlen pro Gramm','Perline per grammo','Бисерин в грамме','خرز في الغرام'],
+pgL:['Paket (gram)','Pack (grams)','Paquete (gramos)','Pacote (gramas)','Sachet (grammes)','Packung (Gramm)','Confezione (grammi)','Пакет (грамм)','العبوة (غرام)'],
+srcTr:['Türkiye fiyatı','Turkey prices','Precios de Turquía','Preços da Turquia','Prix en Turquie','Preise Türkei','Prezzi Turchia','Цены в Турции','أسعار تركيا'],
+srcOwn:['Kendi fiyatım','My own price','Mi precio','Meu preço','Mon prix','Eigener Preis','Il mio prezzo','Своя цена','سعري'],
+cGram:[g=>`Toplam ${g} gram boncuk (fire dahil).`,g=>`Total ${g} g of beads (with spare).`,g=>`Total ${g} g de cuentas (con extra).`,g=>`Total ${g} g de contas (com extra).`,g=>`Total ${g} g de perles (avec marge).`,g=>`Insgesamt ${g} g Perlen (mit Reserve).`,g=>`Totale ${g} g di perline (con scorta).`,g=>`Всего ${g} г бисера (с запасом).`,g=>`المجموع ${g} غ من الخرز (مع الاحتياط).`],
+cBuy:['Satın alınacak paketler','Packs to buy','Paquetes a comprar','Pacotes a comprar','Sachets à acheter','Zu kaufende Packungen','Confezioni da comprare','Купить пакетов','العبوات المطلوب شراؤها'],
+cPacks:[(n,g)=>`${n} paket × ${g} g`,(n,g)=>`${n} packs × ${g} g`,(n,g)=>`${n} paquetes × ${g} g`,(n,g)=>`${n} pacotes × ${g} g`,(n,g)=>`${n} sachets × ${g} g`,(n,g)=>`${n} Packungen × ${g} g`,(n,g)=>`${n} conf. × ${g} g`,(n,g)=>`${n} пак. × ${g} г`,(n,g)=>`${n} عبوة × ${g} غ`],
+cUse:['Takıya giden boncuk','Beads used in the piece','Cuentas usadas','Contas usadas','Perles utilisées','Verbrauchte Perlen','Perline usate','Бисер в изделии','الخرز المستخدم'],
+cUseD:['satış fiyatı için malzeme maliyeti','material cost for pricing','costo de material para el precio','custo de material para o preço','coût matière pour le prix','Materialkosten für den Preis','costo materiale per il prezzo','стоимость материала для цены','تكلفة المادة للتسعير'],
+estT:['tahmini fiyat (aynı kaplama türünün ortalaması)','estimated (average of the same finish type)','estimado (media del mismo acabado)','estimado (média do mesmo acabamento)','estimé (moyenne de la même finition)','geschätzt (Mittel derselben Oberfläche)','stimato (media della stessa finitura)','оценка (среднее по типу покрытия)','تقديري (متوسط نفس نوع الطلاء)'],
+noCodeT:['DB kodu yok: ortalama fiyat. Renkler sekmesinde "DB kodlarıyla eşleştir"e bas.','No DB code: average price. Press "Match DB codes" in Colors.','Sin código DB: precio medio. Pulsa "Emparejar códigos DB" en Colores.','Sem código DB: preço médio. Toque em "Combinar códigos DB" em Cores.','Pas de code DB : prix moyen. Appuie sur « Associer codes DB » dans Couleurs.','Kein DB-Code: Mittelpreis. Unter Farben „DB-Codes zuordnen“ drücken.','Nessun codice DB: prezzo medio. Premi "Abbina codici DB" in Colori.','Нет кода DB: средняя цена. Нажмите «Подобрать коды DB» в Цветах.','لا يوجد رمز DB: سعر متوسط. اضغطي «مطابقة رموز DB» في الألوان.'],
+trNote:[d=>`Türkiye fiyatları ${d} tarihinde Bonanka ve İnci Boncuk sitelerinden alındı (5 g paket, sitedeki fiyat). Her renkte daha ucuz olan mağaza hesaba katılır. Fiyatlar değişebilir; almadan önce mağazaya bakın.`,d=>`Turkey prices were taken from the Bonanka and İnci Boncuk websites on ${d} (5 g packs, listed price). The cheaper shop is used for each color. Prices may change; check the shop before buying.`,d=>`Precios de Turquía tomados de Bonanka e İnci Boncuk el ${d} (paquetes de 5 g). Se usa la tienda más barata por color. Pueden cambiar.`,d=>`Preços da Turquia obtidos da Bonanka e İnci Boncuk em ${d} (pacotes de 5 g). Usa-se a loja mais barata por cor. Podem mudar.`,d=>`Prix en Turquie relevés sur Bonanka et İnci Boncuk le ${d} (sachets de 5 g). La boutique la moins chère est utilisée. Ils peuvent changer.`,d=>`Preise Türkei am ${d} von Bonanka und İnci Boncuk übernommen (5-g-Packungen). Pro Farbe zählt der günstigere Shop. Preise können sich ändern.`,d=>`Prezzi Turchia presi da Bonanka e İnci Boncuk il ${d} (confezioni da 5 g). Si usa il negozio più economico. Possono cambiare.`,d=>`Цены в Турции взяты с сайтов Bonanka и İnci Boncuk ${d} (пакеты по 5 г). Берётся более дешёвый магазин. Цены могут меняться.`,d=>`أُخذت أسعار تركيا من موقعي Bonanka وİnci Boncuk بتاريخ ${d} (عبوات 5 غ). يُحتسب المتجر الأرخص لكل لون. قد تتغير الأسعار.`],
+estNote:['Kırmızı yazılı renklerin fiyatı tahminidir.','Colors marked in red use an estimated price.','Los colores en rojo usan un precio estimado.','Cores em vermelho usam preço estimado.','Les couleurs en rouge ont un prix estimé.','Rot markierte Farben haben einen Schätzpreis.','I colori in rosso hanno un prezzo stimato.','Цвета, отмеченные красным, по оценочной цене.','الألوان المعلّمة بالأحمر بسعر تقديري.'],
+trPriceL:['Türkiye fiyatı (5 g)','Turkey price (5 g)','Precio Turquía (5 g)','Preço Turquia (5 g)','Prix Turquie (5 g)','Preis Türkei (5 g)','Prezzo Turchia (5 g)','Цена в Турции (5 г)','سعر تركيا (5 غ)'],
 tCalc:['Hesap','Cost','Costo','Custo','Coût','Kosten','Costi','Расчёт','الحساب'],
 tSave:['Kaydet','Save','Guardar','Salvar','Enregistrer','Speichern','Salva','Сохранить','حفظ'],
 tSet:['Ayarlar','Settings','Ajustes','Ajustes','Réglages','Optionen','Opzioni','Настройки','إعدادات'],
@@ -982,7 +1000,8 @@ $('catFam').onclick=e=>{const b=e.target.closest('button');if(!b)return;catFam=b
 // Katalogda renge dokununca alttan kart çıkar; tasarıma ya da stoğa ekleme yalnız düğmeyle olur
 let catSel=null;
 $('catList').onclick=e=>{const b=e.target.closest('.dbsw');if(!b||!DB)return;catSel=DB.find(y=>y.code===b.dataset.db);
-  $('cpDot').style.background=hex(catSel.rgb);$('cpCode').textContent=catSel.code+(catSel.disc?' · '+T('discW'):'');$('cpFin').textContent=catSel.fin+' · '+hex(catSel.rgb);$('cpAdd').hidden=!grid;$('catPick').hidden=false};
+  $('cpDot').style.background=hex(catSel.rgb);$('cpCode').textContent=catSel.code+(catSel.disc?' · '+T('discW'):'');$('cpFin').textContent=catSel.fin+' · '+hex(catSel.rgb);$('cpAdd').hidden=!grid;$('catPick').hidden=false;const code=catSel.code;$('cpPrice').textContent='';
+  loadTR().then(()=>{if(catSel.code!==code)return;const q=trOf(code);$('cpPrice').textContent=T('trPriceL')+': '+(q.s==='shop'?q.shops.map(([p,s])=>s+' '+tl(p)).join(' · '):tl(q.p)+' ('+T('estT')+')')}).catch(()=>{})};
 $('cpX').onclick=()=>{$('catPick').hidden=true};
 $('cpAdd').onclick=()=>{const x=catSel;if(!x||!grid)return;let j=(grid.db||[]).indexOf(x.code);
   if(j<0){pushHist();grid.pal.push(x.rgb.slice());j=grid.pal.length-1;(grid.db=grid.db||[])[j]=x.code;autosave()}sel=j;renderAll();toast(T('addedD',x.code))};
@@ -1134,18 +1153,38 @@ $('jtOnly').onclick=()=>{if(!jtPend)return;pushHist();grid.jt=jtPend.k;v3.model=
 $('jtApply').onclick=()=>{if(!jtPend)return;pushHist();Object.assign(grid,{cols:jtPend.d[0],rows:jtPend.d[1],cells:jtPend.cells,jt:jtPend.k,done:[],bd:[],cur:0});v3.model=JT[grid.jt].m;selR=null;jtClose();fitZoom();renderAll();autosave()};
 // Boncuk ve maliyet: yalnız şablon verisinden. Ölçü kullanıcının girdiği boncuk ölçüsüdür (varsayılan tahmin).
 const CK='miyuki-calib',calib=(()=>{try{return JSON.parse(localStorage.getItem(CK))||{}}catch(e){return{}}})();
-function calcData(g,c){const cnt=g.pal.map(()=>0),mul=JT[g.jt]&&JT[g.jt].pair?2:1;g.cells.forEach(p=>{if(p>=0)cnt[p]+=mul});
-  const bw=+c.w||1.6,bh=+c.h||1.3,w=g.stitch==='peyote'?[bh,bw]:[bw,bh],waste=Math.max(0,+c.waste||0)/100,pack=+c.pack||0,price=+c.price||0;
+// Gram hesabı. Delica 11/0 gramda ortalama 193 boncuk (Beadaholique: 175-200, Artbeads ve Needle'n Thread: 193; İnci Boncuk: 5 g ≈ 1000).
+// Boncuk adedi -> fireli adet -> gram -> paket. pp(j) renk başına paket fiyatı verir (Türkiye fiyatı); yoksa kendi fiyatın kullanılır.
+function calcData(g,c,pp){const cnt=g.pal.map(()=>0),mul=JT[g.jt]&&JT[g.jt].pair?2:1;g.cells.forEach(p=>{if(p>=0)cnt[p]+=mul});
+  const bw=+c.w||1.6,bh=+c.h||1.3,w=g.stitch==='peyote'?[bh,bw]:[bw,bh],waste=Math.max(0,+c.waste||0)/100,bpg=Math.max(1,+c.bpg||193);
   const byRow=g.stitch!=='peyote',n=byRow?g.rows:g.cols,m=byRow?g.cols:g.rows;
-  const cols=cnt.map((k,j)=>({j,k,kw:Math.ceil(k*(1+waste)),packs:pack?Math.ceil(Math.ceil(k*(1+waste))/pack):0})).filter(x=>x.k);
-  const tot=cols.reduce((a,x)=>a+x.k,0),tw=cols.reduce((a,x)=>a+x.kw,0),packs=cols.reduce((a,x)=>a+x.packs,0);
+  const cols=cnt.map((k,j)=>{if(!k)return null;const kw=Math.ceil(k*(1+waste)),gr=kw/bpg,q=pp?pp(j):{p:+c.price||0,pg:Math.max(.1,+c.pg||5),s:'own'},packs=Math.ceil(gr/q.pg-1e-9);
+    return{j,k,kw,gr,packs,pg:q.pg,p:q.p,s:q.s,shops:q.shops,cost:packs*q.p,use:gr/q.pg*q.p}}).filter(Boolean);
+  const sum=f=>cols.reduce((a,x)=>a+x[f],0);
   const W=(g.cols*w[0]+(g.stitch==='brick'?w[0]/2:0))/10,H=(g.rows*w[1]+(g.stitch==='peyote'?w[1]/2:0))/10;
-  return{cols,tot,tw,n,m,packs,cost:packs*price,W:W.toFixed(1),H:H.toFixed(1)}}
-function renderCalc(){if(!$('calcBox').open||!grid)return;const c=calcData(grid,calib);
-  const jt=grid.jt&&JT[grid.jt];$('calcOut').innerHTML=`<p>${jt?`<b>${jtName(grid.jt)}</b>`+(jt.pair?' · '+T('pairNote'):'')+(T('find_'+grid.jt)?` · ${T('findH')}: ${T('find_'+grid.jt)}`:'')+'<br>':''}${T('cSum',c.tot,c.tw,c.cols.length)}<br>${T('cRows',c.n,c.m)}<br>${T('cSize',c.W,c.H)}${calib.pack?'<br>'+T('cCost',c.packs,(c.cost).toFixed(2)):''}</p>`+
-    c.cols.map(x=>`<div class="chip"><span class="dot" style="background:${hex(grid.pal[x.j])}"></span>${x.j+1}${dbOf(x.j)?' '+dbOf(x.j):''}: ${x.k} → ${x.kw} ${T('pcs')}${calib.pack?' · '+x.packs+' '+T('cPack'):''}</div>`).join(' ')}
-[['cW','w',1.6],['cH','h',1.3],['cWaste','waste',10],['cPrice','price',''],['cPack','pack','']].forEach(([id,k,d])=>{if(calib[k]===undefined)calib[k]=d;$(id).value=calib[k];
+  return{cols,tot:sum('k'),tw:sum('kw'),gr:sum('gr'),n,m,packs:sum('packs'),cost:sum('cost'),use:sum('use'),W:W.toFixed(1),H:H.toFixed(1)}}
+// Türkiye fiyatları: tr-prices.json (Bonanka ve İnci Boncuk sitelerinden, 5 g paket). Fiyatı olmayan renk kaplama grubunun ortancasıyla tahmin edilir.
+const TRP={d:null};function loadTR(){return TRP.d?Promise.resolve(TRP.d):fetch('tr-prices.json').then(r=>r.json()).then(j=>TRP.d=j)}
+const finGrp=f=>{f=(f||'').toLowerCase();return/24kt|gold plated|palladium|rhodium|sterling|plated/.test(f)?'plated':/galvan|metallic|nickel|copper|bronze/.test(f)?'metal':/duracoat|luminous|silk|picasso|glazed|rainbow|luster|lined|matte|opal|frost|\bab\b/.test(f)?'special':'basic'};
+const tl=v=>v.toLocaleString(L,{style:'currency',currency:'TRY',maximumFractionDigits:2}),nf=v=>v.toLocaleString(L,{maximumFractionDigits:1});
+function trOf(code){const d=TRP.d;if(!d)return null;const v=d.prices[code];
+  if(v){const ps=[[v[0],'Bonanka'],[v[1],'İnci Boncuk']].filter(x=>x[0]>0).sort((a,b)=>a[0]-b[0]);return{p:ps[0][0],pg:5,s:'shop',shops:ps}}
+  const x=DB&&DB.find(y=>y.code===code);return{p:Math.round(d.group[x?finGrp(x.fin):'special']*500)/100,pg:5,s:code?'est':'nocode'}}
+const calcPP=()=>calib.src==='own'?null:j=>trOf(dbOf(j));
+function renderCalc(){if(!$('calcBox').open||!grid)return;const own=calib.src==='own';
+  if(!own&&(!TRP.d||!DB)){Promise.all([loadTR(),loadDB()]).then(renderCalc).catch(()=>{$('calcOut').textContent='?'});return}
+  [...$('cSrc').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(own?'own':'tr')));$('ownBox').hidden=!own;
+  const c=calcData(grid,calib,calcPP()),money=v=>own?v.toLocaleString(L,{minimumFractionDigits:2,maximumFractionDigits:2}):tl(v),jt=grid.jt&&JT[grid.jt],est=c.cols.some(x=>x.s!=='shop'&&x.s!=='own');
+  $('calcOut').innerHTML=`<p>${jt?`<b>${jtName(grid.jt)}</b>`+(jt.pair?' · '+T('pairNote'):'')+(T('find_'+grid.jt)?` · ${T('findH')}: ${T('find_'+grid.jt)}`:'')+'<br>':''}${T('cSum',c.tot,c.tw,c.cols.length)}<br>${T('cGram',nf(c.gr))}<br>${T('cRows',c.n,c.m)}<br>${T('cSize',nf(+c.W),nf(+c.H))}</p>`+
+    (own&&!(+calib.price)?'':`<div class="ctot"><div><small>${T('cBuy')}</small><b>${money(c.cost)}</b><small>${T('cPacks',c.packs,c.cols[0]?c.cols[0].pg:5)}</small></div><div><small>${T('cUse')}</small><b>${money(c.use)}</b><small>${T('cUseD')}</small></div></div>`)+
+    `<div class="crows">`+c.cols.map(x=>`<div class="crow"><span class="dot" style="background:${hex(grid.pal[x.j])}"></span><div><b>${x.j+1}${dbOf(x.j)?' · '+dbOf(x.j):''}</b><small>${x.kw} ${T('pcs')} · ${nf(x.gr)} g · ${x.packs} × ${x.pg} g</small>`+
+      (own?'':`<small class="${x.s==='shop'?'':'est'}">${x.s==='shop'?x.shops.map(([p,s])=>s+' '+tl(p)).join(' · '):T(x.s==='nocode'?'noCodeT':'estT')}</small>`)+`</div><b>${own&&!(+calib.price)?'':money(x.cost)}</b></div>`).join('')+`</div>`+
+    (own?'':`<p class="muted" style="margin-top:10px">${T('trNote',new Date(TRP.d.retrieved).toLocaleDateString(L))}${est?' '+T('estNote'):''}</p>`)}
+// eski kayıt: "paketteki boncuk" yerine paket gramı; daha önce kendi fiyatını girene kendi fiyatı açık kalır
+if(calib.src===undefined){calib.src=calib.price&&calib.pack?'own':'tr';if(calib.pack&&!calib.pg)calib.pg=Math.round(calib.pack/193*10)/10||5}
+[['cW','w',1.6],['cH','h',1.3],['cWaste','waste',10],['cBpg','bpg',193],['cPg','pg',5],['cPrice','price','']].forEach(([id,k,d])=>{if(calib[k]===undefined)calib[k]=d;$(id).value=calib[k];
   $(id).oninput=e=>{calib[k]=e.target.value;try{localStorage.setItem(CK,JSON.stringify(calib))}catch(er){}renderCalc()}});
+$('cSrc').onclick=e=>{const v=e.target.dataset.v;if(!v)return;calib.src=v;try{localStorage.setItem(CK,JSON.stringify(calib))}catch(er){}renderCalc()};
 $('calcBox').ontoggle=renderCalc;
 
 // Olaylar
@@ -1533,7 +1572,7 @@ async function makePDF(){if(!grid)return;await loadDB().catch(()=>{});const o={b
     <img src="${prev.toDataURL('image/png')}" style="max-width:100%;max-height:110mm;display:block;margin:0 auto 4mm">
     <p>${grid.jt?`<b>${T('jtL')}:</b> ${jtName(grid.jt)}${JT[grid.jt].pair?' ('+T('pairNote')+')':''}${T('find_'+grid.jt)?' · '+T('findH')+': '+T('find_'+grid.jt):''}<br>`:''}<b>${T('pdfTech')}:</b> ${grid.stitch==='brick'?'Brick':grid.stitch==='peyote'?'Peyote':T('loom')} · ${grid.cols} × ${grid.rows} · ${T('cSum',c.tot,c.tw,c.cols.length)}<br>${T('cRows',c.n,c.m)} ${T('cSize',c.W,c.H)}<br>${T('pdfPlan',cs.length,rs.length)}</p>
     <h2>${T('pdfMat')}</h2><table><tr>${T('pdfHead').split('|').map(t=>`<th>${t}</th>`).join('')}</tr>`+
-    c.cols.map(x=>`<tr><td style="font-size:12pt">${o.symOf[x.j]}</td><td><span class="sw" style="background:${hex(grid.pal[x.j])}"></span></td><td>${x.j+1}</td><td>${dbOf(x.j)}</td><td>${fin(dbOf(x.j))}</td><td>${x.k}</td><td>${x.kw}</td><td>${calib.pack?x.packs:''}</td></tr>`).join('')+
+    c.cols.map(x=>`<tr><td style="font-size:12pt">${o.symOf[x.j]}</td><td><span class="sw" style="background:${hex(grid.pal[x.j])}"></span></td><td>${x.j+1}</td><td>${dbOf(x.j)}</td><td>${fin(dbOf(x.j))}</td><td>${x.k}</td><td>${x.kw}</td><td>${x.packs} × ${x.pg} g</td></tr>`).join('')+
     `</table>${grid.notes?`<h2>${T('notesL')}</h2><p style="white-space:pre-wrap">${esc(grid.notes)}</p>`:''}<p style="font-size:8pt">${T('pdfEst')}</p></section>`;
   // ızgara sayfaları
   const n=cs.length*rs.length;let i=0;
@@ -1611,8 +1650,8 @@ function doSave(share){if(!grid)return;
 // Küçük kendi kendine kontrol
 (()=>{const r=kmeans([[0,0,0],[2,2,2],[255,255,255],[250,250,250]],2).assign;
   console.assert(r[0]===r[1]&&r[2]===r[3]&&r[0]!==r[2],'kmeans hatalı');
-  const c=[200,120,40],back=lab2rgb(rgb2lab(c));console.assert(back.every((v,i)=>Math.abs(v-c[i])<=1),'lab hatalı',back);  {const g={cols:3,rows:2,stitch:'brick',pal:[[0,0,0],[9,9,9]],cells:Int16Array.from([0,0,1,-1,0,1])},c=calcData(g,{w:1.6,h:1.3,waste:10,pack:2,price:5});
-    console.assert(c.tot===5&&c.tw===7&&c.cols[0].kw===4&&c.packs===4&&c.cost===20&&c.W==='0.6'&&c.n===2&&c.m===3,'hesap hatalı',c);
+  const c=[200,120,40],back=lab2rgb(rgb2lab(c));console.assert(back.every((v,i)=>Math.abs(v-c[i])<=1),'lab hatalı',back);  {const g={cols:3,rows:2,stitch:'brick',pal:[[0,0,0],[9,9,9]],cells:Int16Array.from([0,0,1,-1,0,1])},c=calcData(g,{w:1.6,h:1.3,waste:10,bpg:2,pg:1,price:5,src:'own'});
+    console.assert(c.tot===5&&c.tw===7&&c.cols[0].kw===4&&c.packs===4&&c.cost===20&&Math.abs(c.use-17.5)<1e-9&&finGrp('Galvanized')==='metal'&&finGrp('Opaque AB')==='special'&&finGrp('Opaque')==='basic'&&c.W==='0.6'&&c.n===2&&c.m===3,'hesap hatalı',c);
     const o=migrate({id:'a',cells:[0],pal:[[0,0,0]],cols:1,rows:1,stitch:'brick'});console.assert(o.v===2&&Array.isArray(o.done)&&o.name==='','migrate hatalı')}
   // Geometri: ayna, komşu boncukları komşu bırakmalı (3 teknik, iki yön, tek/çift boyut)
   for(const s of['brick','peyote','loom'])for(const h of[true,false])for(const[rows,cols]of[[5,4],[4,5]]){const f=flipMap({r0:0,q0:0,r1:rows-1,q1:cols-1},h,s,rows,cols),md=nmode(s);
