@@ -9,7 +9,8 @@ iPhone için el ile kontrol listesi: <a href="iphone.html">iphone.html</a></p>
 <script>
 const r=document.getElementById('r'),sleep=ms=>new Promise(x=>setTimeout(x,ms));let pass=0,fail=0;
 const ok=(name,c,info)=>{const li=document.createElement('li');li.className=c?'ok':'no';li.textContent=(c?'GEÇTİ: ':'KALDI: ')+name+(c||!info?'':' ('+info+')');r.append(li);c?pass++:fail++};
-const until=async(fn,ms=8000)=>{const t0=Date.now();while(Date.now()-t0<ms){try{if(await fn())return true}catch(e){}await sleep(100)}return false};
+// bekleme: her turda gerçek bir veritabanı okuması yapılır; başsız tarayıcının sanal saati diske yazma bitmeden dolmasın
+let IDBW=null;const until=async(fn,n=150)=>{for(let i=0;i<n;i++){try{if(await fn())return true}catch(e){}if(IDBW)await IDBW.eval("idbGet('__bekle')");await sleep(60)}return false};
 const FULL=/[?&]full=1/.test(location.search)&&['localhost','127.0.0.1'].includes(location.hostname);
 // her açılışta yeni adres: tarayıcı önbelleğindeki eski sürüm test edilmesin
 const fr=document.getElementById('f');fr.onload=()=>setTimeout(run,1500);fr.src='../index.html?test='+Date.now();
@@ -37,12 +38,16 @@ async function run(){const w=document.getElementById('f').contentWindow,$=id=>w.
       ok('PDF '+name+': kapak, ızgara, sıra listesi, teknik adı',pgs>=3&&tx.includes(name)&&rowsN===want&&tx.includes('DB-0010'),`sayfa ${pgs}, liste ${rowsN}/${want}`);
       ok('PDF '+name+(sq?': kareleme talimatı ve sıra yönleri var':': kareleme talimatı yok'),sq?tx.includes(E("T('sqInstrH')"))&&/→/.test(tx)&&/←/.test(tx)&&tx.includes(E("T('sqNotLoom')")):!tx.includes(E("T('sqInstrH')")));
       w.document.body.classList.remove('pdf');pa.innerHTML=''}
+    // PDF dosyası (iPhone için; yazdırma ekranı gerekmez): geçerli PDF, beklenen sayfa sayısı
+    for(const s of E('STITCHES')){E(`grid={cols:6,rows:5,stitch:'${s}',cells:Int16Array.from({length:30},(_,i)=>i%7===3?-1:i%3),pal:[[200,40,60],[240,220,170],[60,90,150]],db:['DB-0010','',''],lock:[],done:[],bd:[],cur:0,jt:'',notes:''}`);
+      const rr=await w.makePDFfile(),tx=new TextDecoder('latin1').decode(new Uint8Array(await rr.blob.arrayBuffer())),np=(tx.match(/\/Type \/Page /g)||[]).length,want=s==='square'?4:3;
+      ok('PDF dosyası '+E('stName')(s)+': geçerli dosya, '+want+' sayfa',tx.startsWith('%PDF-1.4')&&tx.trimEnd().endsWith('%%EOF')&&np===want&&rr.n===want&&rr.name.endsWith('.pdf'),`sayfa ${np}`)}
     E('grid=window.__g0');
     if(FULL)await full(w,$,E);
   }catch(e){ok('Beklenmeyen hata',false,e.message+' '+(e.stack||'').split('\n')[1])}
   document.getElementById('sum').textContent=`SONUÇ: ${pass} geçti, ${fail} kaldı${FULL?' (veri testleri dahil)':''}`;document.body.dataset.done=fail?'fail':'pass'}
 // Veri testleri: yalnız ?full=1 ve yerel adreste; sonunda eklenen test projeleri silinir
-async function full(w,$,E){const ids=[];
+async function full(w,$,E){const ids=[];IDBW=w;
   w.go('home');await sleep(200);w.document.querySelector('#presets [data-i="1"]').click();await sleep(900);const id=E('curId')||(E('saveProj()'),E('curId'));ids.push(id);
   E('pushHist();grid.cells[0]=0;renderAll();autosave()');await sleep(1000);
   const lp=E('loadProjects()').find(p=>p.id===id),ip=(await E("idbGet('projects')")).a.find(p=>p.id===id),ls=JSON.parse(w.localStorage.getItem('miyuki-projects')).find(p=>p.id===id);
@@ -55,8 +60,8 @@ async function full(w,$,E){const ids=[];
   const tr=(await E("idbGet('trash')"))||[];ok('Silinen proje Silinenler kutusunda',!E('loadProjects()').some(p=>p.id===id)&&tr.some(x=>x.p.id===id));
   w.go('set');await sleep(500);await until(()=>$('trList').querySelector('[data-tr]'));const tb=tr.find(x=>x.p.id===id);if(tb)$('trList').querySelector(`[data-tr="${tb.t}"]`).click();await until(()=>E('loadProjects()').some(p=>p.id===id));
   ok('Silinen proje geri getirildi',E('loadProjects()').some(p=>p.id===id));
-  await E('autoSnap()');const ks=(await E('idbKeys()')).map(String);ok('Günlük otomatik yedek var',ks.some(k=>k.startsWith('snap-')));
-  let c=0;w.confirm=()=>++c===1;const n0=E('loadProjects()').map(p=>p.id);await sleep(100);w.renderSafe();await until(()=>$('abList').querySelector('[data-snap]'));$('abList').querySelector('[data-snap]').click();await until(()=>c>=2,3000);w.confirm=()=>true;
+  await E('autoSnap()');await until(async()=>((await E('idbKeys()'))||[]).map(String).some(k=>k.startsWith('snap-')));const ks=((await E('idbKeys()'))||[]).map(String);ok('Günlük otomatik yedek var',ks.some(k=>k.startsWith('snap-')));
+  let c=0;w.confirm=()=>++c===1;const n0=E('loadProjects()').map(p=>p.id);await sleep(100);w.renderSafe();await until(()=>$('abList').querySelector('[data-snap]'));$('abList').querySelector('[data-snap]').click();await until(()=>c>=1&&!$('toast').hidden&&/\d/.test($('toast').textContent),40);// geri yükleme bitti (stok boşsa ikinci soru gelmez)w.confirm=()=>true;
   ok('Otomatik yedekten dönüş hiçbir projeyi silmiyor',n0.every(i=>E('loadProjects()').some(p=>p.id===i)));
   const si=w.Storage.prototype.setItem;w.Storage.prototype.setItem=function(k,v){if(k.startsWith('miyuki-projects'))throw new w.DOMException('dolu','QuotaExceededError');return si.call(this,k,v)};
   const a=E('loadProjects()');a.find(p=>p.id===id).name='KOTA';const st=w.storeProjects(a);await sleep(300);w.Storage.prototype.setItem=si;E('PJ=null');await w.idbBoot();
