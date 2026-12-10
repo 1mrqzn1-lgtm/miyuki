@@ -205,7 +205,7 @@ body[data-v=asst] .rail,body[data-v=asst] #ptabs,body[data-v=asst] .palstrip,bod
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* Yazdır: yalnız PDF alanı basılır */
 #printArea{display:none}
-@media print{body.pdf{background:#fff!important;padding:0!important}body.pdf>*:not(#printArea){display:none!important}body.pdf #printArea{display:block;color:#000;background:#fff;font:10pt system-ui,sans-serif}
+@media print{body.pdf{background:#fff!important;padding:0!important}body.pdf>*:not(#printArea){display:none!important}body.pdf #printArea{display:block;color:#000;background:#fff;font:10pt system-ui,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .pg{break-after:page;page-break-after:always}.pg:last-child{break-after:auto;page-break-after:auto}#printArea h1{font:italic 20pt Lora,serif;margin:0 0 4mm}#printArea h2{font-size:12pt;margin:4mm 0 2mm}
 #printArea table{border-collapse:collapse;width:100%}#printArea td,#printArea th{border:1px solid #999;padding:1mm 2mm;text-align:left}#printArea .sw{display:inline-block;width:5mm;height:4mm;border:1px solid #666;vertical-align:middle}
 #printArea .hd{font-size:9pt;margin-bottom:2mm;display:flex;justify-content:space-between}#printArea .rl div{break-inside:avoid;margin:0 0 1mm}}
@@ -515,7 +515,7 @@ input[type=range]{accent-color:var(--champ)}
         <div class="row"><div class="row seg" id="pdfCol"><button data-v="color" aria-pressed="true" data-i18n="colorful">Renkli</button><button data-v="bw" aria-pressed="false" data-i18n="duo">Siyah-beyaz</button></div>
         <div class="row seg" id="pdfPaper"><button data-v="A4" aria-pressed="true">A4</button><button data-v="A3" aria-pressed="false">A3</button></div>
         <div class="row seg" id="pdfBead"><button data-v="2.5" aria-pressed="true" data-i18n="pdfNormal">Normal</button><button data-v="3.5" aria-pressed="false" data-i18n="pdfBig">Büyük boncuk</button></div></div>
-        <label class="inline"><input id="pdfSym" type="checkbox"> <span data-i18n="pdfSym">Boncuklarda sembol</span></label>
+        <label class="inline"><input id="pdfSym" type="checkbox" checked> <span data-i18n="pdfSym">Boncuklarda sembol</span></label>
         <label class="inline"><input id="pdfRows" type="checkbox" checked> <span data-i18n="pdfRowsL">Sıra sıra okuma listesi</span></label>
         <div class="row"><button id="pdfFile" class="primary" data-i18n="pdfFile"></button><button id="pdfShare" class="primary" hidden data-i18n="pdfReady"></button><button id="pdfGo" data-i18n="pdfPrn"></button></div>
         <p class="muted" data-i18n="pdfHint2"></p>
@@ -922,6 +922,17 @@ cSize:[(w,h)=>`Tahmini ölçü: ${w} × ${h} cm (girdiğin boncuk ölçüsüyle;
 cCost:[(p,c)=>`Gereken: ${p} paket. Toplam maliyet: ${c}`,(p,c)=>`Needed: ${p} packs. Total cost: ${c}`,(p,c)=>`Necesario: ${p} paquetes. Costo total: ${c}`,(p,c)=>`Necessário: ${p} pacotes. Custo total: ${c}`,(p,c)=>`Il faut : ${p} sachets. Coût total : ${c}`,(p,c)=>`Benötigt: ${p} Packungen. Gesamtkosten: ${c}`,(p,c)=>`Servono: ${p} confezioni. Costo totale: ${c}`,(p,c)=>`Нужно: ${p} пак. Итого: ${c}`,(p,c)=>`المطلوب: ${p} عبوات. التكلفة: ${c}`],
 progress:[(d,n)=>`${d}/${n} sıra bitti`,(d,n)=>`${d} of ${n} rows done`,(d,n)=>`${d} de ${n} filas hechas`,(d,n)=>`${d} de ${n} linhas feitas`,(d,n)=>`${d} rangs sur ${n} terminés`,(d,n)=>`${d} von ${n} Reihen fertig`,(d,n)=>`${d} file su ${n} completate`,(d,n)=>`Готово рядов: ${d} из ${n}`,(d,n)=>`اكتمل ${d} من ${n} صفوف`]};
 ['tr','en','es','pt','fr','de','it','ru','ar'].forEach((l,i)=>{for(const k in NEWT)I18N[l][k]=NEWT[k][i]});
+// v42: eşleme, stok düşme, yedek ve PDF ilerleme metinleri
+const NEWT2={
+matchDup:[l=>`Bu renkler aynı boncuk koduna düştü: ${l}. Tek renk olarak birleştirilsin mi? İptal dersen eşleştirme yapılmaz, hiçbir renk değişmez. (Kilitli renkler zaten değişmez.)`,l=>`These colors map to the same bead code: ${l}. Merge them into one color? If you cancel, nothing is matched and no color changes. (Locked colors never change.)`,l=>`Estos colores corresponden al mismo código: ${l}. ¿Fusionarlos en uno? Si cancelas, no se asigna nada y ningún color cambia. (Los colores bloqueados nunca cambian.)`,l=>`Estas cores correspondem ao mesmo código: ${l}. Unir em uma só? Se cancelar, nada é associado e nenhuma cor muda. (Cores bloqueadas nunca mudam.)`,l=>`Ces couleurs tombent sur le même code : ${l}. Les fusionner en une seule ? Si tu annules, rien n'est associé et aucune couleur ne change. (Les couleurs verrouillées ne changent jamais.)`,l=>`Diese Farben gehören zum selben Code: ${l}. Zu einer Farbe zusammenführen? Bei Abbruch wird nichts zugeordnet und keine Farbe ändert sich. (Gesperrte Farben ändern sich nie.)`,l=>`Questi colori corrispondono allo stesso codice: ${l}. Unirli in uno? Se annulli, non viene abbinato nulla e nessun colore cambia. (I colori bloccati non cambiano mai.)`,l=>`Эти цвета попали на один код: ${l}. Объединить в один? При отмене ничего не подбирается и цвета не меняются. (Закреплённые цвета не меняются никогда.)`,l=>`هذه الألوان تقابل رمزاً واحداً: ${l}. هل تدمجها في لون واحد؟ عند الإلغاء لا يتم أي مطابقة ولا يتغير أي لون. (الألوان المقفلة لا تتغير أبداً.)`],
+dedLine:[(k,n,a)=>`${k}: ${n} gerekli, ${a} kullanılabilir`,(k,n,a)=>`${k}: ${n} needed, ${a} available`,(k,n,a)=>`${k}: ${n} necesarias, ${a} disponibles`,(k,n,a)=>`${k}: ${n} necessárias, ${a} disponíveis`,(k,n,a)=>`${k} : ${n} nécessaires, ${a} disponibles`,(k,n,a)=>`${k}: ${n} nötig, ${a} verfügbar`,(k,n,a)=>`${k}: ${n} servono, ${a} disponibili`,(k,n,a)=>`${k}: нужно ${n}, доступно ${a}`,(k,n,a)=>`${k}: المطلوب ${n}، المتاح ${a}`],
+dedShort:[l=>`Stok yetmiyor, hiçbir şey düşülmedi. Başka projelere ayrılan boncuklar kullanılamaz:\n${l}`,l=>`Not enough stock, nothing was deducted. Beads reserved for other projects cannot be used:\n${l}`,l=>`No hay stock suficiente, no se descontó nada. Las cuentas reservadas para otros proyectos no se pueden usar:\n${l}`,l=>`Estoque insuficiente, nada foi baixado. Contas reservadas para outros projetos não podem ser usadas:\n${l}`,l=>`Stock insuffisant, rien n'a été déduit. Les perles réservées à d'autres projets sont inutilisables :\n${l}`,l=>`Nicht genug Vorrat, nichts wurde abgezogen. Für andere Projekte reservierte Perlen sind nicht nutzbar:\n${l}`,l=>`Scorta insufficiente, non è stato scalato nulla. Le perline riservate ad altri progetti non sono utilizzabili:\n${l}`,l=>`Запаса не хватает, ничего не списано. Бисер, отложенный для других проектов, использовать нельзя:\n${l}`,l=>`المخزون غير كافٍ ولم يُخصم شيء. الخرز المحجوز لمشاريع أخرى لا يمكن استخدامه:\n${l}`],
+dedFail:['Stok kaydedilemedi, hiçbir şey düşülmedi.','Stock could not be saved, nothing was deducted.','No se pudo guardar el stock, no se descontó nada.','Não foi possível salvar o estoque, nada foi baixado.','Le stock n\'a pas pu être enregistré, rien n\'a été déduit.','Vorrat konnte nicht gespeichert werden, nichts wurde abgezogen.','Impossibile salvare la scorta, non è stato scalato nulla.','Не удалось сохранить запас, ничего не списано.','تعذر حفظ المخزون ولم يُخصم شيء.'],
+stSubOver:['Stokta olandan fazlasını çıkaramazsın.','You cannot remove more than you have in stock.','No puedes quitar más de lo que hay en stock.','Você não pode remover mais do que há no estoque.','Tu ne peux pas retirer plus que le stock.','Du kannst nicht mehr entfernen, als im Vorrat ist.','Non puoi togliere più di quanto hai in scorta.','Нельзя убрать больше, чем есть в запасе.','لا يمكنك إزالة أكثر مما في المخزون.'],
+stSubRes:[(k,r)=>`${k}: ${r} adet başka projelere ayrılmış. Yine de düşülsün mü?`,(k,r)=>`${k}: ${r} pcs are reserved for other projects. Remove anyway?`,(k,r)=>`${k}: ${r} uds. reservadas para otros proyectos. ¿Quitar de todos modos?`,(k,r)=>`${k}: ${r} un. reservadas para outros projetos. Remover mesmo assim?`,(k,r)=>`${k} : ${r} pcs réservées pour d'autres projets. Retirer quand même ?`,(k,r)=>`${k}: ${r} Stk. für andere Projekte reserviert. Trotzdem entfernen?`,(k,r)=>`${k}: ${r} pz. riservati ad altri progetti. Togliere comunque?`,(k,r)=>`${k}: ${r} шт. отложено для других проектов. Всё равно убрать?`,(k,r)=>`${k}: ${r} قطعة محجوزة لمشاريع أخرى. هل تخصمها رغم ذلك؟`],
+bkCancel:['Paylaşım iptal edildi; yedek alınmış sayılmadı.','Sharing was cancelled; this was not counted as a backup.','Se canceló el envío; no cuenta como copia de seguridad.','O envio foi cancelado; não conta como backup.','Partage annulé ; cela ne compte pas comme sauvegarde.','Teilen abgebrochen; zählt nicht als Sicherung.','Condivisione annullata; non conta come backup.','Отправка отменена; резервной копией не считается.','تم إلغاء المشاركة ولم تُحسب كنسخة احتياطية.'],
+pdfProg:[(i,n)=>`PDF hazırlanıyor ${i}/${n}...`,(i,n)=>`Preparing PDF ${i}/${n}...`,(i,n)=>`Preparando PDF ${i}/${n}...`,(i,n)=>`Preparando PDF ${i}/${n}...`,(i,n)=>`Préparation du PDF ${i}/${n}...`,(i,n)=>`PDF wird erstellt ${i}/${n}...`,(i,n)=>`Preparazione PDF ${i}/${n}...`,(i,n)=>`Готовим PDF ${i}/${n}...`,(i,n)=>`جارٍ تجهيز PDF ${i}/${n}...`]};
+['tr','en','es','pt','fr','de','it','ru','ar'].forEach((l,i)=>{for(const k in NEWT2)I18N[l][k]=NEWT2[k][i]});
 let L='en';
 const T=(k,...a)=>{const v=I18N[L][k]??I18N.en[k];return typeof v==='function'?v(...a):v};
 function applyLang(l){L=I18N[l]?l:'en';const h=document.documentElement;h.lang=L;h.dir=L==='ar'?'rtl':'ltr';
@@ -1231,14 +1242,33 @@ function renderNear(){const ok=DB&&grid&&sel>=0&&sel<grid.pal.length;$('nearBox'
   $('near').innerHTML=nearDB(grid.pal[sel],6).map(([d,x])=>`<button class="dbsw" data-near="${x.code}" aria-pressed="${dbOf(sel)===x.code}"><span class="dot" style="background:${hex(x.rgb)}"></span>${x.code} · Δ${d.toFixed(0)}</button>`).join('')}
 $('near').onclick=e=>{const b=e.target.closest('[data-near]');if(!b)return;const x=DB.find(y=>y.code===b.dataset.near);
   pushHist();grid.pal[sel]=x.rgb.slice();(grid.db=grid.db||[])[sel]=x.code;renderAll();autosave()};
-// Aynı DB koduna düşen renkleri birleştir (boncuk sayımı tek satırda olsun)
-function mergeDup(){const first={},keep=[],rm=[];grid.pal.forEach((c,j)=>{const k=dbOf(j)||'#'+j;if(first[k]===undefined){first[k]=keep.length;keep.push(j)}rm[j]=first[k]});
-  grid.cells=grid.cells.map(p=>p<0?p:rm[p]);grid.pal=keep.map(j=>grid.pal[j]);grid.db=keep.map(j=>dbOf(j));grid.lock=[...new Set((grid.lock||[]).map(j=>rm[j]))];grid.done=grid.done||[];if(sel>=grid.pal.length)sel=0}
-$('dbMatch').onclick=()=>{if(!grid)return;loadDB().then(()=>{pushHist();grid.db=grid.pal.map(c=>nearDB(c,1)[0][1].code);
-  grid.pal=grid.db.map(code=>DB.find(x=>x.code===code).rgb.slice());mergeDup();renderAll();autosave()})};
+// Renk eşleme: kilitli renkler (palet numarası grid.lock içinde) hiç değişmez. Birden çok renk aynı DB koduna düşerse
+// sessizce birleştirilmez: kullanıcıya hangi renklerin birleşeceği gösterilir, "İptal" derse hiçbir şey değişmez.
+function matchPlan(pick){const pal=[],db=[],grp={};
+  grid.pal.forEach((c0,j)=>{let c,code;if(locked(j)){c=c0.slice();code=dbOf(j)}else{const x=pick(c0);c=x.rgb.slice();code=x.code}
+    pal.push(c);db.push(code);if(code)(grp[code]=grp[code]||[]).push(j)});
+  return{pal,db,dup:Object.entries(grp).filter(([,a])=>a.length>1&&a.some(j=>!locked(j))).map(([code,idx])=>({code,idx}))}}
+// Planı uygular. Aynı kodlu renkler tek renge iner (kilitli renk varsa o kalır, kilitli olmayanlar ona katılır); iki kilitli renk asla birleşmez.
+function applyMatch(pl){const n=grid.pal.length,rm=Array.from({length:n},(_,j)=>j);
+  pl.dup.forEach(({idx})=>{const keep=idx.find(j=>locked(j));const k=keep===undefined?idx[0]:keep;idx.forEach(j=>{if(!locked(j))rm[j]=k})});
+  const keep=[],ni=[];for(let j=0;j<n;j++)if(rm[j]===j){ni[j]=keep.length;keep.push(j)}
+  const map=j=>ni[rm[j]];grid.cells=grid.cells.map(p=>p<0?p:map(p));grid.lock=[...new Set((grid.lock||[]).filter(j=>j<n).map(map))];
+  grid.pal=keep.map(j=>pl.pal[j]);grid.db=keep.map(j=>pl.db[j]);if(sel>=grid.pal.length)sel=0}
+function runMatch(pick){if(!grid)return;const pl=matchPlan(pick);
+  if(pl.dup.length&&!confirm(T('matchDup',pl.dup.map(d=>`${d.code} ← ${d.idx.map(j=>j+1).join(', ')}`).join('; '))))return;
+  pushHist();applyMatch(pl);renderAll();autosave()}
+$('dbMatch').onclick=()=>{if(!grid)return;loadDB().then(()=>runMatch(c=>nearDB(c,1)[0][1]))};
 // Boncuk stoğu (bu telefonda): items kod->adet, res proje id->{kod:adet} (ayrılan), log son 200 hareket. Düşme yalnız onayla.
 const SK='miyuki-stock',stock=(()=>{const e={items:{},res:{},log:[]};try{return Object.assign(e,JSON.parse(localStorage.getItem(SK)))}catch(er){return e}})();
-function saveStock(){try{localStorage.setItem(SK,JSON.stringify(stock))}catch(e){alert('?')}}
+function saveStock(){try{localStorage.setItem(SK,JSON.stringify(stock));return true}catch(e){alert(T('saveFull'));return false}}
+// Projeye göre stok düşme: hepsi ya da hiç. Yalnız "kullanılabilir" (stok eksi DİĞER projelerin ayırdığı) kadar düşülebilir;
+// başka projenin rezervine dokunulmaz. Kayıt başarısız olursa bellekteki stok eski haline döner.
+function stockDeduct(pid,m,note){const e=Object.entries(m).filter(([,n])=>n>0),short=e.filter(([k,n])=>avail(k,pid)<n).map(([k,n])=>[k,n,avail(k,pid)]);
+  if(short.length)return{ok:false,short};const bak=JSON.stringify(stock);
+  try{const t=Date.now();for(const[k,n]of e){stock.items[k]-=n;stock.log.unshift({t,code:k,d:-n,note:note||''})}delete stock.res[pid];
+    for(const k of Object.keys(stock.items))if(!stock.items[k]&&!Object.values(stock.res).some(r=>r[k]))delete stock.items[k];stock.log.length=Math.min(stock.log.length,200);
+    localStorage.setItem(SK,JSON.stringify(stock));return{ok:true}}
+  catch(err){const o=JSON.parse(bak);Object.keys(stock).forEach(k=>delete stock[k]);Object.assign(stock,o);return{ok:false,fail:true}}}
 function stockAdd(code,d,note){const o=stock.items[code]||0;stock.items[code]=Math.max(0,o+d);d=stock.items[code]-o;if(!stock.items[code]&&!Object.values(stock.res).some(r=>r[code]))delete stock.items[code];if(!d)return;stock.log.unshift({t:Date.now(),code,d,note:note||''});stock.log.length=Math.min(stock.log.length,200);saveStock()}
 const reservedBy=(code,pid)=>Object.entries(stock.res).reduce((a,[id,m])=>a+(id!==pid&&m[code]||0),0);
 const avail=(code,pid)=>Math.max(0,(stock.items[code]||0)-reservedBy(code,pid));
@@ -1255,18 +1285,20 @@ $('needBox').ontoggle=renderNeed;
 const pidNow=()=>curId||(curId=Date.now().toString(36));
 $('stRes').onclick=()=>{if(!grid)return;stock.res[pidNow()]=needs().m;saveStock();autosave();renderNeed()};
 $('stUnres').onclick=()=>{delete stock.res[curId];saveStock();renderNeed()};
-$('stDed').onclick=()=>{if(!grid)return;const{m}=needs(),l=Object.entries(m);if(!l.length)return;
-  if(!confirm(T('dedQ',l.map(([k,n])=>`${k} ${n}`).join(', '))))return;const pid=pidNow(),nm=curName||pid;
-  l.forEach(([k,n])=>stockAdd(k,-n,nm));delete stock.res[pid];saveStock();renderNeed();renderStock()};
+$('stDed').onclick=()=>{if(!grid)return;const{m}=needs(),l=Object.entries(m);if(!l.length)return;const pid=pidNow(),nm=curName||pid,sh=l.filter(([k,n])=>avail(k,pid)<n);
+  if(sh.length){alert(T('dedShort',sh.map(([k,n])=>T('dedLine',k,n,avail(k,pid))).join('\n')));return}
+  if(!confirm(T('dedQ',l.map(([k,n])=>`${k} ${n}`).join(', '))))return;
+  const r=stockDeduct(pid,m,nm);if(!r.ok){alert(r.short?T('dedShort',r.short.map(([k,n,a])=>T('dedLine',k,n,a)).join('\n')):T('dedFail'));return}renderNeed();renderStock()};
 // Yalnız stokta (ayrılmamış) bulunan renklerle eşleştir
-$('stMatch').onclick=()=>{if(!grid)return;loadDB().then(()=>{const L=DB.filter(x=>avail(x.code,curId)>0);if(!L.length){alert(T('stEmpty'));return}pushHist();
-  grid.db=grid.pal.map(c=>{const l=rgb2lab(c);return L.reduce((b,x)=>d2(x.lab,l)<d2(b.lab,l)?x:b).code});grid.pal=grid.db.map(k=>DB.find(x=>x.code===k).rgb.slice());mergeDup();renderAll();autosave()})};
+$('stMatch').onclick=()=>{if(!grid)return;loadDB().then(()=>{const L=DB.filter(x=>avail(x.code,curId)>0);if(!L.length){alert(T('stEmpty'));return}
+  runMatch(c=>{const l=rgb2lab(c);return L.reduce((b,x)=>d2(x.lab,l)<d2(b.lab,l)?x:b)})})};
 function renderStock(){if(!$('stockBox').open)return;loadDB().then(()=>{const ks=Object.keys(stock.items).sort();
   $('stList').innerHTML=ks.map(k=>{const x=findDB(k),r=reservedBy(k,null);return`<div style="margin:3px 0"><button class="dbsw" data-stpick="${k}"><span class="dot" style="background:${x?hex(x.rgb):'#fff'}"></span>${k}</button>${x?'':` <small class="est">${T('codeBad')}</small>`} ${stock.items[k]} ${T('pcs')}${r?' · '+T('resBy',r):''} <button data-stdel="${k}">${T('del')}</button></div>`}).join('');
   $('stLog').innerHTML=stock.log.slice(0,40).map(e=>`<div>${new Date(e.t).toLocaleDateString(L)} · ${e.code} · ${e.d>0?'+':''}${e.d}${e.note?' · '+esc(e.note):''}</div>`).join('')})}
 $('stockBox').ontoggle=renderStock;
 function stockForm(sign){loadDB().then(()=>{const x=findDB($('stCode').value),q=Math.round(+$('stQty').value);
   if(!x){$('stMsg').textContent=T('stBad');return}if(!(q>0)){$('stMsg').textContent=T('stQtyBad');return}
+  if(sign<0){const have=stock.items[x.code]||0,rsv=reservedBy(x.code,null);if(q>have){$('stMsg').textContent=T('stSubOver');return}if(have-q<rsv&&!confirm(T('stSubRes',x.code,rsv)))return}
   stockAdd(x.code,sign*q,'');$('stMsg').textContent=`${x.code}: ${stock.items[x.code]} ${T('pcs')}`;$('stQty').value='';renderStock();renderNeed()})}
 $('stAdd').onclick=()=>stockForm(1);$('stSub').onclick=()=>stockForm(-1);
 $('stList').onclick=e=>{const p=e.target.closest('[data-stpick]'),d=e.target.closest('[data-stdel]');if(p){$('stCode').value=p.dataset.stpick;$('stQty').focus();return}
@@ -1281,7 +1313,7 @@ function renderAsst(){if(!grid)return;const br=grid.stitch!=='peyote',n=br?grid.
   $('asProg').textContent=T('asProg',pr.p,pr.d,pr.t);$('asStart').textContent=T(pr.d?'asCont':'asStart');$('asStart').hidden=asOpen;$('asPanel').hidden=!asOpen;
   const bx=$('rowBox');bx.hidden=!asOpen;sqUI();if(!asOpen)return;
   if(pr.t&&pr.d===pr.t){$('asRow').textContent=T('asFin')}else $('asRow').textContent=T('asRow',T(br?'row':'col'),grid.cur+1,n);
-  const cells=grid.stitch==='square'&&sqDir(grid,grid.cur)<0?lineCells(grid.cur).reverse():lineCells(grid.cur),bd=new Set(grid.bd||[]),dn=(grid.done||[]).includes(grid.cur),sy=grid.pal.map((c,j)=>SYM[j%SYM.length]);
+  const cells=grid.stitch==='square'&&sqDir(grid,grid.cur)<0?lineCells(grid.cur).reverse():lineCells(grid.cur),bd=new Set(grid.bd||[]),dn=(grid.done||[]).includes(grid.cur);
   $('asBeads').innerHTML=cells.map((i,k)=>{const p=grid.cells[i],c=grid.pal[p];return`<button class="asb" data-b="${i}" aria-pressed="${dn||bd.has(i)}" aria-label="${k+1}" style="background:${hex(c)};color:${lum(c)>140?'#000':'#fff'}">${k+1}</button>`}).join('');
   const runs=[];cells.forEach(i=>{const p=grid.cells[i];if(runs.length&&runs.at(-1)[0]===p)runs.at(-1)[1]++;else runs.push([p,1])});
   $('asRuns').textContent=runs.map(([p,k])=>`${k}× ${dbOf(p)||'#'+(p+1)}`).join(' · ');
@@ -1322,7 +1354,7 @@ function sqSteps(g,r){const C=g.cols,f=(rr,q)=>rr>=0&&rr<g.rows&&q>=0&&q<C&&g.ce
   return S}
 function sqPlan(g,r){const S=sqSteps(g,r);if(!S.length)return S;const t=S.pop();if(localStorage.getItem('miyuki-sqrein')==='1'&&r>sqFirst(g))S.push({t:'rein'});
   let last=true;for(let i=(r+1)*g.cols;i<g.cells.length;i++)if(g.cells[i]>=0){last=false;break}S.push(last?{t:'end',n:t.n}:t);return S}
-const sqLab=(g,q,r)=>{const p=g.cells[r*g.cols+q];return p<0?'':SYM[p%SYM.length]+' '+(((g.db||[])[p])||'#'+(p+1))};
+const sqLab=(g,q,r)=>{const p=g.cells[r*g.cols+q];return p<0?'':symTxt(p)+' '+(((g.db||[])[p])||'#'+(p+1))};
 function sqText(g,r,s){const d=sqDir(g,r),c=q=>sqLab(g,q,r),cs=(s.qs||[]).map(c).join(' + '),dn=s.n?T('stTurnDec',s.n)+' ':'';
   return s.t==='stop'?T('stS'):s.t==='str'?T('stStr',s.k,s.n,c(s.q)):s.t==='sq'?T('stSq',c(s.q),s.a+1):s.t==='inc2'?T('stInc2',cs):s.t==='incN'?T('stIncN',s.qs.length,cs):
     s.t==='decS'?T('stDecS',s.n):s.t==='skip'?T('stSkip',s.n):s.t==='nosup'?T('stNoSup'):s.t==='rein'?T('stRein'):s.t==='turn'?dn+T('stTurn',r+2,-d)+(r===sqFirst(g)+1?' '+T('stStopOff'):''):s.t==='end'?dn+T('stLast'):''}
@@ -1823,11 +1855,14 @@ let PJ=null;const HN=10,IDB={db:null};
 function idbReq(mode,fn){return new Promise(res=>{if(!IDB.db)return res(undefined);try{const tx=IDB.db.transaction('kv',mode),r=fn(tx.objectStore('kv'));tx.oncomplete=()=>res(r.result===undefined?null:r.result);tx.onerror=tx.onabort=()=>res(undefined)}catch(e){res(undefined)}})}
 const idbGet=k=>idbReq('readonly',s=>s.get(k)),idbPut=(k,v)=>idbReq('readwrite',s=>s.put(v,k)),idbDel=k=>idbReq('readwrite',s=>s.delete(k)),idbKeys=()=>idbReq('readonly',s=>s.getAllKeys());
 const loadProjects=()=>{if(!PJ){try{PJ=JSON.parse(localStorage.getItem(PK))||[]}catch(e){PJ=[]}}return JSON.parse(JSON.stringify(PJ))};
+// storeProjects eşzamanlı olarak localStorage sonucunu döner; IndexedDB yazımının bittiğini ise storeProjects.done sözü bildirir
+// (true: veri kalıcı yazıldı). "Kaydedildi" yalnız bu söz true dönünce gösterilir.
 function storeProjects(a){const t=Date.now();let ls=0;
   try{localStorage.setItem(PK,JSON.stringify(a));ls=2}catch(e){try{localStorage.setItem(PK,JSON.stringify(a.map(p=>({...p,hist:[]}))));ls=1}catch(e2){}}// dolarsa geçmişsiz hafif kopya; tam kopya IndexedDB'de
-  if(!ls&&!IDB.db)return false;
+  if(!ls&&!IDB.db){storeProjects.done=Promise.resolve(false);return false}
   if(ls)try{localStorage.setItem(PK+'-t',t)}catch(e){}
-  PJ=JSON.parse(JSON.stringify(a));if(IDB.db)idbPut('projects',{t,a:PJ}).then(r=>{if(r===undefined&&!ls&&!fullWarn.d){fullWarn.d=1;alert(T('saveFull'))}});
+  PJ=JSON.parse(JSON.stringify(a));const hadDb=!!IDB.db;
+  storeProjects.done=hadDb?idbPut('projects',{t,a:PJ}).then(r=>{const ok=r!==undefined&&r!==false;if(!ok&&ls!==2&&!fullWarn.d){fullWarn.d=1;alert(T('saveFull'))}return ok||ls===2}):Promise.resolve(ls>=1);
   return true}
 function fullWarn(){}
 async function idbBoot(){try{IDB.db=await new Promise((res,rej)=>{const r=indexedDB.open('miyuki',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}catch(e){return}
@@ -1841,9 +1876,33 @@ async function autoSnap(){const k='snap-'+new Date().toISOString().slice(0,10),k
   ks.filter(x=>x.startsWith('snap-')).sort().slice(0,-7).forEach(idbDel)}
 async function toTrash(p){await window.idbReady;if(!IDB.db||!p)return false;const tr=(await idbGet('trash'))||[];tr.push({t:Date.now(),p});return await idbPut('trash',tr.slice(-20))!==undefined}
 // birleştirme: hiçbir proje silinmez; aynı proje farklıysa gelen sürüm kullanılır, şimdiki hâli Geçmiş'e eklenir
-function mergeList(a,inc){a=a.slice();let n=0;for(const p0 of inc){const p=migrate(JSON.parse(JSON.stringify(p0))),i=a.findIndex(x=>x.id===p.id);if(i<0){a.push(p);n++;continue}
-    const c=a[i];if(c.date===p.date&&String(c.cells)===String(p.cells))continue;p.hist=(c.hist||[]).concat(p.hist||[],[verOf(c)]).slice(-HN);a[i]=p;n++}
+function mergeList(a,inc,safe){a=a.slice();let n=0;for(const p0 of inc){const p=migrate(JSON.parse(JSON.stringify(p0))),i=a.findIndex(x=>x.id===p.id);if(i<0){a.push(p);n++;continue}
+    const c=a[i];if(c.date===p.date&&String(c.cells)===String(p.cells))continue;
+    // güvenli kip (dosyadan içe aktarma): dosyadaki sürüm daha ESKİYSE telefondaki güncel proje kalır, eski sürüm yalnız Geçmiş'e eklenir
+    if(safe&&p.date<c.date){if(String(c.cells)!==String(p.cells)){a[i]={...c,hist:(c.hist||[]).concat([verOf(p)]).slice(-HN)};n++}continue}
+    p.hist=(c.hist||[]).concat(p.hist||[],[verOf(c)]).slice(-HN);a[i]=p;n++}
   a.sort((x,y)=>y.date-x.date);return[a,n]}
+// Yedek dosyasındaki proje: yapısı doğrulanır, değerler sınırlanır. Bozuk proje null döner (içe aktarılmaz, mevcut projelere dokunulmaz).
+const DBC=/^DB-\d{4}(-\d+)?[A-Z]{0,2}$/,INT=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;
+function cleanProject(p){try{if(!p||typeof p!=='object'||typeof p.id!=='string'||!/^[A-Za-z0-9_-]{1,40}$/.test(p.id)||!STITCHES.includes(p.stitch))return null;
+  const cols=p.cols,rows=p.rows;if(!INT(cols,1,1000)||!INT(rows,1,1000)||cols*rows>4e5)return null;
+  if(!Array.isArray(p.pal)||p.pal.length<1||p.pal.length>800)return null;
+  const pal=p.pal.map(c=>Array.isArray(c)&&c.length===3&&c.every(v=>typeof v==='number'&&Number.isFinite(v))?c.map(v=>Math.max(0,Math.min(255,v))):null);if(pal.includes(null))return null;
+  let cells=p.cells;if(typeof cells==='string'){if(!/^[-\d*,]*$/.test(cells)||cells.length>4e6)return null;cells=unrle(cells)}
+  if(!Array.isArray(cells)||cells.length!==cols*rows||!cells.every(v=>INT(v,-1,pal.length-1)))return null;
+  const ints=(a,mx)=>Array.isArray(a)?a.filter(v=>INT(v,0,mx)):[],str=(v,n)=>typeof v==='string'?v.slice(0,n):'',n=pal.length;
+  const hist=(Array.isArray(p.hist)?p.hist:[]).filter(v=>v&&typeof v==='object'&&INT(v.cols,1,1000)&&INT(v.rows,1,1000)&&STITCHES.includes(v.stitch)&&Array.isArray(v.pal)&&v.pal.length>0&&v.pal.every(c=>Array.isArray(c)&&c.length===3&&c.every(q=>typeof q==='number'))
+    &&typeof v.cells==='string'&&/^[-\d*,]*$/.test(v.cells)&&v.cells.length<4e6&&unrle(v.cells).length===v.cols*v.rows&&unrle(v.cells).every(q=>INT(q,-1,v.pal.length-1))).slice(-HN).map(v=>({date:+v.date||0,cols:v.cols,rows:v.rows,stitch:v.stitch,jt:JT[v.jt]?v.jt:'',pal:v.pal,db:Array.isArray(v.db)?v.db.map(d=>DBC.test(d)?d:''):[],cells:v.cells}));
+  const out={v:+p.v||1,id:p.id,name:str(p.name,40),folder:str(p.folder,30),fav:!!p.fav,notes:str(p.notes,5000),hist,date:Number.isFinite(p.date)?p.date:Date.now(),cols,rows,stitch:p.stitch,cells,pal,
+    db:Array.from({length:n},(_,j)=>DBC.test((p.db||[])[j])?p.db[j]:''),lock:ints(p.lock,n-1),jt:JT[p.jt]?p.jt:'',bd:ints(p.bd,cols*rows-1),cur:INT(p.cur,0,2000)?p.cur:0,sk:INT(p.sk,0,1e6)?p.sk:0,done:ints(p.done,2000)};
+  out.thumb=typeof p.thumb==='string'&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(p.thumb)&&p.thumb.length<3e5?p.thumb:verImg({cols,rows,pal,cells:rle(cells)});
+  return migrate(out)}catch(e){return null}}
+// Yedekteki stok: yalnız geçerli DB kodları ve makul adetler
+function cleanStock(s){if(!s||typeof s!=='object'||!s.items||typeof s.items!=='object'||Array.isArray(s.items))return null;const o={items:{},res:{},log:[]},ok=k=>/^DB-\d{4}/.test(k)&&k.length<16;
+  for(const k in s.items){const v=Math.round(+s.items[k]);if(ok(k)&&Number.isFinite(v)&&v>=0&&v<1e7)o.items[k]=v}
+  if(s.res&&typeof s.res==='object')for(const id in s.res){if(!/^[A-Za-z0-9_-]{1,40}$/.test(id)||id==='__proto__')continue;const m=s.res[id],r={};if(m&&typeof m==='object')for(const k in m){const v=Math.round(+m[k]);if(ok(k)&&v>0&&v<1e7)r[k]=v}o.res[id]=r}
+  if(Array.isArray(s.log))o.log=s.log.filter(e=>e&&typeof e==='object'&&ok(String(e.code))&&Number.isFinite(+e.d)).slice(0,200).map(e=>({t:+e.t||0,code:String(e.code),d:Math.round(+e.d),note:String(e.note||'').slice(0,60)}));
+  return o}
 const vrow=(img,txt,btn)=>`<div class="vrow">${img?`<img src="${img}" alt="">`:''}<span>${txt}</span>${btn}</div>`,noneP=()=>`<p class="muted">${T('noneYet')}</p>`;
 async function renderSafe(){await window.idbReady;const bt=+localStorage.getItem('miyuki-bk-t')||0;$('bkAge').textContent=bt?T('bkAgo',Math.floor((Date.now()-bt)/864e5)):T('bkNever');
   if(!IDB.db){$('abList').innerHTML=$('trList').innerHTML=noneP();return}
@@ -1861,8 +1920,12 @@ function thumb(){const{cols,rows}=grid,b=BEAD[grid.stitch],px=document.createEle
   grid.cells.forEach((p,i)=>{const c=p<0?[255,255,255]:grid.pal[p];im.data.set([c[0],c[1],c[2],255],i*4)});x.putImageData(im,0,0);
   const k=Math.min(104/(cols*b.w),104/(rows*b.h)),th=document.createElement('canvas');th.width=Math.max(1,Math.round(cols*b.w*k));th.height=Math.max(1,Math.round(rows*b.h*k));
   const y=th.getContext('2d');y.imageSmoothingEnabled=k*b.w<1;y.drawImage(px,0,0,th.width,th.height);return th}
-function autosave(){clearTimeout(saveT);$('saveState').textContent=T('saving');saveT=setTimeout(saveProj,600)}
-function saveProj(){if(!grid)return;const th=thumb();
+let savePend=false,saveSeq=0;
+function autosave(){clearTimeout(saveT);savePend=true;$('saveState').textContent=T('saving');saveT=setTimeout(saveProj,600)}
+// Sayfa kapanırken ya da arka plana giderken bekleyen otomatik kayıt hemen yazılır (kaydet–kapat–yeniden aç kaybı olmasın)
+function flushSave(){if(savePend&&grid){clearTimeout(saveT);saveProj()}}
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushSave()});addEventListener('pagehide',flushSave);
+function saveProj(){savePend=false;if(!grid)return;const th=thumb();
   const id=curId||(curId=Date.now().toString(36)),old=loadProjects().find(x=>x.id===id)||{};
   const p={v:PV,id,name:curName,folder:old.folder||'',fav:!!old.fav,notes:grid.notes||'',hist:old.hist||[],date:Date.now(),cols:grid.cols,rows:grid.rows,stitch:grid.stitch,cells:Array.from(grid.cells),pal:grid.pal,db:grid.db||[],lock:grid.lock||[],jt:grid.jt||'',bd:grid.bd||[],cur:grid.cur||0,sk:grid.sk||0,done:grid.done||[],thumb:th.toDataURL('image/png')};
   // Sürüm geçmişi: önceki kayıt 30 dakikadan eskiyse onun kopyası saklanır (son 10, sıkıştırılmış)
@@ -1872,7 +1935,9 @@ function saveProj(){if(!grid)return;const th=thumb();
   // hafıza dolarsa yalnız eski sürümler (Geçmiş) bırakılır; proje asla sessizce silinmez
   let ok=storeProjects(a);while(!ok){const h=a.slice().reverse().find(x=>x.hist&&x.hist.length);if(!h)break;h.hist.shift();ok=storeProjects(a)}
   if(!ok){$('saveState').textContent=T('saveFull');if(!saveProj.warned){saveProj.warned=1;alert(T('saveFull'))}return}saveProj.warned=0;renderProjects();
-  $('saveState').textContent=T('savedAt',new Date().toLocaleTimeString(L,{hour:'2-digit',minute:'2-digit'}))}
+  // "Kaydedildi" yalnız IndexedDB işlemi gerçekten bitince yazılır; bu arada yeni bir kayıt başladıysa eskisinin sonucu yok sayılır
+  const seq=++saveSeq;$('saveState').textContent=T('saving');
+  return storeProjects.done.then(ok=>{if(seq!==saveSeq)return ok;$('saveState').textContent=ok?T('savedAt',new Date().toLocaleTimeString(L,{hour:'2-digit',minute:'2-digit'})):T('saveFull');return ok})}
 // Elle düzeltme varken şablonu yeniden çıkaracak bir ayar değişirse önce sorulur; kabul edilirse mevcut hâl proje Geçmiş'ine sürüm olarak yazılır
 function regenOk(){if(!grid||!src||!hist.length)return true;if(!confirm(T('regenQ')))return false;
   clearTimeout(saveT);saveProj();const a=loadProjects(),p=a.find(x=>x.id===curId);if(p){p.hist=(p.hist||[]).concat([verOf(p)]).slice(-HN);storeProjects(a);toast(T('verKept'))}return true}
@@ -1908,10 +1973,13 @@ $('projList').onclick=e=>{const o=e.target.dataset.open,d=e.target.dataset.del,r
 function openProject(o){let p=loadProjects().find(x=>x.id===o);if(!p)return;p=migrate(p);curId=p.id;curName=p.name||'';src=null;full=null;img=null;hist=[];fut=[];selR=null;$('undo').disabled=true;$('redo').disabled=true;
   grid={cols:p.cols,rows:p.rows,stitch:p.stitch,cells:Int16Array.from(p.cells),pal:p.pal,db:p.db||[],lock:p.lock||[],bd:p.bd||[],cur:p.cur||0,sk:p.sk||0,jt:p.jt||'',notes:p.notes||'',done:p.done||[]};asOpen=false;if(JT[grid.jt])v3.model=JT[grid.jt].m;st.stitch=p.stitch;sel=0;
   $('cutCard').hidden=true;$('setCard').hidden=true;$('app').hidden=false;$('out').hidden=true;$('outHint').hidden=true;$('flipBar').hidden=true;go('studio');fitZoom();setTool('tap');renderAll();$('saveState').textContent=''}
+// Paylaş menüsü: true = paylaşım tamamlandı ya da dosya indirildi; false = kullanıcı iptal etti (yedek alınmış SAYILMAZ)
 function shareJSON(o,name){const bl=new Blob([JSON.stringify(o)],{type:'application/json'}),f=new File([bl],name,{type:'application/json'});
-  if(!isAndroid&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(()=>{});return}
-  const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=name;a.click()}
-$('bkExp').onclick=()=>{shareJSON({miyuki:1,version:PV,projects:loadProjects(),stock},'miyuki-yedek-'+new Date().toISOString().slice(0,10)+'.json');try{localStorage.setItem('miyuki-bk-t',Date.now())}catch(e){}renderHome();if(document.body.dataset.v==='set')renderSafe()};
+  const dl=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);return true};
+  if(!isAndroid&&navigator.canShare&&navigator.canShare({files:[f]}))return navigator.share({files:[f]}).then(()=>true,e=>e&&e.name==='AbortError'?false:dl());
+  return Promise.resolve(dl())}
+$('bkExp').onclick=()=>{flushSave();shareJSON({miyuki:1,version:PV,projects:loadProjects(),stock},'miyuki-yedek-'+new Date().toISOString().slice(0,10)+'.json').then(ok=>{
+  if(!ok){toast(T('bkCancel'));return}try{localStorage.setItem('miyuki-bk-t',Date.now())}catch(e){}renderHome();if(document.body.dataset.v==='set')renderSafe()})};
 $('bkNagB').onclick=()=>$('bkExp').click();
 $('abList').onclick=async e=>{const k=e.target.dataset.snap;if(!k||!confirm(T('abQ')))return;const s=await idbGet(k);if(!s)return;const[a,n]=mergeList(loadProjects(),s.projects);if(!storeProjects(a)){alert(T('saveFull'));return}
   if(s.stock&&s.stock.items&&Object.keys(s.stock.items).length&&confirm(T('stImpQ'))){Object.assign(stock,JSON.parse(JSON.stringify(s.stock)));saveStock()}renderProjects();toast(T('abDone',n));renderSafe()};
@@ -1925,52 +1993,120 @@ $('verList').onclick=e=>{const k=+e.target.dataset.vk;if(e.target.dataset.vk===u
 window.idbReady=idbBoot();
 $('stExp').onclick=()=>shareJSON({miyuki:1,version:PV,stock},'miyuki-stok.json');
 // Yedek dosyası: projeler eklenir (aynı kimlik güncellenir); stok varsa ve kullanıcı onaylarsa telefondaki stoğun yerine geçer
+// Önce HER ŞEY doğrulanır, sonra yazılır: dosya bozuksa ya da hiç geçerli proje yoksa mevcut projelere ve stoğa dokunulmaz.
+// Dosyadaki proje telefondakinden ESKİYSE telefondaki kalır, eski sürüm Geçmiş'e eklenir.
 async function importFile(e){const f=e.target.files[0];e.target.value='';if(!f)return;
-  try{const j=JSON.parse(await f.text()),inc=(j.projects||[]).filter(p=>p&&p.id&&p.cells&&p.pal&&p.cols&&p.rows&&STITCHES.includes(p.stitch)).map(migrate);if(inc.length<(j.projects||[]).length)alert(T('impSkip',(j.projects||[]).length-inc.length));
-    if(inc.length){if(!storeProjects(mergeList(loadProjects(),inc)[0]))alert(T('saveFull'));renderProjects()}
-    const s2=j.stock;if(s2&&s2.items&&typeof s2.items==='object'&&confirm(T('stImpQ'))){stock.items={};for(const k in s2.items){const v=Math.round(+s2.items[k]);if(/^DB-\d{4}/.test(k)&&v>=0)stock.items[k]=v}
-      stock.res=s2.res&&typeof s2.res==='object'?s2.res:{};stock.log=Array.isArray(s2.log)?s2.log.slice(0,200):[];saveStock();renderStock();renderNeed()}}catch(err){alert(T('impErr'))}}
+  try{if(f.size>80e6)throw new Error('big');let j=JSON.parse(await f.text());if(Array.isArray(j))j={projects:j};if(!j||typeof j!=='object'||Array.isArray(j))throw new Error('fmt');
+    const list=Array.isArray(j.projects)?j.projects:[],inc=list.map(cleanProject).filter(Boolean),ns=j.stock?cleanStock(j.stock):null;
+    if(!inc.length&&!ns)throw new Error('empty');
+    if(inc.length<list.length)alert(T('impSkip',list.length-inc.length));
+    if(inc.length){const cur=loadProjects(),[merged]=mergeList(cur,inc,true);if(!storeProjects(merged)){alert(T('saveFull'));return}renderProjects();
+      if(!(await storeProjects.done))alert(T('saveFull'))}
+    if(ns&&Object.keys(ns.items).length&&confirm(T('stImpQ'))){const bak=JSON.stringify(stock);stock.items=ns.items;stock.res=ns.res;stock.log=ns.log;
+      if(saveStock()){renderStock();renderNeed()}else{const o=JSON.parse(bak);Object.keys(stock).forEach(k=>delete stock[k]);Object.assign(stock,o)}}
+  }catch(err){alert(T('impErr'))}}
 $('bkImp').onchange=importFile;$('bkExp2').onclick=()=>$('bkExp').click();$('stImp').onchange=importFile;
 $('save').onclick=()=>doSave(true);
 $('print').onclick=()=>{$('pdfOpts').hidden=!$('pdfOpts').hidden};
 const pdfO={col:'color',paper:'A4',k:2.5};
 [['pdfCol','col'],['pdfPaper','paper'],['pdfBead','k']].forEach(([id,k])=>$(id).onclick=e=>{const v=e.target.closest('button')?.dataset.v;if(!v)return;pdfO[k]=k==='k'?+v:v;[...$(id).children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))});
 // Profesyonel PDF: tarayıcının yazdır/PDF ekranı (kütüphane yok). Kapak + malzeme, sayfalara bölünmüş büyük ızgara, sıra listesi.
-const SYM=[...'●■▲◆★✚✖○□△◇☆♥♣♠✿ABCDEFGHJKLMNPRSTUVXYZ23456789'];
-const PX=6;// baskıda mm başına piksel (yaklaşık 150 dpi)
 function pageSplit(n,per){const o=[];for(let a=0;a<n;a+=per)o.push([a,Math.min(n,a+per)-1]);return o}
-function tileCanvas(r0,q0,r1,q1,z,o){const g=geom(z),M=8*PX,W=(q1-q0+1)*g.w+(g.br?g.w/2:0),H=(r1-r0+1)*g.h+(g.pey?g.h/2:0),cv=document.createElement('canvas');
-  cv.width=Math.ceil(W+2*M);cv.height=Math.ceil(H+2*M);const x=cv.getContext('2d'),fs=Math.min(g.w,g.h)*.62;x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.textAlign='center';x.textBaseline='middle';
-  for(let r=r0;r<=r1;r++)for(let q=q0;q<=q1;q++){const p=grid.cells[r*grid.cols+q],X=M+(q-q0)*g.w+(g.br&&r%2?g.w/2:0),Y=M+(r-r0)*g.h+(g.pey&&q%2?g.h/2:0);
-    x.lineWidth=1;if(p<0){x.strokeStyle='#bbb';x.strokeRect(X+.5,Y+.5,g.w-1,g.h-1);continue}
-    const c=grid.pal[p];x.fillStyle=o.bw?'#fff':hex(c);x.fillRect(X,Y,g.w,g.h);x.strokeStyle='#444';x.strokeRect(X+.5,Y+.5,g.w-1,g.h-1);
-    if(o.bw||o.sym){x.fillStyle=o.bw||lum(c)>140?'#000':'#fff';x.font=`${fs}px system-ui`;x.fillText(o.symOf[p],X+g.w/2,Y+g.h/2+1)}}
-  x.fillStyle='#000';x.font=`${Math.round(Math.max(14,Math.min(g.w,g.h)*.5))}px system-ui`;
-  if(grid.stitch!=='peyote')for(let r=r0;r<=r1;r++){const y=M+(r-r0)*g.h+g.h/2;x.textAlign='right';x.fillText(r+1,M-6,y);x.textAlign='left';x.fillText(r+1,M+W+6,y)}
-  x.textAlign='center';const every=x.measureText(String(q1+1)).width<g.w-2?1:5;
-  for(let q=q0;q<=q1;q++)if(every===1||(q+1)%5===0||q===q0){const cx=M+(q-q0)*g.w+g.w/2;x.fillText(q+1,cx,M/2);x.fillText(q+1,cx,M+H+M/2)}
-  return cv}
-const pxToMm=cv=>`width:${(cv.width/PX).toFixed(1)}mm`;
-async function makePDF(){if(!grid)return;await loadDB().catch(()=>{});const o={bw:pdfO.col==='bw',sym:$('pdfSym').checked,symOf:grid.pal.map((c,j)=>SYM[j%SYM.length])};
-  const[PW,PH]=pdfO.paper==='A3'?[277,400]:[190,277],b=BEAD[grid.stitch],z=pdfO.k*PX,bwmm=b.w*pdfO.k,bhmm=b.h*pdfO.k;
-  const cp=Math.max(5,Math.floor((PW-16-(grid.stitch==='brick'?bwmm/2:0))/bwmm)),rp=Math.max(5,Math.floor((PH-16-10-(grid.stitch==='peyote'?bhmm/2:0))/bhmm));
-  const cs=pageSplit(grid.cols,cp),rs=pageSplit(grid.rows,rp),c=calcData(grid,calib),nm=esc(curName)||'Atelier Yasmin',fin=k=>{const x=DB&&DB.find(y=>y.code===k);return x?esc(x.fin):''};
+// ===== Baskı: benzersiz semboller + vektör çizim (SVG ve PDF) =====
+// Her renk için tek bir sembol: ilk 16 şekil (çizilir, yazı tipine bağlı değil), sonra 22 harf ve 8 rakam (toplam 46),
+// daha fazla renkte iki karakterli (harf+rakam) kısa kodlar. Hiçbir sembol tekrar etmez; desen ve lejant aynı işlevi kullanır.
+const SHAPE_GLYPH=[...'●■▲◆★✚✕○□△◇☆▼▽⬢⬡⬟◉⊡⟐'];
+// 6/9, 2/Z, 5/S gibi ters çevrilince ya da yan bakınca karışan karakterler yok: harfler Z'siz (Q var), rakamlar yalnız 3 4 7 8
+const SYM_LET=[...'ABCDEFGHJKLMNPQRSTUVXY'],SYM_DIG=[...'3478'];
+function symDef(j){if(j<20)return{s:j};j-=20;if(j<22)return{t:SYM_LET[j]};j-=22;if(j<4)return{t:SYM_DIG[j]};j-=4;if(j<88)return{t:SYM_LET[Math.floor(j/4)]+SYM_DIG[j%4]};let m=j-88+1,q='';while(m>0){m--;q=SYM_DIG[m%4]+q;m=Math.floor(m/4)}return{t:'XX'+q}}
+const symTxt=j=>{const d=symDef(j);return d.s!==undefined?SHAPE_GLYPH[d.s]:d.t};
+const SH=(()=>{const sc=(p,s)=>p.map(([x,y])=>[x*s,y*s]),star=ri=>Array.from({length:10},(_,i)=>{const r=i%2?ri:1,t=-Math.PI/2+i*Math.PI/5;return[r*Math.cos(t),r*Math.sin(t)]}),
+  plus=w=>[[-w,-1],[w,-1],[w,-w],[1,-w],[1,w],[w,w],[w,1],[-w,1],[-w,w],[-1,w],[-1,-w],[-w,-w]],c45=Math.SQRT1_2,
+  rot=p=>p.map(([x,y])=>[(x-y)*c45,(x+y)*c45]),hex=Array.from({length:6},(_,i)=>[Math.cos(Math.PI/6+i*Math.PI/3),Math.sin(Math.PI/6+i*Math.PI/3)]),
+  up=[[0,-1],[.95,.8],[-.95,.8]],dn=[[0,1],[.95,-.8],[-.95,-.8]],dia=[[0,-1],[1,0],[0,1],[-1,0]],sq=[[-1,-1],[1,-1],[1,1],[-1,1]];
+  return[['c',0,.92],['p',sc(sq,.8),1],['p',up,.98],['p',dia,1],['p',star(.42),1],['p',plus(.32),.98],['p',rot(plus(.32)),1.02],['r',0,.74,.26],['o',sc(sq,.68),1,.26],['o',sc(up,.72),1,.26],['o',sc(dia,.76),1,.26],['o',sc(star(.45),.88),1,.2],['p',dn,.98],['o',sc(dn,.72),1,.26],['p',hex,1],['o',sc(hex,.78),1,.26],['p',Array.from({length:5},(_,i)=>[Math.cos(-Math.PI/2+i*2*Math.PI/5),Math.sin(-Math.PI/2+i*2*Math.PI/5)]),1],['rd',0,.8,.22],['od',sc(sq,.72),1,.22],['od',sc(dia,.8),1,.22]]})();
+// Helvetica-Bold genişlikleri (PDF'in yerleşik yazı tipi): ortalama ve sığdırma için
+const AFMB={A:722,B:722,C:722,D:722,E:667,F:611,G:778,H:722,J:556,K:722,L:611,M:833,N:722,P:667,Q:778,R:722,S:667,T:611,U:722,V:667,X:667,Y:667,Z:611,'#':556,'-':333};
+const afmW=(s,fs)=>[...s].reduce((a,c)=>a+(AFMB[c]||556),0)*fs/1000;
+// d: symDef sonucu; (cx,cy): merkez; size: şeklin kutu boyu; maxW: yazı kodunun sığacağı en çok genişlik
+function symDraw(P,d,cx,cy,size,col,maxW){const r=size/2;
+  if(d.s===undefined){const fs=Math.min(size*1.22,maxW*.9/(afmW(d.t,1)||1));P.text(d.t,cx,cy+.718*fs/2,fs,col,true);return}
+  const[k,pts,s,lw]=SH[d.s];
+  if(k==='c')P.fillCircle(cx,cy,r*s,col);else if(k==='r')P.strokeCircle(cx,cy,r*s,r*lw,col);else if(k==='rd'){P.strokeCircle(cx,cy,r*s,r*lw,col);P.fillCircle(cx,cy,r*.26,col)}
+  else{const a=pts.map(([x,y])=>[cx+x*r*s,cy+y*r*s]);if(k==='p')P.fillPoly(a,col);else{P.strokePoly(a,r*lw,col);if(k==='od')P.fillCircle(cx,cy,r*.24,col)}}}
+// --- çizim yüzeyleri: hepsi mm cinsinden, y aşağı doğru ---
+const PT=72/25.4,f2=n=>+n.toFixed(2);
+function svgPainter(){const o=[],pts=a=>a.map(([x,y])=>f2(x)+','+f2(y)).join(' '),rc=l=>l.map(([x,y,w,h])=>`M${f2(x)} ${f2(y)}h${f2(w)}v${f2(h)}h${f2(-w)}z`).join('');
+  return{fillRects(l,c){if(l.length)o.push(`<path fill="${c}" d="${rc(l)}"/>`)},strokeRects(l,lw,c){if(l.length)o.push(`<path fill="none" stroke="${c}" stroke-width="${f2(lw)}" d="${rc(l)}"/>`)},
+    fillPoly(a,c){o.push(`<polygon fill="${c}" points="${pts(a)}"/>`)},strokePoly(a,lw,c){o.push(`<polygon fill="none" stroke="${c}" stroke-width="${f2(lw)}" stroke-linejoin="round" points="${pts(a)}"/>`)},
+    fillCircle(x,y,r,c){o.push(`<circle cx="${f2(x)}" cy="${f2(y)}" r="${f2(r)}" fill="${c}"/>`)},strokeCircle(x,y,r,lw,c){o.push(`<circle cx="${f2(x)}" cy="${f2(y)}" r="${f2(r)}" fill="none" stroke="${c}" stroke-width="${f2(lw)}"/>`)},
+    line(x1,y1,x2,y2,lw,c){o.push(`<path d="M${f2(x1)} ${f2(y1)}L${f2(x2)} ${f2(y2)}" stroke="${c}" stroke-width="${f2(lw)}"/>`)},
+    text(s,x,y,fs,c,bold,an){o.push(`<text x="${f2(x)}" y="${f2(y)}" font-size="${f2(fs)}" font-weight="${bold?700:400}" text-anchor="${an==='s'?'start':an==='e'?'end':'middle'}" fill="${c}">${esc(s)}</text>`)},
+    toString(){return o.join('')}}}
+function pdfPainter(Hmm){const o=[],X=x=>f2(x*PT),Y=y=>f2((Hmm-y)*PT),c3=c=>[1,3,5].map(i=>(parseInt(c.substr(i,2),16)/255).toFixed(3)).join(' '),
+  path=a=>a.map(([x,y],i)=>`${X(x)} ${Y(y)} ${i?'l':'m'}`).join(' ')+' h';
+  // kare dört bezier ile daire: nokta sırası (sağ, alt, sol, üst), kontrol noktaları teğet yönünde
+  const circle=(x,y,r)=>{const k=.5523*r,p=(a,b)=>X(a)+' '+Y(b);return`${p(x+r,y)} m ${p(x+r,y+k)} ${p(x+k,y+r)} ${p(x,y+r)} c ${p(x-k,y+r)} ${p(x-r,y+k)} ${p(x-r,y)} c ${p(x-r,y-k)} ${p(x-k,y-r)} ${p(x,y-r)} c ${p(x+k,y-r)} ${p(x+r,y-k)} ${p(x+r,y)} c h`};
+  const rc=l=>l.map(([x,y,w,h])=>`${X(x)} ${Y(y+h)} ${f2(w*PT)} ${f2(h*PT)} re`).join(' ');
+  return{fillRects(l,c){if(l.length)o.push(`${c3(c)} rg ${rc(l)} f`)},strokeRects(l,lw,c){if(l.length)o.push(`${c3(c)} RG ${f2(lw*PT)} w ${rc(l)} S`)},
+    fillPoly(a,c){o.push(`${c3(c)} rg ${path(a)} f`)},strokePoly(a,lw,c){o.push(`${c3(c)} RG ${f2(lw*PT)} w 1 j 1 J ${path(a)} S`)},
+    fillCircle(x,y,r,c){o.push(`${c3(c)} rg ${circle(x,y,r)} f`)},strokeCircle(x,y,r,lw,c){o.push(`${c3(c)} RG ${f2(lw*PT)} w ${circle(x,y,r)} S`)},
+    line(x1,y1,x2,y2,lw,c){o.push(`${c3(c)} RG ${f2(lw*PT)} w ${X(x1)} ${Y(y1)} m ${X(x2)} ${Y(y2)} l S`)},
+    text(s,x,y,fs,c,bold,an){s=String(s).replace(/[^\x20-\x7E]/g,'?');const w=afmW(s,fs),x0=an==='s'?x:an==='e'?x-w:x-w/2;
+      o.push(`BT ${c3(c)} rg /${bold?'F1':'F2'} ${f2(fs*PT)} Tf ${X(x0)} ${Y(y)} Td (${s.replace(/[\\()]/g,'\\$&')}) Tj ET`)},
+    toString(){return o.join('\n')}}}
+function canvasPainter(x,K=1,ox=0,oy=0){const X=v=>ox+v*K,Y=v=>oy+v*K,poly=a=>{x.beginPath();a.forEach(([u,v],i)=>i?x.lineTo(X(u),Y(v)):x.moveTo(X(u),Y(v)));x.closePath()};
+  return{fillRects(l,c){x.fillStyle=c;l.forEach(([a,b,w,h])=>x.fillRect(X(a),Y(b),w*K,h*K))},strokeRects(l,lw,c){x.strokeStyle=c;x.lineWidth=lw*K;x.beginPath();l.forEach(([a,b,w,h])=>x.rect(X(a),Y(b),w*K,h*K));x.stroke()},
+    fillPoly(a,c){x.fillStyle=c;poly(a);x.fill()},strokePoly(a,lw,c){x.strokeStyle=c;x.lineWidth=lw*K;x.lineJoin='round';poly(a);x.stroke()},
+    fillCircle(u,v,r,c){x.fillStyle=c;x.beginPath();x.arc(X(u),Y(v),r*K,0,7);x.fill()},strokeCircle(u,v,r,lw,c){x.strokeStyle=c;x.lineWidth=lw*K;x.beginPath();x.arc(X(u),Y(v),r*K,0,7);x.stroke()},
+    line(a,b,c,d,lw,col){x.strokeStyle=col;x.lineWidth=lw*K;x.beginPath();x.moveTo(X(a),Y(b));x.lineTo(X(c),Y(d));x.stroke()},
+    text(s,u,v,fs,c,bold,an){x.font=`${bold?'700 ':''}${fs*K}px Helvetica,Arial,sans-serif`;x.fillStyle=c;x.textAlign=an==='s'?'left':an==='e'?'right':'center';x.textBaseline='alphabetic';x.fillText(s,X(u),Y(v))}}}
+// --- şablon sayfası: ızgara + sayılar + o sayfadaki renklerin lejantı ---
+const NUMM=8;// sayı kenarı (mm)
+const lumRel=c=>{const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2])};
+const symInk=c=>lumRel(c)>.179?'#000000':'#ffffff';// zemine göre siyah ya da beyaz: her zaman en az 4,5:1 karşıtlık
+const LEG_W=24,LEG_H=5.6;
+const legendInfo=(n,CW)=>{const per=Math.max(1,Math.floor(CW/LEG_W));return{per,h:n?2+Math.ceil(n/per)*LEG_H:0}};
+function gridMetrics(){const b=BEAD[grid.stitch],k=pdfO.k;return{cw:b.w*k,ch:b.h*k,br:grid.stitch==='brick',pey:grid.stitch==='peyote'}}
+function usedIn(r0,q0,r1,q1){const s=new Set();for(let r=r0;r<=r1;r++)for(let q=q0;q<=q1;q++){const p=grid.cells[r*grid.cols+q];if(p>=0)s.add(p)}return[...s].sort((a,b)=>a-b)}
+function pdfPlan(){const m=gridMetrics(),[GW,GH]=pdfO.paper==='A3'?[277,400]:[190,277],n=usedIn(0,0,grid.rows-1,grid.cols-1).length,L=legendInfo(n,GW),
+  cp=Math.max(5,Math.floor((GW-2*NUMM-(m.br?m.cw/2:0))/m.cw)),rp=Math.max(5,Math.floor((GH-2*NUMM-10-L.h-(m.pey?m.ch/2:0))/m.ch));
+  return{GW,GH,cp,rp,cs:pageSplit(grid.cols,cp),rs:pageSplit(grid.rows,rp),L}}
+// P: çizim yüzeyi; (ox,oy): sol üst köşe (mm); o: {bw, sym}. Dönen değer: çizimin kapladığı genişlik/yükseklik (mm)
+function tileDraw(P,r0,q0,r1,q1,o,ox,oy,CW){const{cw,ch,br,pey}=gridMetrics(),Mg=NUMM,Wd=(q1-q0+1)*cw+(br?cw/2:0),Hd=(r1-r0+1)*ch+(pey?ch/2:0),fsN=Math.max(2.3,Math.min(cw,ch)*.5),byP=new Map(),empt=[];
+  for(let r=r0;r<=r1;r++)for(let q=q0;q<=q1;q++){const p=grid.cells[r*grid.cols+q],X=ox+Mg+(q-q0)*cw+(br&&r%2?cw/2:0),Y=oy+Mg+(r-r0)*ch+(pey&&q%2?ch/2:0);
+    if(p<0){empt.push([X,Y,cw,ch]);continue}let l=byP.get(p);if(!l)byP.set(p,l=[]);l.push([X,Y,cw,ch])}
+  P.strokeRects(empt,.1,'#bbbbbb');if(!o.bw)for(const[p,l]of byP)P.fillRects(l,hex(grid.pal[p]));
+  P.strokeRects([...byP.values()].flat(),.12,'#444444');
+  if(o.bw||o.sym)for(const[p,l]of byP){const d=symDef(p),ink=o.bw?'#000000':symInk(grid.pal[p]);for(const[X,Y]of l)symDraw(P,d,X+cw/2,Y+ch/2,Math.min(cw,ch)*.72,ink,cw)}
+  if(!pey)for(let r=r0;r<=r1;r++){const y=oy+Mg+(r-r0)*ch+ch/2+fsN*.36;P.text(String(r+1),ox+Mg-1.2,y,fsN,'#000000',false,'e');P.text(String(r+1),ox+Mg+Wd+1.2,y,fsN,'#000000',false,'s')}
+  const every=afmW(String(q1+1),fsN)<cw-.35?1:5;
+  for(let q=q0;q<=q1;q++)if(every===1||(q+1)%5===0||q===q0){const cx=ox+Mg+(q-q0)*cw+cw/2;P.text(String(q+1),cx,oy+Mg/2+fsN*.36,fsN,'#000000');P.text(String(q+1),cx,oy+Mg+Hd+Mg/2+fsN*.36,fsN,'#000000')}
+  const used=usedIn(r0,q0,r1,q1),L=legendInfo(used.length,CW),ly=oy+2*Mg+Hd+2;
+  used.forEach((j,i)=>{const bx=ox+(i%L.per)*LEG_W,by=ly+Math.floor(i/L.per)*LEG_H;if(!o.bw)P.fillRects([[bx,by,4.6,4.6]],hex(grid.pal[j]));P.strokeRects([[bx,by,4.6,4.6]],.15,'#444444');
+    if(o.bw||o.sym)symDraw(P,symDef(j),bx+2.3,by+2.3,3.3,o.bw?'#000000':symInk(grid.pal[j]),4.4);P.text((j+1)+(dbOf(j)?' '+dbOf(j):''),bx+5.6,by+3.4,2.7,'#000000',false,'s')});
+  return{w:Math.max(Wd+2*Mg,Math.min(used.length,L.per)*LEG_W),h:Hd+2*Mg+L.h}}
+// metin içinde küçük sembol (SVG): yazdırma PDF'indeki tablo ve sıra listesi için
+function symIcon(j,em=1.1){const P=svgPainter();symDraw(P,symDef(j),0,0,3.2,'#000000',4);return`<svg xmlns="http://www.w3.org/2000/svg" width="${em}em" height="${em}em" viewBox="-2.2 -2.2 4.4 4.4" style="vertical-align:-.2em;font-family:Helvetica,Arial,sans-serif">${P}</svg>`}
+const swatchSvg=c=>`<svg xmlns="http://www.w3.org/2000/svg" width="5mm" height="4mm" viewBox="0 0 5 4" style="vertical-align:middle"><rect x=".1" y=".1" width="4.8" height="3.8" fill="${c}" stroke="#666" stroke-width=".2"/></svg>`;
+async function makePDF(){if(!grid)return;await loadDB().catch(()=>{});const o={bw:pdfO.col==='bw',sym:$('pdfSym').checked};
+  const b=BEAD[grid.stitch],pl=pdfPlan(),{cs,rs}=pl,c=calcData(grid,calib),nm=esc(curName)||'Atelier Yasmin',fin=k=>{const x=DB&&DB.find(y=>y.code===k);return x?esc(x.fin):''};
   // kapak
   const prev=document.createElement('canvas');draw(prev,Math.max(1,Math.min(8,1000/((grid.cols+.5)*b.w),700/((grid.rows+.5)*b.h))),false,1,true);
   let h=`<section class="pg"><h1>${nm}</h1><div class="hd"><span>Atelier Yasmin</span><span>${new Date().toLocaleDateString(L)}</span></div>
     <img src="${prev.toDataURL('image/png')}" style="max-width:100%;max-height:110mm;display:block;margin:0 auto 4mm">
     <p>${grid.jt?`<b>${T('jtL')}:</b> ${jtName(grid.jt)}${JT[grid.jt].pair?' ('+T('pairNote')+')':''}${T('find_'+grid.jt)?' · '+T('findH')+': '+T('find_'+grid.jt):''}<br>`:''}<b>${T('pdfTech')}:</b> ${stName(grid.stitch)}${grid.stitch==='square'?' · '+T('sqNotLoom'):''} · ${grid.cols} × ${grid.rows} · ${T('cSum',c.tot,c.tw,c.cols.length)}<br>${T('cRows',c.n,c.m)} ${T('cSize',c.W,c.H)}<br>${T('pdfPlan',cs.length,rs.length)}</p>
     <h2>${T('pdfMat')}</h2><table><tr>${T('pdfHead').split('|').map(t=>`<th>${t}</th>`).join('')}</tr>`+
-    c.cols.map(x=>`<tr><td style="font-size:12pt">${o.symOf[x.j]}</td><td><span class="sw" style="background:${hex(grid.pal[x.j])}"></span></td><td>${x.j+1}</td><td>${dbOf(x.j)}</td><td>${fin(dbOf(x.j))}</td><td>${x.k}</td><td>${x.kw}</td><td>${x.packs} × ${x.pg} g</td></tr>`).join('')+
+    c.cols.map(x=>`<tr><td>${symIcon(x.j,1.25)}</td><td>${swatchSvg(hex(grid.pal[x.j]))}</td><td>${x.j+1}</td><td>${dbOf(x.j)}</td><td>${fin(dbOf(x.j))}</td><td>${x.k}</td><td>${x.kw}</td><td>${x.packs} × ${x.pg} g</td></tr>`).join('')+
     `</table>${grid.notes?`<h2>${T('notesL')}</h2><p style="white-space:pre-wrap">${esc(grid.notes)}</p>`:''}<p style="font-size:8pt">${T('pdfEst')}</p></section>`;
-  // ızgara sayfaları
+  // ızgara sayfaları: vektör (SVG), her sayfada o sayfadaki renklerin lejantı
   const n=cs.length*rs.length;let i=0;
-  for(const[r0,r1]of rs)for(const[q0,q1]of cs){i++;const cv=tileCanvas(r0,q0,r1,q1,z,o);
-    h+=`<section class="pg"><div class="hd"><span>${nm}</span><span>${T('pdfPage',i,n,r0+1,r1+1,q0+1,q1+1)}</span></div><img src="${cv.toDataURL('image/png')}" style="${pxToMm(cv)};display:block"></section>`}
+  for(const[r0,r1]of rs)for(const[q0,q1]of cs){i++;const P=svgPainter(),d=tileDraw(P,r0,q0,r1,q1,o,0,0,pl.GW);
+    h+=`<section class="pg"><div class="hd"><span>${nm}</span><span>${T('pdfPage',i,n,r0+1,r1+1,q0+1,q1+1)}</span></div><svg xmlns="http://www.w3.org/2000/svg" width="${f2(d.w)}mm" height="${f2(d.h)}mm" viewBox="0 0 ${f2(d.w)} ${f2(d.h)}" style="display:block;font-family:Helvetica,Arial,sans-serif">${P}</svg></section>`}
   // sıra sıra okuma
   if($('pdfRows').checked){const br=grid.stitch!=='peyote',N=br?grid.rows:grid.cols,m=br?grid.cols:grid.rows,out=[];
     for(let a=0;a<N;a++){const dd=grid.stitch==='square'?sqDir(grid,a):1,ks=[...Array(m).keys()];if(dd<0)ks.reverse();const runs=[];for(const k of ks){const p=grid.cells[br?a*grid.cols+k:k*grid.cols+a];if(runs.length&&runs.at(-1)[0]===p)runs.at(-1)[1]++;else runs.push([p,1])}
-      out.push(`<div><b>${T(br?'row':'col')} ${a+1}${grid.stitch==='square'?(dd>0?' →':' ←'):''}:</b> `+runs.map(([p,k])=>p<0?T('empty',k):`${k}×${o.symOf[p]}${dbOf(p)?' '+dbOf(p):' ('+(p+1)+')'}`).join(', ')+'</div>')}
+      out.push(`<div><b>${T(br?'row':'col')} ${a+1}${grid.stitch==='square'?(dd>0?' →':' ←'):''}:</b> `+runs.map(([p,k])=>p<0?T('empty',k):`${k}×${symIcon(p)}${dbOf(p)?' '+dbOf(p):' ('+(p+1)+')'}`).join(', ')+'</div>')}
     h+=`<section class="pg rl"><h2>${T('rowsH')}</h2>${out.join('')}</section>`}
   if(grid.stitch==='square'){const sh=[];for(let r=0;r<grid.rows;r++){const x=sqSteps(grid,r).filter(s=>/inc|dec|skip/.test(s.t)||(s.t==='turn'&&s.n));if(x.length)sh.push(`<div><b>${T('row')} ${r+1}:</b> ${x.map(s=>esc(sqText(grid,r,s))).join(' ')}</div>`)}
     h+=`<section class="pg rl"><h2>${T('sqInstrH')}</h2><p><b>${T('square')}</b> · ${T('sqNotLoom')}</p><ol>${[4,5,6,7,8,9,10,12,13,14].map(i=>`<li><b>${esc(T('lt'+i))}:</b> ${esc(T('ld'+i))}</li>`).join('')}</ol>${sh.length?`<h2>${T('sqShapeH')}</h2>${sh.join('')}`:''}<p>${esc(T('sqPass'))}</p><p>${esc(T('sqNeedle'))}</p><p style="font-size:8pt">Beadworkers Guild (2011): Square Stitch; Shaping in Square Stitch · Tsubuzukan · Miyuki Beading</p></section>`}
@@ -1980,61 +2116,82 @@ async function makePDF(){if(!grid)return;await loadDB().catch(()=>{});const o={b
   document.body.classList.add('pdf');window.print()}
 addEventListener('afterprint',()=>{document.body.classList.remove('pdf');$('printArea').innerHTML=''});
 $('pdfGo').onclick=makePDF;
-// Gerçek PDF dosyası (kütüphanesiz): her sayfa bir resim (JPEG, 6 piksel/mm). iPhone Chrome'da yazdırma ekranı açılmadığı için
-// dosya paylaş menüsüyle verilir ("Dosyalar'a Kaydet"). İçerik yazdırma PDF'iyle aynı: kapak + malzeme, ızgara sayfaları, sıra listesi, kareleme talimatı.
-function pdfBytes(pages,wmm,hmm){const enc=new TextEncoder(),parts=[],offs=[];let len=0;const push=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);len+=b.length};
-  const obj=(n,f)=>{offs[n]=len;push(n+' 0 obj\n');f();push('\nendobj\n')},W=(wmm*72/25.4).toFixed(2),H=(hmm*72/25.4).toFixed(2),N=pages.length;
-  push('%PDF-1.4\n');obj(1,()=>push('<< /Type /Catalog /Pages 2 0 R >>'));obj(2,()=>push(`<< /Type /Pages /Count ${N} /Kids [${pages.map((_,i)=>(3+i*3)+' 0 R').join(' ')}] >>`));
-  pages.forEach((p,i)=>{const o=3+i*3,c=`q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`;
-    obj(o,()=>push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 ${o+2} 0 R >> >> /Contents ${o+1} 0 R >>`));
-    obj(o+1,()=>push(`<< /Length ${c.length} >>\nstream\n${c}\nendstream`));
-    obj(o+2,()=>{push(`<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.jpg.length} >>\nstream\n`);push(p.jpg);push('\nendstream')})});
-  const x=len,n=3+N*3;push(`xref\n0 ${n}\n0000000000 65535 f \n`+Array.from({length:n-1},(_,i)=>String(offs[i+1]).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${n} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF\n`);
-  return new Blob(parts,{type:'application/pdf'})}
-async function makePDFfile(){if(!grid)return null;await loadDB().catch(()=>{});
-  const o={bw:pdfO.col==='bw',sym:$('pdfSym').checked,symOf:grid.pal.map((c,j)=>SYM[j%SYM.length])},[PWm,PHm]=pdfO.paper==='A3'?[297,420]:[210,297],K=PX,M=10*K,PW=PWm*K,PH=PHm*K,CW=PW-2*M;
-  const b=BEAD[grid.stitch],z=pdfO.k*PX,bwmm=b.w*pdfO.k,bhmm=b.h*pdfO.k,[GW,GH]=pdfO.paper==='A3'?[277,400]:[190,277];
-  const cp=Math.max(5,Math.floor((GW-16-(grid.stitch==='brick'?bwmm/2:0))/bwmm)),rp=Math.max(5,Math.floor((GH-16-10-(grid.stitch==='peyote'?bhmm/2:0))/bhmm));
-  const cs=pageSplit(grid.cols,cp),rs=pageSplit(grid.rows,rp),c=calcData(grid,calib),nm=curName||'Atelier Yasmin',fin=k=>{const x=DB&&DB.find(y=>y.code===k);return x?x.fin:''};
-  const pages=[];let cv,x,y;const pt=v=>Math.round(v*K*.3528),SER='Lora,Georgia,serif',SAN='system-ui,-apple-system,Segoe UI,Roboto,sans-serif';
-  const page=()=>{cv=document.createElement('canvas');cv.width=PW;cv.height=PH;x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,PW,PH);x.fillStyle='#000';x.textBaseline='top';y=M;pages.push(cv)};
+// ===== Gerçek PDF dosyası (kütüphanesiz) =====
+// Şablon sayfaları VEKTÖR: kareler, çizgiler, semboller ve sayılar PDF'in kendi komutlarıyla çizilir (sıkıştırmasız, kayıpsız, her büyütmede keskin).
+// Yazı sayfaları (kapak, malzeme listesi, sıra listesi, talimat) her dilde çalışsın diye resimdir; JPEG DEĞİL, Flate (zlib) ile kayıpsız sıkıştırılmış RGB.
+// Sayfalar tek tek üretilir, yazılır ve bellekten bırakılır: büyük desende bütün sayfalar aynı anda bellekte durmaz.
+const hasCS=typeof CompressionStream!=='undefined';
+async function zdeflate(u8){if(!hasCS)return null;const cs=new CompressionStream('deflate'),w=cs.writable.getWriter();w.write(u8).catch(()=>{});w.close().catch(()=>{});return new Uint8Array(await new Response(cs.readable).arrayBuffer())}
+function rgbOf(cv){const w=cv.width,h=cv.height,d=cv.getContext('2d').getImageData(0,0,w,h).data,o=new Uint8Array(w*h*3);for(let i=0,j=0;i<d.length;i+=4,j+=3){o[j]=d[i];o[j+1]=d[i+1];o[j+2]=d[i+2]}return o}
+function pdfDoc(wmm,hmm){const enc=new TextEncoder(),blobs=[],offs=[],kids=[],W=f2(wmm*PT),H=f2(hmm*PT);let len=0,nid=5;
+  const emit=(n,chunks)=>{offs[n]=len;const bs=chunks.map(c=>typeof c==='string'?enc.encode(c):c);let z=0;for(const q of bs)z+=q.length;blobs.push(new Blob(bs));len+=z},
+    stream=(n,dict,data)=>emit(n,[`${n} 0 obj\n<< ${dict} /Length ${data.length} >>\nstream\n`,data,'\nendstream\nendobj\n']);
+  {const hd=new Uint8Array([37,80,68,70,45,49,46,52,10,37,226,227,207,211,10]);blobs.push(new Blob([hd]));len+=hd.length}
+  async function addPage(content,imgs=[]){const xo=[];let ops='';
+    for(const[i,im]of imgs.entries()){const id=nid++,z=await zdeflate(im.rgb);stream(id,`/Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8${z?' /Filter /FlateDecode':''}`,z||im.rgb);
+      xo.push(`/Im${i} ${id} 0 R`);ops+=`q ${f2(im.wmm*PT)} 0 0 ${f2(im.hmm*PT)} ${f2(im.x*PT)} ${f2((hmm-im.y-im.hmm)*PT)} cm /Im${i} Do Q\n`}
+    const cb=enc.encode(ops+content),cz=await zdeflate(cb),cid=nid++,pid=nid++;stream(cid,cz?'/Filter /FlateDecode':'',cz||cb);
+    emit(pid,[`${pid} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> /XObject << ${xo.join(' ')} >> >> /Contents ${cid} 0 R >>\nendobj\n`]);kids.push(pid)}
+  function finish(){emit(2,[`2 0 obj\n<< /Type /Pages /Count ${kids.length} /Kids [${kids.map(k=>k+' 0 R').join(' ')}] >>\nendobj\n`]);emit(1,['1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n']);
+    emit(3,['3 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>\nendobj\n']);emit(4,['4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>\nendobj\n']);
+    const x=len,n=nid;return new Blob([...blobs,`xref\n0 ${n}\n0000000000 65535 f \n`+Array.from({length:n-1},(_,i)=>String(offs[i+1]).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${n} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF\n`],{type:'application/pdf'})}
+  return{addPage,finish,get count(){return kids.length}}}
+// metin içinde şekil sembolü: özel karakter (U+E000+şekil no) yazı akışında küçük çizim olarak yerleşir
+const rtSym=j=>{const d=symDef(j);return d.s!==undefined?String.fromCharCode(0xE000+d.s):d.t};
+async function makePDFfile(onProg){if(!grid)return null;await loadDB().catch(()=>{});
+  const o={bw:pdfO.col==='bw',sym:$('pdfSym').checked},[PWm,PHm]=pdfO.paper==='A3'?[297,420]:[210,297],Mm=10,CWm=PWm-2*Mm,K=hasCS?8:6,PW=PWm*K,PH=PHm*K,M=Mm*K,CW=PW-2*M;
+  const b=BEAD[grid.stitch],pl=pdfPlan(),{cs,rs}=pl,c=calcData(grid,calib),nm=curName||'Atelier Yasmin',fin=k=>{const x=DB&&DB.find(y=>y.code===k);return x?x.fin:''},doc=pdfDoc(PWm,PHm);
+  const pt=v=>Math.round(v*K*.3528),SER='Lora,Georgia,serif',SAN='system-ui,-apple-system,Segoe UI,Roboto,sans-serif',tick=()=>new Promise(r=>setTimeout(r,0));
+  let cv=null,x,y;const fq=[];
+  const page=()=>{if(cv)fq.push(cv);cv=document.createElement('canvas');cv.width=PW;cv.height=PH;x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,PW,PH);x.fillStyle='#000';x.textBaseline='top';y=M};
+  const drain=async()=>{while(fq.length){const q=fq.shift(),rgb=rgbOf(q);q.width=q.height=0;await doc.addPage('',[{rgb,w:PW,h:PH,x:0,y:0,wmm:PWm,hmm:PHm}]);await tick()}};
+  const endText=async()=>{if(cv){fq.push(cv);cv=null}await drain()};
   const head=r=>{x.font=`${pt(8)}px ${SAN}`;x.fillStyle='#555';x.textAlign='left';x.fillText(nm,M,y);x.textAlign='right';x.fillText(r,PW-M,y);x.textAlign='left';x.fillStyle='#000';y+=pt(8)*1.6;x.fillRect(M,y,CW,1);y+=pt(8)};
-  const wrap=(s,size,font=SAN,bold)=>{x.font=`${bold?'600 ':''}${pt(size)}px ${font}`;const lh=pt(size)*1.35,out=[];for(const para of String(s).split('\n')){let ln='';for(const w of para.split(' ')){const tr=ln?ln+' '+w:w;if(x.measureText(tr).width>CW&&ln){out.push(ln);ln=w}else ln=tr}out.push(ln)}
-    for(const l of out){if(y+lh>PH-M){page();head('');x.font=`${bold?'600 ':''}${pt(size)}px ${font}`}x.fillText(l,M,y);y+=lh}};
+  // yazı akışı: şekil sembolleri (özel karakter) çizilir, diğer her şey yazı
+  const fsPx=()=>+/(\d+(?:\.\d+)?)px/.exec(x.font)[1],rtW=s=>{let w=0,seg='';const ic=fsPx()*.95;for(const ch of s){const k=ch.charCodeAt(0);if(k>=0xE000&&k<0xE020){w+=x.measureText(seg).width+ic;seg=''}else seg+=ch}return w+x.measureText(seg).width};
+  const rtDraw=(s,px,py)=>{const fp=fsPx(),cp=canvasPainter(x,1);let seg='',cx=px;const flush=()=>{if(seg){x.fillText(seg,cx,py);cx+=x.measureText(seg).width;seg=''}};
+    for(const ch of s){const k=ch.charCodeAt(0);if(k>=0xE000&&k<0xE020){flush();symDraw(cp,{s:k-0xE000},cx+fp*.47,py+fp*.52,fp*.8,'#000000',fp);cx+=fp*.95}else seg+=ch}flush()};
+  const wrap=(s,size,font=SAN,bold)=>{x.font=`${bold?'600 ':''}${pt(size)}px ${font}`;const lh=pt(size)*1.35,out=[];for(const para of String(s).split('\n')){let ln='';for(const w of para.split(' ')){const tr=ln?ln+' '+w:w;if(rtW(tr)>CW&&ln){out.push(ln);ln=w}else ln=tr}out.push(ln)}
+    for(const l of out){if(y+lh>PH-M){page();head('');x.font=`${bold?'600 ':''}${pt(size)}px ${font}`}rtDraw(l,M,y);y+=lh}};
   const gap=v=>{y+=pt(v)};
   // kapak
   page();x.font=`italic 500 ${pt(20)}px ${SER}`;x.fillText(nm,M,y);y+=pt(20)*1.4;x.font=`${pt(9)}px ${SAN}`;x.fillStyle='#8a6a35';x.fillText('Atelier Yasmin · '+new Date().toLocaleDateString(L),M,y);x.fillStyle='#000';y+=pt(9)*2;
-  const prev=document.createElement('canvas');draw(prev,Math.max(1,Math.min(40,CW/((grid.cols+.5)*b.w),110*K/((grid.rows+.5)*b.h))),false,1,true);// sayfa çözünürlüğünde çizilir, büyütülüp bulanıklaşmaz
-  {const k=Math.min(CW/prev.width,110*K/prev.height),w=prev.width*k,h=prev.height*k;x.drawImage(prev,M+(CW-w)/2,y,w,h);y+=h+pt(10)}
+  {const prev=document.createElement('canvas');draw(prev,Math.max(1,Math.min(40,CW/((grid.cols+.5)*b.w),110*K/((grid.rows+.5)*b.h))),false,1,true);// sayfa çözünürlüğünde çizilir, büyütülüp bulanıklaşmaz
+   const k=Math.min(CW/prev.width,110*K/prev.height),w=prev.width*k,h=prev.height*k;x.drawImage(prev,M+(CW-w)/2,y,w,h);y+=h+pt(10);prev.width=prev.height=0}
   const jt=grid.jt&&JT[grid.jt];if(jt)wrap(`${T('jtL')}: ${jtName(grid.jt)}${jt.pair?' ('+T('pairNote')+')':''}${T('find_'+grid.jt)?' · '+T('findH')+': '+T('find_'+grid.jt):''}`,10);
   wrap(`${T('pdfTech')}: ${stName(grid.stitch)}${grid.stitch==='square'?' · '+T('sqNotLoom'):''} · ${grid.cols} × ${grid.rows} · ${T('cSum',c.tot,c.tw,c.cols.length)}`,10);
   wrap(T('cRows',c.n,c.m)+' '+T('cSize',c.W,c.H),10);wrap(T('pdfPlan',cs.length,rs.length),10);gap(6);
   x.font=`italic 500 ${pt(13)}px ${SER}`;x.fillText(T('pdfMat'),M,y);y+=pt(13)*1.6;
   const hd=T('pdfHead').split('|'),cw=[.09,.08,.07,.15,.29,.1,.11,.11].map(v=>v*CW),rh=pt(10)*1.9,cell=(cells,bold)=>{if(y+rh>PH-M){page();head('')}let cx=M;x.font=`${bold?'600 ':''}${pt(9)}px ${SAN}`;
-    cells.forEach((v,i)=>{if(v&&v.sw){x.fillStyle=v.sw;x.fillRect(cx+2,y+rh*.15,cw[i]*.7,rh*.6);x.strokeStyle='#888';x.strokeRect(cx+2,y+rh*.15,cw[i]*.7,rh*.6);x.fillStyle='#000'}else{let s=String(v??'');while(s&&x.measureText(s).width>cw[i]-6)s=s.slice(0,-1);x.fillText(s,cx+2,y+rh*.25)}cx+=cw[i]});
+    cells.forEach((v,i)=>{if(v&&v.sw){x.fillStyle=v.sw;x.fillRect(cx+2,y+rh*.15,cw[i]*.7,rh*.6);x.strokeStyle='#888';x.strokeRect(cx+2,y+rh*.15,cw[i]*.7,rh*.6);x.fillStyle='#000'}
+      else if(v&&v.sy!==undefined){symDraw(canvasPainter(x,1),symDef(v.sy),cx+rh*.45,y+rh*.45,rh*.62,'#000000',cw[i]*.8)}
+      else{let s=String(v??'');while(s&&x.measureText(s).width>cw[i]-6)s=s.slice(0,-1);x.fillText(s,cx+2,y+rh*.25)}cx+=cw[i]});
     y+=rh;x.fillStyle='#ddd';x.fillRect(M,y-1,CW,1);x.fillStyle='#000'};
-  cell(hd,true);c.cols.forEach(v=>cell([o.symOf[v.j],{sw:hex(grid.pal[v.j])},v.j+1,dbOf(v.j),fin(dbOf(v.j)),v.k,v.kw,`${v.packs} × ${v.pg} g`]));
+  cell(hd,true);for(const v of c.cols){cell([{sy:v.j},{sw:hex(grid.pal[v.j])},v.j+1,dbOf(v.j),fin(dbOf(v.j)),v.k,v.kw,`${v.packs} × ${v.pg} g`]);if(fq.length)await drain()}
   if(grid.notes){gap(6);wrap(T('notesL')+': '+grid.notes,10)}gap(4);wrap(T('pdfEst'),8);
-  // ızgara sayfaları (yazdırma PDF'iyle aynı tileCanvas, 1 mm = 6 piksel)
+  await endText();
+  // şablon sayfaları: vektör. Başlık yazısı (her dilde) küçük, kayıpsız bir resim şeridi.
   const n=cs.length*rs.length;let i=0;
-  for(const[r0,r1]of rs)for(const[q0,q1]of cs){i++;page();head(T('pdfPage',i,n,r0+1,r1+1,q0+1,q1+1));const tc=tileCanvas(r0,q0,r1,q1,z,o),k=Math.min(1,CW/tc.width,(PH-M-y)/tc.height);x.drawImage(tc,M,y,tc.width*k,tc.height*k)}
+  for(const[r0,r1]of rs)for(const[q0,q1]of cs){i++;if(onProg)onProg(i,n);const P=pdfPainter(PHm);tileDraw(P,r0,q0,r1,q1,o,Mm,Mm+9,CWm);P.line(Mm,Mm+8,Mm+CWm,Mm+8,.2,'#000000');
+    const HK=12,hc=document.createElement('canvas');hc.width=Math.round(CWm*HK);hc.height=7*HK;{const hx=hc.getContext('2d'),fp=8*.3528*HK;hx.fillStyle='#fff';hx.fillRect(0,0,hc.width,hc.height);hx.textBaseline='middle';hx.font=`${fp}px ${SAN}`;hx.fillStyle='#555';hx.textAlign='left';hx.fillText(nm,0,hc.height/2);hx.textAlign='right';hx.fillText(T('pdfPage',i,n,r0+1,r1+1,q0+1,q1+1),hc.width,hc.height/2)}
+    const rgb=rgbOf(hc),hw=hc.width,hh=hc.height;hc.width=hc.height=0;await doc.addPage(String(P),[{rgb,w:hw,h:hh,x:Mm,y:Mm,wmm:CWm,hmm:7}]);await tick()}
   // sıra sıra okuma
   if($('pdfRows').checked){page();head(T('rowsH'));const br=grid.stitch!=='peyote',N=br?grid.rows:grid.cols,m=br?grid.cols:grid.rows;
     for(let a=0;a<N;a++){const dd=grid.stitch==='square'?sqDir(grid,a):1,ks=[...Array(m).keys()];if(dd<0)ks.reverse();const runs=[];for(const k of ks){const p=grid.cells[br?a*grid.cols+k:k*grid.cols+a];if(runs.length&&runs.at(-1)[0]===p)runs.at(-1)[1]++;else runs.push([p,1])}
-      wrap(`${T(br?'row':'col')} ${a+1}${grid.stitch==='square'?(dd>0?' →':' ←'):''}: `+runs.map(([p,k])=>p<0?T('empty',k):`${k}×${o.symOf[p]}${dbOf(p)?' '+dbOf(p):' ('+(p+1)+')'}`).join(', '),9)}}
+      wrap(`${T(br?'row':'col')} ${a+1}${grid.stitch==='square'?(dd>0?' →':' ←'):''}: `+runs.map(([p,k])=>p<0?T('empty',k):`${k}×${rtSym(p)}${dbOf(p)?' '+dbOf(p):' ('+(p+1)+')'}`).join(', '),9);if(fq.length)await drain()}}
   // kareleme talimatı
   if(grid.stitch==='square'){page();head(T('sqInstrH'));wrap(T('square')+' · '+T('sqNotLoom'),10,SAN,true);gap(3);
-    [4,5,6,7,8,9,10,12,13,14].forEach((k,j)=>{wrap(`${j+1}. ${T('lt'+k)}`,10,SAN,true);wrap(T('ld'+k),9);gap(2)});
+    for(const[j,k]of[4,5,6,7,8,9,10,12,13,14].entries()){wrap(`${j+1}. ${T('lt'+k)}`,10,SAN,true);wrap(T('ld'+k),9);gap(2);if(fq.length)await drain()}
     const sh=[];for(let r=0;r<grid.rows;r++){const st_=sqSteps(grid,r).filter(s=>/inc|dec|skip/.test(s.t)||(s.t==='turn'&&s.n));if(st_.length)sh.push(`${T('row')} ${r+1}: `+st_.map(s=>sqText(grid,r,s)).join(' '))}
-    if(sh.length){gap(3);wrap(T('sqShapeH'),10,SAN,true);sh.forEach(l=>wrap(l,9))}gap(3);wrap(T('sqPass'),9);wrap(T('sqNeedle'),9);wrap('Beadworkers Guild (2011): Square Stitch; Shaping in Square Stitch · Tsubuzukan · Miyuki Beading',7)}
-  const b64=u=>{const s=atob(u.split(',')[1]),a=new Uint8Array(s.length);for(let k=0;k<s.length;k++)a[k]=s.charCodeAt(k);return a};
-  return{blob:pdfBytes(pages.map(p=>({w:p.width,h:p.height,jpg:b64(p.toDataURL('image/jpeg',.9))})),PWm,PHm),n:pages.length,name:(curName||'atelier-yasmin').replace(/[\\/:*?"<>|]+/g,'-').slice(0,40)+'.pdf'}}
+    if(sh.length){gap(3);wrap(T('sqShapeH'),10,SAN,true);for(const l of sh){wrap(l,9);if(fq.length)await drain()}}gap(3);wrap(T('sqPass'),9);wrap(T('sqNeedle'),9);wrap('Beadworkers Guild (2011): Square Stitch; Shaping in Square Stitch · Tsubuzukan · Miyuki Beading',7)}
+  await endText();
+  return{blob:doc.finish(),n:doc.count,name:(curName||'atelier-yasmin').replace(/[\\/:*?"<>|]+/g,'-').slice(0,40)+'.pdf'}}
 function shareBlob(bl,name){const f=new File([bl],name,{type:bl.type});
   if(!isAndroid&&navigator.canShare&&navigator.canShare({files:[f]}))return navigator.share({files:[f]});
   const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=name;a.click();return Promise.resolve()}
 let pdfReadyF=null;
 $('pdfFile').onclick=async()=>{const bt=$('pdfFile');bt.disabled=true;bt.textContent=T('pdfWait');$('pdfShare').hidden=true;
-  try{pdfReadyF=await makePDFfile();if(!pdfReadyF)return;
+  try{pdfReadyF=await makePDFfile((i,n)=>{bt.textContent=T('pdfProg',i,n)});if(!pdfReadyF)return;
     // iPhone'da uzun hazırlıktan sonra paylaş menüsü dokunuş ister: hazır düğmesi her zaman gösterilir
     $('pdfShare').hidden=false;shareBlob(pdfReadyF.blob,pdfReadyF.name).catch(()=>{})}
   catch(e){console.error(e);alert('PDF: '+e.message)}finally{bt.disabled=false;bt.textContent=T('pdfFile')}};
@@ -2151,6 +2308,31 @@ window.selfTest=()=>{const F=[],A=console.assert;console.assert=(c,...m)=>{if(!c
     console.assert(sqText(Z,1,sqSteps(Z,1).at(-1)).includes(T('stStopOff')),'durdurucu boncuk adımı eksik')}
   {const g0=grid;for(const s of STITCHES){grid={cols:4,rows:3,stitch:s,cells:Int16Array.from([0,1,-1,2,1,0,2,-1,2,2,1,0]),pal:[[10,0,0],[0,20,0],[0,0,30]]};
       const m=beads3D('pendant'),col=m.out.filter(o=>o.c);console.assert(col.length===10&&m.out.every((o,i)=>o.c===(grid.cells[i]<0?null:grid.pal[grid.cells[i]])),'3D desenle eşleşmiyor',s)}grid=g0}
+  // v42: benzersiz baskı sembolleri, karşıtlık, kilitli renkli eşleme, rezervli stok düşme, yedek doğrulama
+  {const seen=new Set();let uniq=true;for(let j=0;j<700;j++){const d=symDef(j),k=d.s!==undefined?'s'+d.s:'t'+d.t;if(seen.has(k))uniq=false;seen.add(k)}
+    console.assert(uniq&&symDef(0).s===0&&symDef(45).t==='8'&&symDef(46).t.length===2&&symDef(20).t==='A'&&seen.size===700,'semboller benzersiz değil');
+    console.assert(!Array.from({length:700},(_,j)=>symDef(j).t||'').some(t=>/[2569Z]/.test(t)),'ters çevrilince karışan karakter var');
+    const cr=(a,b)=>{const x=lumRel(a),y=lumRel(b),h=Math.max(x,y),l=Math.min(x,y);return(h+.05)/(l+.05)};let minC=99;for(let r=0;r<256;r+=15)for(let g=0;g<256;g+=15)for(let b=0;b<256;b+=15){const c=[r,g,b],ink=symInk(c)==='#000000'?[0,0,0]:[255,255,255];minC=Math.min(minC,cr(c,ink))}
+    console.assert(minC>=4.5,'sembol karşıtlığı düşük',minC)}
+  {const g0=grid,s0=sel;grid={cols:4,rows:1,stitch:'brick',cells:Int16Array.from([0,1,2,3]),pal:[[10,20,30],[12,22,32],[200,200,10],[210,205,20]],db:['','','',''],lock:[0]};
+    const A={code:'DB-0001',rgb:[1,1,1]},B={code:'DB-0002',rgb:[250,250,0]},pl=matchPlan(c=>c[0]>100?B:A);
+    console.assert(pl.pal[0].join()==='10,20,30'&&pl.db[0]===''&&pl.dup.length===1&&pl.dup[0].code==='DB-0002'&&pl.dup[0].idx.join()==='2,3','eşleme planı hatalı',JSON.stringify(pl.dup));
+    const pal0=grid.pal.map(c=>c.join());applyMatch(pl);
+    console.assert(grid.pal.length===3&&grid.pal[0].join()==='10,20,30'&&String(grid.cells)==='0,1,2,2'&&grid.lock.join()==='0'&&grid.db.join()===',DB-0001,DB-0002','eşleme kilitli rengi değiştirdi',String(grid.cells));
+    // kilitli renk aynı koda düşen kilitsiz rengi kendine katar; kilitli renk değişmez
+    grid={cols:3,rows:1,stitch:'brick',cells:Int16Array.from([0,1,2]),pal:[[90,90,90],[100,100,100],[5,5,5]],db:['DB-0001','',''],lock:[0]};
+    const p2=matchPlan(c=>c[0]<50?B:A);console.assert(p2.dup.length===1&&p2.dup[0].code==='DB-0001'&&p2.dup[0].idx.join()==='0,1','kilitli+kilitsiz çakışma bulunmadı',JSON.stringify(p2.dup));
+    applyMatch(p2);console.assert(grid.pal.length===2&&grid.pal[0].join()==='90,90,90'&&String(grid.cells)==='0,0,1'&&grid.db.join()==='DB-0001,DB-0002','kilitli renk korunmadı',String(grid.cells));
+    grid=g0;sel=s0}
+  {const sv=JSON.stringify(stock),L=localStorage.getItem(SK);stock.items={'DB-0010':30};stock.res={A:{'DB-0010':25}};stock.log=[];
+    const r1=stockDeduct('B',{'DB-0010':12},'t');console.assert(!r1.ok&&r1.short&&r1.short[0][2]===5&&stock.items['DB-0010']===30&&stock.res.A['DB-0010']===25&&!stock.log.length,'stok yetersizken düştü',JSON.stringify(stock));
+    stock.res={A:{'DB-0010':10},B:{'DB-0010':12}};const r2=stockDeduct('B',{'DB-0010':12,'DB-0011':1},'t');console.assert(!r2.ok&&stock.items['DB-0010']===30&&stock.res.B,'kısmi düşüm yapıldı',JSON.stringify(stock));
+    const r3=stockDeduct('B',{'DB-0010':12},'t');console.assert(r3.ok&&stock.items['DB-0010']===18&&stock.res.A['DB-0010']===10&&!stock.res.B&&stock.log.length===1&&avail('DB-0010','C')===8,'rezerve saygılı düşüm hatalı',JSON.stringify(stock));
+    Object.keys(stock).forEach(k=>delete stock[k]);Object.assign(stock,JSON.parse(sv));if(L===null)localStorage.removeItem(SK);else localStorage.setItem(SK,L)}
+  {const ok=cleanProject({id:'a1',cols:2,rows:1,stitch:'brick',pal:[[0,0,0],[255,0,0]],cells:[0,1],thumb:'x" onerror="alert(1)',name:'<b>',db:['DB-0010','x']});
+    console.assert(ok&&ok.thumb.startsWith('data:image/png')&&ok.db.join()==='DB-0010,'&&ok.v===2,'proje temizleme hatalı',ok&&ok.thumb);
+    console.assert(!cleanProject({id:'a"b',cols:1,rows:1,stitch:'brick',pal:[[0,0,0]],cells:[0]})&&!cleanProject({id:'a',cols:2,rows:1,stitch:'brick',pal:[[0,0,0]],cells:[0,5]})&&!cleanProject({id:'a',cols:2,rows:1,stitch:'brick',pal:[[0,0,0]],cells:[0]})&&!cleanProject(null)&&!cleanProject({id:'a',cols:1,rows:1,stitch:'zz',pal:[[0,0,0]],cells:[0]}),'bozuk proje kabul edildi');
+    const st=cleanStock({items:{'DB-0010':5.4,'bad':3,'DB-0011':-2},res:{__proto__:1,'x y':{'DB-0010':1}}});console.assert(st&&st.items['DB-0010']===5&&!('bad'in st.items)&&!('DB-0011'in st.items)&&!st.res['x y'],'stok temizleme hatalı',JSON.stringify(st))}
   }catch(e){F.push('hata: '+e.message)}finally{console.assert=A}return F};selfTest();
 // Ana sayfa: son projeler, hazır tasarımlar (gerçek şablon üreticisiyle), hızlı erişim
 // [şekil, takı türü, ad, iç renk (DEFPAL sırası)]

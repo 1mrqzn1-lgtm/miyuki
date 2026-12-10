@@ -40,13 +40,23 @@ async function run(){const w=document.getElementById('f').contentWindow,$=id=>w.
       const want=s==='peyote'?6:5,sq=s==='square';
       ok('PDF '+name+': kapak, ızgara, sıra listesi, teknik adı',pgs>=3&&tx.includes(name)&&rowsN===want&&tx.includes('DB-0010'),`sayfa ${pgs}, liste ${rowsN}/${want}`);
       ok('PDF '+name+(sq?': kareleme talimatı ve sıra yönleri var':': kareleme talimatı yok'),sq?tx.includes(E("T('sqInstrH')"))&&/→/.test(tx)&&/←/.test(tx)&&tx.includes(E("T('sqNotLoom')")):!tx.includes(E("T('sqInstrH')")));
+      ok('Yazdırma '+name+': semboller varsayılan açık, ızgara sayfaları vektör (SVG), kapakta tek resim',$('pdfSym').checked&&pa.querySelectorAll('section.pg>svg').length>=1&&pa.querySelectorAll('img').length===1&&pa.querySelector('section.pg>svg text')!==null);
       w.document.body.classList.remove('pdf');pa.innerHTML=''}
+    // Desen ve lejant bire bir: her renk her yerde aynı sembolle çizilir, renkler arası sembol tekrarı yok (60 renk, 2 karakterli kodlar dahil)
+    {E(`grid={cols:12,rows:10,stitch:'brick',cells:Int16Array.from({length:120},(_,i)=>(i*7)%60),pal:Array.from({length:60},(_,i)=>[i*4,255-i*4,(i*37)%256]),db:[],lock:[],done:[],bd:[],cur:0,jt:'',notes:''}`);
+     const rec=[],orig=w.symDef,os=w.symDraw;w.symDraw=(P,d,cx,cy,size,col,mw)=>{rec.push({k:d.s!==undefined?'s'+d.s:'t'+d.t,size});return os(P,d,cx,cy,size,col,mw)};
+     E("pdfO.paper='A4';pdfO.col='color'");const P=E('svgPainter()'),dm=E('tileDraw')(P,0,0,9,11,{bw:false,sym:true},0,0,190);w.symDraw=os;
+     const cellK=rec.filter(r=>r.size<3).map(r=>r.k),legK=rec.filter(r=>r.size>=3).map(r=>r.k),want={};for(let i=0;i<120;i++){const k=((k0)=>{const d=orig(k0);return d.s!==undefined?'s'+d.s:'t'+d.t})((i*7)%60);want[k]=(want[k]||0)+1}
+     const got={};cellK.forEach(k=>got[k]=(got[k]||0)+1);
+     ok('Desen–lejant eşleşmesi: her renk için hücre sembolü = lejant sembolü, tekrar yok',JSON.stringify(Object.entries(want).sort())===JSON.stringify(Object.entries(got).sort())&&new Set(legK).size===legK.length&&legK.length===60&&legK.every(k=>k in got),cellK.length+' hücre, '+legK.length+' lejant');
+     const ks=Array.from({length:60},(_,j)=>{const d=orig(j);return d.s!==undefined?'s'+d.s:'t'+d.t});ok('60 rengin sembol kodları benzersiz, 6/9/2/5/Z yok',new Set(ks).size===60&&!ks.some(k=>/^t.*[2569Z]/.test(k)))}
     // PDF dosyası (iPhone için; yazdırma ekranı gerekmez): geçerli PDF, beklenen sayfa sayısı
     for(const s of E('STITCHES')){E(`grid={cols:6,rows:5,stitch:'${s}',cells:Int16Array.from({length:30},(_,i)=>i%7===3?-1:i%3),pal:[[200,40,60],[240,220,170],[60,90,150]],db:['DB-0010','',''],lock:[],done:[],bd:[],cur:0,jt:'',notes:''}`);
       const rr=await w.makePDFfile(),tx=new TextDecoder('latin1').decode(new Uint8Array(await rr.blob.arrayBuffer())),np=(tx.match(/\/Type \/Page /g)||[]).length,want=s==='square'?4:3;
+      ok('PDF dosyası '+E('stName')(s)+': JPEG yok, kayıpsız (Flate), vektör ızgara sayfası',!tx.includes('/DCTDecode')&&(tx.match(/\/Subtype \/Image/g)||[]).length===rr.n&&(E('hasCS')?tx.includes('/FlateDecode'):true));
       ok('PDF dosyası '+E('stName')(s)+': geçerli dosya, '+want+' sayfa',tx.startsWith('%PDF-1.4')&&tx.trimEnd().endsWith('%%EOF')&&np===want&&rr.n===want&&rr.name.endsWith('.pdf'),`sayfa ${np}`)}
     E('grid=window.__g0');
-    if(FULL)await full(w,$,E);
+    if(FULL){await full(w,$,E);await full2(w,$,E)}
   }catch(e){ok('Beklenmeyen hata',false,e.message+' '+(e.stack||'').split('\n')[1])}
   document.getElementById('sum').textContent=`SONUÇ: ${pass} geçti, ${fail} kaldı${FULL?' (veri testleri dahil)':''}`;document.body.dataset.done=fail?'fail':'pass'}
 // Veri testleri: yalnız ?full=1 ve yerel adreste; sonunda eklenen test projeleri silinir
@@ -80,4 +90,55 @@ async function full(w,$,E){const ids=[];IDBW=w;
   E('clearTimeout(saveT);saveProj()');const kp=E('loadProjects()').find(p=>p.id===ids[1]);E('openProject('+JSON.stringify(ids[1])+')');ok('Kareleme: kaldığı yer kaydediliyor',kp.sk>=0&&E('grid.cur')===kp.cur&&E('grid.sk')===kp.sk);
   // temizlik
   w.storeProjects(E('loadProjects()').filter(p=>!ids.includes(p.id)));await E(`idbPut('trash',[])`);}
+
+// v42 veri testleri: kayıt tamamlanmadan "Kaydedildi" yok, bozuk/eski yedek, iptal edilen paylaşım, kilitli renk eşleme
+async function full2(w,$,E){const ids=[],alerts=[];w.alert=m=>alerts.push(String(m));IDBW=w;w.confirm=()=>true;
+  const mk=(id,date,cells,extra={})=>({v:2,id,name:id,date,cols:3,rows:2,stitch:'brick',cells,pal:[[0,0,0],[255,0,0],[0,0,255]],db:[],hist:[],...extra});
+  const snapJ=()=>JSON.stringify(E('loadProjects()'));
+  // 1. Kaydedildi yalnız IndexedDB bitince
+  w.go('home');await sleep(200);w.document.querySelector('#presets [data-i="1"]').click();await sleep(900);const id=E('curId')||(E('saveProj()'),E('curId'));ids.push(id);
+  const re=/\d\d[:.]\d\d/;E('pushHist();grid.cells[0]=0;renderAll()');const pr=E('saveProj()');const early=$('saveState').textContent;await pr;const late=$('saveState').textContent;
+  ok('Kayıt: IndexedDB bitmeden "Kaydedildi" yazmıyor, bitince yazıyor',!re.test(early)&&re.test(late),`önce="${early}" sonra="${late}"`);
+  const ip=await E("idbGet('projects')");ok('Kayıt: bitince IndexedDB gerçekten güncel',ip&&ip.a.some(p=>p.id===id&&p.cells[0]===0));
+  // 2. her iki depo da başarısız: "Kaydedildi" yok, hata görünür
+  const si=w.Storage.prototype.setItem,pf=w.IDBObjectStore.prototype.put;w.Storage.prototype.setItem=function(k,v){if(String(k).startsWith('miyuki-projects'))throw new w.DOMException('dolu','QuotaExceededError');return si.call(this,k,v)};
+  w.IDBObjectStore.prototype.put=function(){throw new w.DOMException('hata','UnknownError')};
+  E('pushHist();grid.cells[1]=0;renderAll()');const r2=await E('saveProj()');w.Storage.prototype.setItem=si;w.IDBObjectStore.prototype.put=pf;E("window.__saveFullTxt=T('saveFull')");
+  ok('Kayıt: iki depo da yazamazsa "Kaydedildi" gösterilmiyor',r2===false&&$('saveState').textContent===w.__saveFullTxt,$('saveState').textContent);
+  E('PJ=null');
+  // 3. bozuk dosyalar mevcut projeleri değiştirmiyor
+  const F=(txt,name='x.json')=>({target:{files:[new w.File([txt],name)],value:''}}),before=snapJ(),bst=JSON.stringify(E('stock'));
+  alerts.length=0;await w.importFile(F('bu json degil {{'));await w.importFile(F('{"projects":[{"id":"zz","cells":[9]}]}'));await w.importFile(F('null'));await w.importFile(F('{"projects":[]}'));await w.importFile(F('{"miyuki":1}'));
+  ok('İçe aktarma: bozuk dosya hatası gösterir, mevcut projeler ve stok aynı kalır',alerts.length>=5&&snapJ()===before&&JSON.stringify(E('stock'))===bst,alerts.length+' uyarı');
+  // 4. karışık dosya: geçerli yüklenir, bozuk atlanır; zararlı küçük resim temizlenir
+  alerts.length=0;const good=mk('imp1',2000,[0,1,2,0,1,2],{thumb:'x" onerror="window.__xss=1'}),bad=mk('imp2',2000,[0,1,7,0,1,2]);
+  await w.importFile(F(JSON.stringify({miyuki:1,projects:[good,bad]})));ids.push('imp1');
+  const g1=E('loadProjects()').find(p=>p.id==='imp1');ok('İçe aktarma: geçerli proje yüklendi, bozuk atlandı ve uyarı verildi',!!g1&&!E('loadProjects()').some(p=>p.id==='imp2')&&alerts.length===1,alerts.join('|'));
+  ok('İçe aktarma: zararlı küçük resim temizlendi',g1&&g1.thumb.startsWith('data:image/png;base64,')&&!w.__xss);
+  // 5. dosyadaki sürüm eskiyse telefondaki güncel proje korunur
+  const a=E('loadProjects()');a.find(p=>p.id==='imp1').date=5000;a.find(p=>p.id==='imp1').cells=[2,2,2,2,2,2];w.storeProjects(a);
+  await w.importFile(F(JSON.stringify({miyuki:1,projects:[mk('imp1',1000,[0,0,0,0,0,0])]})));const g2=E('loadProjects()').find(p=>p.id==='imp1');
+  ok('İçe aktarma: eski yedek güncel projeyi ezmez, Geçmiş\'e eklenir',g2&&String(g2.cells)==='2,2,2,2,2,2'&&g2.hist.length===1);
+  await w.importFile(F(JSON.stringify({miyuki:1,projects:[mk('imp1',9000,[1,1,1,1,1,1])]})));const g3=E('loadProjects()').find(p=>p.id==='imp1');
+  ok('İçe aktarma: daha yeni dosya sürümü uygulanır, eski hâl Geçmiş\'te kalır',g3&&String(g3.cells)==='1,1,1,1,1,1'&&g3.hist.length===2);
+  // 6. stok: geçersiz kodlar atılır
+  await w.importFile(F(JSON.stringify({miyuki:1,stock:{items:{'DB-0010':7,'zzz':3,'DB-0011':-5},res:{}}})));
+  ok('İçe aktarma: stokta yalnız geçerli kodlar',E("stock.items['DB-0010']")===7&&E("'zzz' in stock.items")===false&&E("'DB-0011' in stock.items")===false);
+  // 7. iptal edilen paylaşım yedek sayılmaz
+  const bk0='miyuki-bk-t';w.localStorage.removeItem(bk0);const nav=w.navigator;let mode='abort';
+  Object.defineProperty(nav,'canShare',{value:()=>true,configurable:true});Object.defineProperty(nav,'share',{value:()=>mode==='abort'?Promise.reject(new w.DOMException('iptal','AbortError')):Promise.resolve(),configurable:true});
+  $('bkExp').click();await sleep(300);const afterCancel=w.localStorage.getItem(bk0);
+  mode='ok';$('bkExp').click();await sleep(300);const afterOk=w.localStorage.getItem(bk0);
+  ok('Yedek: iptal edilen paylaşım yedek sayılmadı, tamamlanan sayıldı',afterCancel===null&&!!afterOk,`iptal=${afterCancel} tamam=${afterOk}`);
+  delete nav.canShare;delete nav.share;
+  // 8. kilitli renk eşleme (arayüzden)
+  w.go('home');await sleep(200);$('blank').click();$('blankGo').click();await sleep(700);ids.push(E('curId')||(E('saveProj()'),E('curId')));
+  E(`grid.pal=[[200,30,40],[201,31,41],[199,29,39],[10,10,200]];grid.db=['','','',''];grid.lock=[0];grid.cells=Int16Array.from(grid.cells,(v,i)=>i%4);renderAll()`);
+  const lockedBefore=E('grid.pal[0].join()'),cellsBefore=E('Array.from(grid.cells).join()');let asked=0;w.confirm=()=>{asked++;return false};
+  $('dbMatch').click();await until(()=>asked>0,40);await sleep(100);
+  ok('Eşleme: aynı koda düşen renkler sessiz birleşmez, iptalde hiçbir şey değişmez',asked===1&&E('Array.from(grid.cells).join()')===cellsBefore&&E('grid.pal.length')===4&&E('grid.pal[0].join()')===lockedBefore);
+  w.confirm=()=>true;$('dbMatch').click();await until(()=>E('grid.pal.length')<4,40);
+  ok('Eşleme: kilitli renk aynı kaldı, onaydan sonra yakın tonlar birleşti',E('grid.pal[0].join()')===lockedBefore&&E('grid.pal.length')===3&&E('grid.lock.join()')==='0',E('grid.pal.length')+' renk');
+  // temizlik
+  w.confirm=()=>true;w.storeProjects(E('loadProjects()').filter(p=>!ids.includes(p.id)));await E(`idbPut('trash',[])`);}
 </script></html>
