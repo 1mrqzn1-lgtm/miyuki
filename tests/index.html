@@ -56,6 +56,7 @@ async function run(){const w=document.getElementById('f').contentWindow,$=id=>w.
       ok('PDF dosyası '+E('stName')(s)+': JPEG yok, kayıpsız (Flate), vektör ızgara sayfası',!tx.includes('/DCTDecode')&&(tx.match(/\/Subtype \/Image/g)||[]).length===rr.n&&(E('hasCS')?tx.includes('/FlateDecode'):true));
       ok('PDF dosyası '+E('stName')(s)+': geçerli dosya, '+want+' sayfa',tx.startsWith('%PDF-1.4')&&tx.trimEnd().endsWith('%%EOF')&&np===want&&rr.n===want&&rr.name.endsWith('.pdf'),`sayfa ${np}`)}
     E('grid=window.__g0');
+    await full3(w,$,E);await full4(w,$,E);
     if(FULL){await full(w,$,E);await full2(w,$,E)}
   }catch(e){ok('Beklenmeyen hata',false,e.message+' '+(e.stack||'').split('\n')[1])}
   document.getElementById('sum').textContent=`SONUÇ: ${pass} geçti, ${fail} kaldı${FULL?' (veri testleri dahil)':''}`;document.body.dataset.done=fail?'fail':'pass'}
@@ -92,6 +93,63 @@ async function full(w,$,E){const ids=[];IDBW=w;
   w.storeProjects(E('loadProjects()').filter(p=>!ids.includes(p.id)));await E(`idbPut('trash',[])`);}
 
 // v42 veri testleri: kayıt tamamlanmadan "Kaydedildi" yok, bozuk/eski yedek, iptal edilen paylaşım, kilitli renk eşleme
+// "Şekli koru" (yalnız Küçük 30 / Orta 50): varsayılan akış değişmez, seçenek geri alınabilir, 70/100'de etkisiz
+async function full3(w,$,E){w.confirm=()=>true;w.detectFaces=async()=>{};
+  const c=w.document.createElement('canvas');c.width=1200;c.height=1500;const g=c.getContext('2d');
+  g.fillStyle='#ccd5e3';g.fillRect(0,0,1200,1500);g.fillStyle='#e8bfa3';g.beginPath();g.ellipse(600,750,300,380,0,0,7);g.fill();
+  g.fillStyle='#1d1612';for(const x of[500,700]){g.beginPath();g.ellipse(x,680,26,15,0,0,7);g.fill()}
+  g.strokeStyle='#b03a3a';g.lineWidth=14;g.lineCap='round';g.beginPath();g.moveTo(520,900);g.quadraticCurveTo(600,940,680,900);g.stroke();
+  w.__tst=c;E('img=__tst;mask=null;faces=null');
+  const dark=()=>{const gr=E('grid');let n=0;for(let r=Math.floor(gr.rows*.3);r<Math.floor(gr.rows*.7);r++)for(let q=0;q<gr.cols;q++){const v=gr.cells[r*gr.cols+q];if(v>=0&&gr.pal[v][0]+gr.pal[v][1]+gr.pal[v][2]<200)n++}return n};
+  const red=()=>{const gr=E('grid');let n=0;gr.cells.forEach(v=>{if(v>=0){const p=gr.pal[v];if(p[0]>140&&p[1]<90&&p[2]<90)n++}});return n};
+  const snap=()=>JSON.stringify([E('grid.cols'),E('grid.rows'),Array.from(E('grid.cells')),E('grid.pal')]);
+  const setSize=v=>{const b=w.document.querySelector('#size [data-v="'+v+'"]');if(b.getAttribute('aria-pressed')!=='true')b.click()};
+  const setKeep=on=>{const k=$('shapeKeep');if(k.checked!==on){k.checked=on;k.dispatchEvent(new w.Event('change'))}};
+  ok('Şekli koru: kutu var ve varsayılan kapalı',!!$('shapeKeep')&&$('shapeKeep').checked===false&&E('st.shape')===false);
+  for(const sz of[30,50]){
+    setKeep(false);setSize(sz);E('hist=[]');$('lassoAll').click();await sleep(50);
+    const A=snap(),dA=dark(),rA=red();
+    setKeep(true);await sleep(50);const dB=dark(),rB=red(),B=snap();
+    ok(`Şekli koru ${sz}: göz/ağız gibi küçük kontrastlı bölge ${sz} boncukta daha çok korunuyor`,dB>dA||rB>rA,`koyu ${dA}->${dB}, kırmızı ${rA}->${rB}`);
+    ok(`Şekli koru ${sz}: boncuk genişliği ve satır sayısı aynı`,JSON.parse(A)[0]===JSON.parse(B)[0]&&JSON.parse(A)[1]===JSON.parse(B)[1]&&JSON.parse(B)[0]===sz);
+    ok(`Şekli koru ${sz}: kaynak resim kendiliğinden kırpılmadı`,E('src===img'));
+    setKeep(false);await sleep(50);ok(`Şekli koru ${sz}: kapatınca eski sonuç birebir geri geliyor`,snap()===A);
+  }
+  setSize(70);setKeep(false);E('hist=[]');$('lassoAll').click();await sleep(80);const A7=snap();
+  ok('Şekli koru: 70 boncukta seçenek gizli',$('shapeBox').hidden===true);
+  setKeep(true);await sleep(80);ok('Şekli koru: 70 boncukta açık olsa bile sonuç değişmiyor',snap()===A7);
+  setSize(100);await sleep(80);const A100=snap();setKeep(false);await sleep(80);ok('Şekli koru: 100 boncukta sonuç değişmiyor',snap()===A100);
+  setSize(30);setKeep(true);await sleep(80);
+  ok('Şekli koru: figür küçükse kırpma önerisi görünüyor (otomatik kırpma yok)',$('shapeHint').hidden===false&&E('src===img'));
+  // ince çizgi: tek hücrelik gürültü lekesi üretilmiyor (düz resim, kontrast yok)
+  const f=w.document.createElement('canvas');f.width=1200;f.height=1200;const h=f.getContext('2d');h.fillStyle='#e8bfa3';h.fillRect(0,0,1200,1200);const id=h.getImageData(0,0,1200,1200);let sd=5;for(let i=0;i<id.data.length;i+=4){sd=(sd*16807)%2147483647;const n=(sd/2147483647-.5)*30;id.data[i]+=n;id.data[i+1]+=n;id.data[i+2]+=n}h.putImageData(id,0,0);
+  w.__tst=f;E('img=__tst;mask=null;faces=null;hist=[]');setKeep(true);setSize(50);$('lassoAll').click();await sleep(80);
+  ok('Şekli koru: gürültülü düz zeminde sahte detay üretmiyor (tek renk kalıyor)',E('grid.pal.length')<=2,'renk '+E('grid.pal.length'));
+  setKeep(false);setSize(50);
+}
+
+// Satış PDF'si: normal PDF'ten ayrı, normal PDF aynen kalır, uydurma yön yok
+async function full4(w,$,E){w.confirm=()=>true;
+  const bytes=async r=>new Uint8Array(await r.blob.arrayBuffer());const txt=u=>{let s='';for(let i=0;i<u.length;i+=30000)s+=String.fromCharCode.apply(null,u.subarray(i,i+30000));return s};
+  E(`grid={cols:14,rows:12,stitch:'brick',cells:Int16Array.from({length:168},(_,i)=>i%9===4?-1:i%3),pal:[[200,40,60],[240,220,170],[60,90,150]],db:['DB-0010','DB-0733',''],lock:[],done:[],bd:[],cur:0,jt:'bracelet',notes:''};curName='Deneme'`);
+  await w.loadDB().catch(()=>{});E("pdfO.paper='A3';pdfO.col='bw'");
+  const n1=await w.makePDFfile();const b1=txt(await bytes(n1));
+  const sale=await w.makeSalePDF();const bs=txt(await bytes(sale));
+  ok('Satış PDF: üretildi, geçerli PDF, JPEG yok',bs.startsWith('%PDF')&&!bs.includes('/DCTDecode')&&sale.n>=2,'sayfa '+sale.n);
+  ok('Satış PDF: kağıt ve renk ayarı sonra eski haline dönüyor',E('pdfO.paper')==='A3'&&E('pdfO.col')==='bw');
+  ok('Satış PDF: dosya adı ürün adından, "-satis" ile',/satis\.pdf$/.test(sale.name));
+  const n2=await w.makePDFfile();ok('Normal PDF: satış PDF üretildikten sonra birebir aynı çıkıyor',txt(await bytes(n2))===b1);
+  ok('Satış PDF: kendi sayfa düzeni var (normalden farklı)',bs!==b1);
+  E("pdfO.paper='A4';pdfO.col='color'");
+  const st={};for(const k of['brick','loom','peyote','square']){E(`grid.stitch='${k}'`);st[k]=E('saleStart()')}
+  ok('Satış PDF: brick/loom/peyote için çalışma yönü uydurulmuyor, doğrulanmadı diye yazıyor',['brick','loom','peyote'].every(k=>/doğrulanmadı/.test(st[k])));
+  ok('Satış PDF: peyote sütun, brick sıra mantığıyla başlangıç yazıyor',/sütunu/.test(st.peyote)&&/1\. sırası/.test(st.brick));
+  ok('Satış PDF: kareleme için uygulamadaki sıra yönleri (→ ←) yazılıyor',/1→ 2←/.test(st.square),st.square.slice(0,80));
+  ok('Satış PDF: kod eşleşmeyen renk için uyarı metni var, kod uydurulmuyor',/uydurulmadı/.test(E("SALE_T.tr.noCode"))&&E('dbOf(2)')==='');
+  const miss=[];for(const l of['tr','en']){const o=E('SALE_T.'+l);for(const k in E('SALE_T.tr'))if(o[k]===undefined)miss.push(l+':'+k)}ok('Satış PDF: tr ve en metinleri tam',!miss.length,miss.join());
+  ok('Satış PDF: arayüzde ayrı bölüm ve düğme var',!!$('saleBox')&&!!$('saleGo')&&!!$('salePhoto')&&!!$('saleName'));
+}
+
 async function full2(w,$,E){const ids=[],alerts=[];w.alert=m=>alerts.push(String(m));IDBW=w;w.confirm=()=>true;
   const mk=(id,date,cells,extra={})=>({v:2,id,name:id,date,cols:3,rows:2,stitch:'brick',cells,pal:[[0,0,0],[255,0,0],[0,0,255]],db:[],hist:[],...extra});
   const snapJ=()=>JSON.stringify(E('loadProjects()'));
