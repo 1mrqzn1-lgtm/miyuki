@@ -1021,26 +1021,28 @@ function borderColor(px,cols,rows,empty){
 }
 
 // ŞEKLİ KORU (yalnız Küçük 30 / Orta 50): ince çizgi, siluet ve göz/ağız gibi küçük kontrastlı bölgeler medyan ve temizlikte kaybolmasın
-const keepOn=()=>st.shape&&st.cols<=50;
+const keepOn=()=>st.shape;
+// Kenar ağırlığı boyuta göre: Küçük/Orta (≤50) mevcut ayar; Büyük/Çok büyük için daha hafif (boncuk küçüldükçe medyan zaten ince çizgiyi korur, güçlü koruma yanlış koyu kenar üretir)
+let KT=n=>n>50?{S:6,em:.5,al:128,df:70,fd:.4,ok:.6}:{S:8,em:.35,al:64,df:55,fd:.28,ok:.45};
 function keepShrink(s,W,H){let w=s.width,h=s.height,cur=s;// yarıya indirerek küçült: ince çizgiler tek adımda atlanmaz
   while(w>W*2||h>H*2){w=Math.max(W,Math.ceil(w/2));h=Math.max(H,Math.ceil(h/2));const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(cur,0,0,w,h);cur=c}
   return cur}
 // Hücre başına ortanca renk + koyu/açık küçük bölge adayı. Aday ancak yeterince büyükse ya da komşusunda devam ediyorsa alınır (tek başına leke olmaz).
-function keepSample(d,W,H,rows,cols,S,stitch){
+function keepSample(d,W,H,rows,cols,S,stitch){const T=KT(cols);
   const px=[],empty=[],cand=[],md=nmode(stitch),med=a=>a.sort((x,y)=>x-y)[a.length>>1];
   for(let r=0;r<rows;r++)for(let q=0;q<cols;q++){
     let ox=q*S,oy=r*S;if(stitch==='brick'&&r%2)ox+=S/2;if(stitch==='peyote'&&q%2)oy+=S/2;
     const rs=[],gs=[],bs=[];let n=0;
-    for(let yy=oy;yy<oy+S;yy++)for(let xx=ox;xx<ox+S;xx++){const i=(Math.min(H-1,yy)*W+Math.min(W-1,xx))*4;n++;if(d[i+3]>=64){rs.push(d[i]);gs.push(d[i+1]);bs.push(d[i+2])}}
-    if(rs.length<n*.35){px.push([0,0,0]);empty.push(true);cand.push(null);continue}
+    for(let yy=oy;yy<oy+S;yy++)for(let xx=ox;xx<ox+S;xx++){const i=(Math.min(H-1,yy)*W+Math.min(W-1,xx))*4;n++;if(d[i+3]>=T.al){rs.push(d[i]);gs.push(d[i+1]);bs.push(d[i+2])}}
+    if(rs.length<n*T.em){px.push([0,0,0]);empty.push(true);cand.push(null);continue}
     const c0=[med(rs.slice()),med(gs.slice()),med(bs.slice())],mL=lum(c0);let dk=[0,0,0,0],lt=[0,0,0,0];
     for(let k=0;k<rs.length;k++){const L=.3*rs[k]+.59*gs[k]+.11*bs[k];
-      if(L<mL-55){dk[0]+=rs[k];dk[1]+=gs[k];dk[2]+=bs[k];dk[3]++}else if(L>mL+55){lt[0]+=rs[k];lt[1]+=gs[k];lt[2]+=bs[k];lt[3]++}}
+      if(L<mL-T.df){dk[0]+=rs[k];dk[1]+=gs[k];dk[2]+=bs[k];dk[3]++}else if(L>mL+T.df){lt[0]+=rs[k];lt[1]+=gs[k];lt[2]+=bs[k];lt[3]++}}
     let cd=null;const fd=dk[3]/rs.length,fl=lt[3]/rs.length;
-    if(fd>=.28&&!(fl>=.28&&fl>fd))cd={c:[dk[0]/dk[3],dk[1]/dk[3],dk[2]/dk[3]],f:fd,k:'d'};else if(fl>=.4||(fl>=.28&&fd>=.28))cd={c:[lt[0]/lt[3],lt[1]/lt[3],lt[2]/lt[3]],f:fl,k:'l'};// göz gibi hem koyu hem açık varsa büyük olan kazanır
+    if(fd>=T.fd&&!(fl>=T.fd&&fl>fd))cd={c:[dk[0]/dk[3],dk[1]/dk[3],dk[2]/dk[3]],f:fd,k:'d'};else if(fl>=.4||(fl>=T.fd&&fd>=T.fd))cd={c:[lt[0]/lt[3],lt[1]/lt[3],lt[2]/lt[3]],f:fl,k:'l'};// göz gibi hem koyu hem açık varsa büyük olan kazanır
     px.push(c0);empty.push(false);cand.push(cd)}
   const prot=new Uint8Array(px.length),base=px.slice();
-  for(let i=0;i<px.length;i++){const cd=cand[i];if(!cd)continue;let ok=cd.f>=.45;
+  for(let i=0;i<px.length;i++){const cd=cand[i];if(!cd)continue;let ok=cd.f>=T.ok;
     if(!ok)for(const j of nbrs(Math.floor(i/cols),i%cols,rows,cols,md)){if(empty[j])continue;const o=cand[j];
       if((o&&o.k===cd.k)||Math.abs(lum(px[j])-lum(cd.c))<35){ok=true;break}}
     if(ok){prot[i]=1}else cand[i]=null}
@@ -1053,7 +1055,7 @@ function keepCleanup(cells,lab,rows,cols,brick,prot,keepIdx){const out=cells.sli
     const cnt={};n.forEach(v=>cnt[v]=(cnt[v]||0)+1);const[best,c]=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
     if(c*2>=n.length&&d2(lab[p],lab[best])<400&&Math.abs(lab[p][0]-lab[best][0])<10)out[i]=+best}
   cells.set(out)}
-function keepUI(){const on=st.cols<=50;$('shapeBox').hidden=!on;if(!on)$('shapeHint').hidden=true}
+function keepUI(){$('shapeBox').hidden=false}
 
 function build(){
   $('faceZoom').hidden=!(faces&&faces.length)&&!full;
@@ -1062,7 +1064,7 @@ function build(){
   const b=BEAD[st.stitch],cols=st.cols;
   const rows=Math.max(1,Math.round(src.height/src.width*cols*b.w/b.h));
   const SH=keepOn();keepUI();
-  const S=SH?8:6,W=cols*S,H=rows*S,c=document.createElement('canvas');c.width=W;c.height=H;
+  const S=SH?KT(cols).S:6,W=cols*S,H=rows*S,c=document.createElement('canvas');c.width=W;c.height=H;
   const x=c.getContext('2d',{willReadFrequently:true});if(SH)x.imageSmoothingQuality='high';x.drawImage(SH?keepShrink(src,W,H):src,0,0,W,H);
   const d=x.getImageData(0,0,W,H).data;let px=[],empty=[],prot=null,base=null;
   if(SH){const o=keepSample(d,W,H,rows,cols,S,st.stitch);px=o.px;empty=o.empty;prot=o.prot;base=o.base}
