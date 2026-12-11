@@ -93,7 +93,7 @@ async function full(w,$,E){const ids=[];IDBW=w;
   w.storeProjects(E('loadProjects()').filter(p=>!ids.includes(p.id)));await E(`idbPut('trash',[])`);}
 
 // v42 veri testleri: kayıt tamamlanmadan "Kaydedildi" yok, bozuk/eski yedek, iptal edilen paylaşım, kilitli renk eşleme
-// "Şekli koru" (yalnız Küçük 30 / Orta 50): varsayılan akış değişmez, seçenek geri alınabilir, 70/100'de etkisiz
+// "Şekli koru" (4 boy): varsayılan akış değişmez, seçenek geri alınabilir, 70/100'de daha hafif ayar
 async function full3(w,$,E){w.confirm=()=>true;w.detectFaces=async()=>{};
   const c=w.document.createElement('canvas');c.width=1200;c.height=1500;const g=c.getContext('2d');
   g.fillStyle='#ccd5e3';g.fillRect(0,0,1200,1500);g.fillStyle='#e8bfa3';g.beginPath();g.ellipse(600,750,300,380,0,0,7);g.fill();
@@ -115,10 +115,17 @@ async function full3(w,$,E){w.confirm=()=>true;w.detectFaces=async()=>{};
     ok(`Şekli koru ${sz}: kaynak resim kendiliğinden kırpılmadı`,E('src===img'));
     setKeep(false);await sleep(50);ok(`Şekli koru ${sz}: kapatınca eski sonuç birebir geri geliyor`,snap()===A);
   }
-  setSize(70);setKeep(false);E('hist=[]');$('lassoAll').click();await sleep(80);const A7=snap();
-  ok('Şekli koru: 70 boncukta seçenek gizli',$('shapeBox').hidden===true);
-  setKeep(true);await sleep(80);ok('Şekli koru: 70 boncukta açık olsa bile sonuç değişmiyor',snap()===A7);
-  setSize(100);await sleep(80);const A100=snap();setKeep(false);await sleep(80);ok('Şekli koru: 100 boncukta sonuç değişmiyor',snap()===A100);
+  const filled=()=>{let n=0;E('grid.cells').forEach(v=>{if(v>=0)n++});return n};
+  for(const sz of[70,100]){
+    setSize(sz);setKeep(false);E('hist=[]');$('lassoAll').click();await sleep(120);const A=snap(),dA=dark(),nA=filled(),rA=red();
+    ok(`Şekli koru ${sz}: seçenek artık görünür (4 boyda kullanılabilir)`,$('shapeBox').hidden===false);
+    setKeep(true);await sleep(150);const B=snap(),dB=dark(),nB=filled(),rB=red();
+    ok(`Şekli koru ${sz}: ızgara aynı (${sz} sütun, aynı satır), toplam dolu boncuk farkı en fazla %2`,JSON.parse(A)[0]===sz&&JSON.parse(B)[0]===sz&&JSON.parse(A)[1]===JSON.parse(B)[1]&&Math.abs(nA-nB)<=nA*.02,`dolu ${nA}->${nB}`);
+    ok(`Şekli koru ${sz}: koyu ve kırmızı ayrıntı kayıp vermiyor (hafif ayar)`,dB>=dA*.97&&rB>=rA*.97,`koyu ${dA}->${dB}, kırmızı ${rA}->${rB}`);
+    ok(`Şekli koru ${sz}: kaynak resim kırpılmadı, her boncuk tek geçerli renk`,E('src===img')&&E('Array.from(grid.cells).every(v=>v>=-1&&v<grid.pal.length)'));
+    setKeep(false);await sleep(120);ok(`Şekli koru ${sz}: kapatınca eski sonuç birebir`,snap()===A);
+  }
+  ok('Şekli koru: hafif ayar yalnız 50 üstünde, Küçük/Orta ayarı aynı',E('KT(30).S')===8&&E('KT(50).S')===8&&E('KT(50).fd')===.28&&E('KT(70).S')===6&&E('KT(100).fd')>.28);
   setSize(30);setKeep(true);await sleep(80);
   ok('Şekli koru: figür küçükse kırpma önerisi görünüyor (otomatik kırpma yok)',$('shapeHint').hidden===false&&E('src===img'));
   // ince çizgi: tek hücrelik gürültü lekesi üretilmiyor (düz resim, kontrast yok)
