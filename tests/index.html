@@ -56,7 +56,7 @@ async function run(){const w=document.getElementById('f').contentWindow,$=id=>w.
       ok('PDF dosyası '+E('stName')(s)+': JPEG yok, kayıpsız (Flate), vektör ızgara sayfası',!tx.includes('/DCTDecode')&&(tx.match(/\/Subtype \/Image/g)||[]).length===rr.n&&(E('hasCS')?tx.includes('/FlateDecode'):true));
       ok('PDF dosyası '+E('stName')(s)+': geçerli dosya, '+want+' sayfa',tx.startsWith('%PDF-1.4')&&tx.trimEnd().endsWith('%%EOF')&&np===want&&rr.n===want&&rr.name.endsWith('.pdf'),`sayfa ${np}`)}
     E('grid=window.__g0');
-    await full3(w,$,E);await full4(w,$,E);await full5(w,$,E);await full6(w,$,E);
+    await full3(w,$,E);await full4(w,$,E);await full5(w,$,E);await full6(w,$,E);await full7(w,$,E);
     if(FULL){await full(w,$,E);await full2(w,$,E)}
   }catch(e){ok('Beklenmeyen hata',false,e.message+' '+(e.stack||'').split('\n')[1])}
   document.getElementById('sum').textContent=`SONUÇ: ${pass} geçti, ${fail} kaldı${FULL?' (veri testleri dahil)':''}`;document.body.dataset.done=fail?'fail':'pass'}
@@ -292,6 +292,40 @@ async function full6(w,$,E){w.confirm=()=>true;
   ok('Yakın plan: sayfa 1 kapakta, toplam 3 sayfa, tek paftada harita yok',col.n===3&&Ic.mapBase===0);
   ok('Fotoğraf yok: PDF yine üretiliyor (uydurma yok)',E('salePhotoC')===null&&col.n>0);
   E('DB=null;saleSel={};saleOv=null;grid=window.__g0');
+}
+
+async function full7(w,$,E){w.confirm=()=>true;w.detectFaces=async()=>{};
+  const mk=(txt)=>{const c=w.document.createElement('canvas');c.width=1000;c.height=1300;const g=c.getContext('2d');g.fillStyle='#f6f6f2';g.fillRect(0,0,1000,1300);
+    g.fillStyle='#f08a1a';g.beginPath();g.ellipse(500,300,170,200,0,0,7);g.fill();
+    g.fillStyle='#f0e4c8';g.fillRect(200,655,600,195);if(txt){g.strokeStyle='#8a6a3a';g.lineWidth=10;g.strokeRect(200,655,600,195)}
+    if(txt){g.fillStyle='#2a1c14';g.font='italic 110px "Segoe Script","Brush Script MT",cursive';g.textAlign='center';g.textBaseline='middle';g.fillText('Kitapzede',500,760)}
+    ['#c0392b','#2e86c1','#27ae60','#8e44ad','#f1c40f'].forEach((k,i)=>{g.fillStyle=k;g.fillRect(150+i*140,900,120,300)});return c.toDataURL('image/png')};
+  const load=async u=>{await new Promise(res=>{const im=new w.Image();im.onload=()=>{w.eval('img=null');w.__im=im;E('img=window.__im;mask=null;faces=null;textReset()');res()};im.src=u})};
+  const AREA='{x0:.2,y0:.505,x1:.8,y1:.655}';
+  const run=async(n,on)=>{E(`st.k=12;st.text=${on};st.textArea=${on?AREA:'null'}`);const bx=$('size').querySelector('[data-v="'+n+'"]');if(bx)bx.click();await new Promise(r=>setTimeout(r,80));E('build()');return JSON.parse(E('JSON.stringify({c:Array.from(grid.cells),p:grid.pal,cols:grid.cols,rows:grid.rows,t:window.__textInfo})'))};
+  const col=(r,i)=>r.c[i]<0?'x':r.p[r.c[i]].join();
+  await load(mk(true));E("go('studio');$('app').hidden=false;$('cutCard').hidden=false;$('lassoAll').click()");
+  let offIdent=true,areaOnly=true,changed=0,valid=true,noArea=true,sizes=0;
+  for(const n of[30,50,70,100]){
+    const a=await run(n,false);const a2=await run(n,false);const nb=JSON.parse(E("(st.text=true,st.textArea=null,build(),JSON.stringify({c:Array.from(grid.cells),p:grid.pal}))"));
+    const b2=await run(n,true);sizes++;
+    offIdent=offIdent&&JSON.stringify(a.c)===JSON.stringify(a2.c)&&JSON.stringify(a.p)===JSON.stringify(a2.p);
+    noArea=noArea&&JSON.stringify(nb.c)===JSON.stringify(a.c);
+    const R=a.rows,C=a.cols;let ch=0;
+    for(let i=0;i<a.c.length;i++){if(col(a,i)!==col(b2,i)){const q=i%C,r=Math.floor(i/C),cx=(q+(r%2?.5:0)+.5)/C,cy=(r+.5)/R;ch++;if(!(cx>=.17&&cx<=.83&&cy>=.475&&cy<=.685))areaOnly=false}}
+    changed+=ch;valid=valid&&b2.c.every(v=>v===-1||(v>=0&&v<b2.p.length))&&b2.c.length===a.c.length;
+    const off2=await run(n,false);offIdent=offIdent&&JSON.stringify(off2.c)===JSON.stringify(a.c)}
+  ok('Yazıyı koru: seçenek kapalıyken sonuç birebir aynı, kapatınca tam geri dönüyor',offIdent&&sizes===4);
+  ok('Yazıyı koru: seçenek açık ama alan işaretlenmemişse hiçbir şey değişmiyor',noArea);
+  ok('Yazıyı koru: yalnız seçilen alan değişiyor (dışındaki boncuklar aynı), alan içinde fark var',areaOnly&&changed>0,changed+' fark');
+  ok('Yazıyı koru: her boncuk tek geçerli renk, hücre sayısı ve ızgara ölçüsü aynı',valid);
+  await load(mk(false));E("go('studio');$('app').hidden=false;$('cutCard').hidden=false;$('lassoAll').click()");
+  let same=true;for(const n of[30,50,70,100]){const a=await run(n,false),b2=await run(n,true);same=same&&JSON.stringify(a.c)===JSON.stringify(b2.c)&&JSON.stringify(a.p)===JSON.stringify(b2.p)}
+  ok('Yazıyı koru: yazısız tasarımda (alan açık olsa da) sonuç değişmiyor',same);
+  E("st.text=true;st.textArea={x0:.2,y0:.5,x1:.8,y1:.6}");await load(mk(false));
+  ok('Yazıyı koru: yeni görsel yüklenince seçenek ve alan sıfırlanıyor',E('st.text')===false&&E('st.textArea')===null);
+  const keys=['textOpt','textHint','textSet','textMark','textClear'];const NT=E('JSON.stringify(Object.fromEntries('+JSON.stringify(keys)+'.map(k=>[k,["tr","en","es","pt","fr","de","it","ru","ar"].map(l=>(I18N[l]||{})[k]||null)])))');
+  const M=JSON.parse(NT);ok('Yazıyı koru: 5 metin 9 dilde tam',keys.every(k=>M[k].every(v=>v&&v.length>1)),JSON.stringify(Object.fromEntries(keys.map(k=>[k,M[k].filter(v=>!v).length]))));
 }
 
 async function full2(w,$,E){const ids=[],alerts=[];w.alert=m=>alerts.push(String(m));IDBW=w;w.confirm=()=>true;
