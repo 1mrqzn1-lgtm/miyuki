@@ -525,6 +525,7 @@ input[type=range]{accent-color:var(--champ)}
           <label for="saleName" id="saleNameL" class="muted">Ürün adı</label><input id="saleName" type="text" maxlength="60" style="width:100%">
           <label for="salePhoto" id="salePhotoL" class="muted">Bitmiş iş fotoğrafı (isteğe bağlı)</label><input id="salePhoto" type="file" accept="image/*">
           <p id="saleNote" class="muted"></p>
+          <label class="inline" style="margin-top:6px"><input id="saleBw" type="checkbox"> <span id="saleBwL"></span></label>
           <p id="saleWarn" class="muted"></p><div id="saleCodes"></div>
           <div class="row"><button id="saleGo" class="primary">Satış PDF’si oluştur</button></div>
         </details>
@@ -2135,8 +2136,8 @@ function tileDraw(P,r0,q0,r1,q1,o,ox,oy,CW){const{cw,ch,br,pey}=gridMetrics(),Mg
   if(!pey)for(let r=r0;r<=r1;r++){if(o.ne&&(r+1)%o.ne&&r!==r0)continue;const y=oy+Mg+(r-r0)*ch+ch/2+fsN*.36;P.text(String(r+1),ox+Mg-1.2,y,fsN,'#000000',false,'e');P.text(String(r+1),ox+Mg+Wd+1.2,y,fsN,'#000000',false,'s')}
   const every=o.ne||(afmW(String(q1+1),fsN)<cw-.35?1:5);
   for(let q=q0;q<=q1;q++)if(every===1||(q+1)%(every===1?5:every)===0||q===q0){const cx=ox+Mg+(q-q0)*cw+cw/2;P.text(String(q+1),cx,oy+Mg/2+fsN*.36,fsN,'#000000');P.text(String(q+1),cx,oy+Mg+Hd+Mg/2+fsN*.36,fsN,'#000000')}
-  const used=usedIn(r0,q0,r1,q1),L=legendInfo(used.length,CW),ly=oy+2*Mg+Hd+2;
-  used.forEach((j,i)=>{const bx=ox+(i%L.per)*LEG_W,by=ly+Math.floor(i/L.per)*LEG_H;if(!o.bw)P.fillRects([[bx,by,4.6,4.6]],hex(grid.pal[j]));P.strokeRects([[bx,by,4.6,4.6]],.15,'#444444');
+  const used=usedIn(r0,q0,r1,q1),L=legendInfo(o.nl?0:used.length,CW),ly=oy+2*Mg+Hd+2;
+  if(!o.nl)used.forEach((j,i)=>{const bx=ox+(i%L.per)*LEG_W,by=ly+Math.floor(i/L.per)*LEG_H;if(!o.bw)P.fillRects([[bx,by,4.6,4.6]],hex(grid.pal[j]));P.strokeRects([[bx,by,4.6,4.6]],.15,'#444444');
     if(o.bw||o.sym)symDraw(P,symDef(j),bx+2.3,by+2.3,3.3,o.bw?'#000000':symInk(grid.pal[j]),4.4);P.text((j+1)+(dbOf(j)?' '+dbOf(j):''),bx+5.6,by+3.4,2.7,'#000000',false,'s')});
   return{w:Math.max(Wd+2*Mg,Math.min(used.length,L.per)*LEG_W),h:Hd+2*Mg+L.h}}
 // metin içinde küçük sembol (SVG): yazdırma PDF'indeki tablo ve sıra listesi için
@@ -2192,7 +2193,7 @@ function pdfDoc(wmm,hmm){const enc=new TextEncoder(),blobs=[],offs=[],kids=[],W=
 // metin içinde şekil sembolü: özel karakter (U+E000+şekil no) yazı akışında küçük çizim olarak yerleşir
 const rtSym=j=>{const d=symDef(j);return d.s!==undefined?String.fromCharCode(0xE000+d.s):d.t};
 async function makePDFfile(onProg,sale){if(!grid)return null;await loadDB().catch(()=>{});
-  const o=sale?{bw:false,sym:true}:{bw:pdfO.col==='bw',sym:$('pdfSym').checked},[PWm,PHm]=pdfO.paper==='A3'?[297,420]:[210,297],Mm=10,CWm=PWm-2*Mm,K=hasCS?8:6,PW=PWm*K,PH=PHm*K,M=Mm*K,CW=PW-2*M;
+  const o=sale?{bw:!!sale.bw,sym:true}:{bw:pdfO.col==='bw',sym:$('pdfSym').checked},[PWm,PHm]=pdfO.paper==='A3'?[297,420]:[210,297],Mm=10,CWm=PWm-2*Mm,K=hasCS?8:6,PW=PWm*K,PH=PHm*K,M=Mm*K,CW=PW-2*M;
   const b=BEAD[grid.stitch],pl=pdfPlan(),{cs,rs}=pl,c=calcData(grid,calib),nm=sale?sale.name:(curName||'Atelier Yasmin'),fin=k=>{const x=DB&&DB.find(y=>y.code===k);return x?x.fin:''},doc=pdfDoc(PWm,PHm);
   const pt=v=>Math.round(v*K*.3528),SER='Lora,Georgia,serif',SAN='system-ui,-apple-system,Segoe UI,Roboto,sans-serif',tick=()=>new Promise(r=>setTimeout(r,0));
   const tl=[];for(const[r0,r1]of rs)for(const[q0,q1]of cs)tl.push({r0,r1,q0,q1,has:usedIn(r0,q0,r1,q1).length>0});const tlp=sale?tl.filter(t=>t.has):tl,draft=!!sale&&c.cols.some(v=>!dbOf(v.j)),dtag=draft?sT('draft')+' · ':'';
@@ -2208,6 +2209,19 @@ async function makePDFfile(onProg,sale){if(!grid)return null;await loadDB().catc
   const wrap=(s,size,font=SAN,bold)=>{x.font=`${bold?'600 ':''}${pt(size)}px ${font}`;const lh=pt(size)*1.35,out=[];for(const para of String(s).split('\n')){let ln='';for(const w of para.split(' ')){const tr=ln?ln+' '+w:w;if(rtW(tr)>CW&&ln){out.push(ln);ln=w}else ln=tr}out.push(ln)}
     for(const l of out){if(y+lh>PH-M){page();head('');x.font=`${bold?'600 ':''}${pt(size)}px ${font}`}rtDraw(l,M,y);y+=lh}};
   const gap=v=>{y+=pt(v)};
+  const saleClose=()=>{const pey=grid.stitch==='peyote',b2=BEAD[grid.stitch],kd=pdfO.k,nr=pey?Math.min(grid.rows,6):Math.min(grid.rows,2),k=pey?2.6:4.5,br=grid.stitch==='brick';
+    // ilk dolu 2 sıra (peyote: 3 sütun) ve o aralıktaki ilk dolu boncuktan başlayan pencere; numaralar gerçek sıra/sütun numaralarıdır
+    const has=(r,q)=>grid.cells[r*grid.cols+q]>=0;let r0=0,q0=0;
+    if(pey){const nc3=Math.min(grid.cols,3);while(q0+nc3<grid.cols&&!Array.from({length:grid.rows},(_,r)=>has(r,q0)).some(Boolean))q0++;r0=0}
+    else{while(r0+nr<grid.rows&&!Array.from({length:grid.cols},(_,q)=>has(r0,q)).some(Boolean))r0++;}
+    const nc=pey?Math.min(grid.cols-q0,3):Math.max(1,Math.min(grid.cols,Math.floor((CWm-2*NUMM)/(b2.w*k)-(br?.5:0))));
+    if(!pey){let mn=grid.cols;for(let r=r0;r<r0+nr&&r<grid.rows;r++)for(let q=0;q<grid.cols;q++)if(has(r,q)){mn=Math.min(mn,q);break}q0=Math.max(0,Math.min(mn-1,grid.cols-nc))}
+    const r1=Math.min(grid.rows,r0+nr)-1,q1=Math.min(grid.cols,q0+nc)-1;
+    const need=((r1-r0+1)*b2.h*k+2*NUMM+(pey?b2.h*k/2:0)+6)*K;if(y+need>PH-M){page();head('')}
+    const P=canvasPainter(x,K,M,y);pdfO.k=k;let d;try{d=tileDraw(P,r0,q0,r1,q1,{bw:false,sym:true,nl:true},0,0,CWm)}finally{pdfO.k=kd}
+    x.textAlign='left';x.textBaseline='top';
+    y+=d.h*K;x.font=`${pt(8)}px ${SAN}`;x.fillStyle='#555';x.fillText(sT('closeCap').replace('{a}',pey?`${sT('colW')} ${q0+1}-${q1+1} · ${sT('rowW')} ${r0+1}-${r1+1}`:`${sT('rowW')} ${r0+1}-${r1+1} · ${sT('colW')} ${q0+1}-${q1+1}`),M,y);x.fillStyle='#000';y+=pt(8)*1.5;
+    window.__closeInfo={k,kd,nr:r1-r0+1,r0,q0,nc:q1-q0+1,h:d.h}};
   const saleMap=()=>{const nR=rs.length,nC=cs.length,bw=Math.min(34*K,CW/nC),bh=Math.min(20*K,70*K/nR),lh=pt(9)*1.35;
     if(y+pt(11)*1.6+lh*5.5+nR*bh+pt(12)>PH-M)page();
     gap(4);wrap(sT('mapH'),11,SAN,true);const base=tpc+1;wrap(sT('mapFull').replace('{n}',base),9);gap(2);
@@ -2225,7 +2239,7 @@ async function makePDFfile(onProg,sale){if(!grid)return null;await loadDB().catc
     await doc.addPage(String(P),[strip(nm,dtag+sT('fullH')+' · '+sT('pdfNo')+' '+pn,7,Mm),strip(sT('fullNote1'),'',6,PHm-Mm-12),strip(sT('fullNote2').replace('{p}',pct).replace('{e}',fo.ne),'',6,PHm-Mm-6)]);await tick();return k};
   // kapak
   if(sale){page();x.font=`italic 500 ${pt(22)}px ${SER}`;x.fillText(nm,M,y);y+=pt(22)*1.4;x.font=`${pt(9)}px ${SAN}`;x.fillStyle='#8a6a35';x.fillText('Atelier Yasmin',M,y);x.fillStyle='#000';y+=pt(9)*2;if(draft){x.font=`600 ${pt(10)}px ${SAN}`;x.fillStyle='#b00020';x.fillText(sT('draftBanner'),M,y);x.fillStyle='#000';y+=pt(10)*1.8}
-    {const HMAX=62*K,prev=document.createElement('canvas'),ph=sale.photo,two=!!ph,AW=two?(CW-pt(6))/2:CW;
+    {const HMAX=22*K,prev=document.createElement('canvas'),ph=sale.photo,two=!!ph,AW=two?(CW-pt(6))/2:CW;
      draw(prev,Math.max(1,Math.min(40,AW/((grid.cols+.5)*b.w),HMAX/((grid.rows+.5)*b.h))),false,1,true);
      const k=Math.min(AW/prev.width,HMAX/prev.height),w=prev.width*k,h=prev.height*k;let h2=h;
      if(two){const k2=Math.min(AW/ph.width,HMAX/ph.height),w2=ph.width*k2,hh=ph.height*k2;x.drawImage(ph,M+(AW-w2)/2,y,w2,hh);h2=Math.max(h,hh);x.drawImage(prev,M+AW+pt(6)+(AW-w)/2,y,w,h)}else x.drawImage(prev,M+(CW-w)/2,y,w,h);
@@ -2233,7 +2247,8 @@ async function makePDFfile(onProg,sale){if(!grid)return null;await loadDB().catc
     const jt=grid.jt&&JT[grid.jt];if(jt)wrap(`${T('jtL')}: ${jtName(grid.jt)}${jt.pair?' ('+T('pairNote')+')':''}`,10);
     wrap(`${T('pdfTech')}: ${stName(grid.stitch)} · ${grid.cols} × ${grid.rows} · ${sT('oneBead')} · ${T('cSum',c.tot,c.tw,c.cols.length)}`,10);
     wrap(T('cSize',c.W,c.H),10);gap(4);
-    wrap(sT('startH'),11,SAN,true);wrap(saleStart(),10);gap(4);
+    wrap(sT(grid.stitch==='square'?'startH':'closeH'),11,SAN,true);wrap(saleStart(),10);gap(2);if(grid.stitch!=='square')saleClose();gap(3);
+    if(sale.bw){wrap(sT('bwNote'),8);gap(1)}
     wrap(sT('recipeH'),11,SAN,true);saleRecipe().forEach(l=>wrap(l,10));gap(6)}
   else{
   page();x.font=`italic 500 ${pt(20)}px ${SER}`;x.fillText(nm,M,y);y+=pt(20)*1.4;x.font=`${pt(9)}px ${SAN}`;x.fillStyle='#8a6a35';x.fillText('Atelier Yasmin · '+new Date().toLocaleDateString(L),M,y);x.fillStyle='#000';y+=pt(9)*2;
@@ -2252,7 +2267,7 @@ async function makePDFfile(onProg,sale){if(!grid)return null;await loadDB().catc
   cell(hd,true);for(const v of c.cols){cell([{sy:v.j},{sw:hex(grid.pal[v.j])},v.j+1,(dbOf(v.j)?dbOf(v.j)+(sale&&saleOv&&saleOv[v.j]&&!(grid.db||[])[v.j]?' *':''):(sale?'—':'')),fin(dbOf(v.j)),v.k,v.kw,`${v.packs} × ${v.pg} g`]);if(fq.length)await drain()}
   if(sale&&c.cols.some(v=>!dbOf(v.j))){gap(4);wrap(sT('noCode'),9)}
   if(sale&&saleOv&&c.cols.some(v=>saleOv[v.j]&&!(grid.db||[])[v.j])){gap(4);wrap(sT('ovNote'),9)}
-  if(grid.notes){gap(6);wrap(T('notesL')+': '+grid.notes,10)}gap(4);wrap(T('pdfEst'),8);if(sale)saleMap();
+  if(grid.notes){gap(6);wrap(T('notesL')+': '+grid.notes,10)}gap(4);wrap(T('pdfEst'),8);if(sale&&tlp.length>1)saleMap();
   await endText();
   // şablon sayfaları: vektör. Başlık yazısı (her dilde) küçük, kayıpsız bir resim şeridi.
   const n=tlp.length;let i=0;const pn0=tpc+1;if(sale)await saleFull(pn0);
@@ -2269,13 +2284,13 @@ async function makePDFfile(onProg,sale){if(!grid)return null;await loadDB().catc
     const sh=[];for(let r=0;r<grid.rows;r++){const st_=sqSteps(grid,r).filter(s=>/inc|dec|skip/.test(s.t)||(s.t==='turn'&&s.n));if(st_.length)sh.push(`${T('row')} ${r+1}: `+st_.map(s=>sqText(grid,r,s)).join(' '))}
     if(sh.length){gap(3);wrap(T('sqShapeH'),10,SAN,true);for(const l of sh){wrap(l,9);if(fq.length)await drain()}}gap(3);wrap(T('sqPass'),9);wrap(T('sqNeedle'),9);wrap('Beadworkers Guild (2011): Square Stitch; Shaping in Square Stitch · Tsubuzukan · Miyuki Beading',7)}
   await endText();
-  if(sale)window.__saleInfo={textPages:tpc,fullPage:tpc+1,mapBase,tiles:tlp.map(t=>[t.r0,t.r1,t.q0,t.q1]),skipped:tl.length-tlp.length,draft,pages:doc.count,full:fullInfo};
+  if(sale)window.__saleInfo={bw:!!sale.bw,close:window.__closeInfo,textPages:tpc,fullPage:tpc+1,mapBase,tiles:tlp.map(t=>[t.r0,t.r1,t.q0,t.q1]),skipped:tl.length-tlp.length,draft,pages:doc.count,full:fullInfo};
   return{blob:doc.finish(),n:doc.count,name:(sale?sale.name+'-satis':curName||'atelier-yasmin').replace(/[\\/:*?"<>|]+/g,'-').slice(0,40)+'.pdf'}}
 // SATIŞ PDF'si: yalnız uygulamada tanımlı/doğrulanmış bilgiler yazılır (yön yalnız kareleme için; diğer tekniklerde çalışma yönü uydurulmaz)
 const SALE_T={tr:{sum:'Satış PDF’si',nameL:'Ürün adı',photoL:'Bitmiş iş fotoğrafı (isteğe bağlı)',go:'Satış PDF’si oluştur',note:'Normal PDF’ten ayrıdır. Renkli, sembollü A4 şema ve gerçek boncuk kodları kullanılır.',
  oneBead:'her kare tek boncuk, tek renk',startH:'Başlangıç noktası ve sıra yönü',recipeH:'Kısa yapım tarifi',noCode:'“—” ile gösterilen renklerde Miyuki kodu eşleşmedi; kod uydurulmadı, şablondaki renk numarası geçerlidir.',
- stBrick:'Başlangıç: şablonun 1. sırası (en üst sıra), sırada en soldaki boncuk. Sıralar yukarıdan aşağı numaralıdır ve şemada soldan sağa okunur. Bu teknikte elle çalışma ve dönüş yönü uygulamada doğrulanmadığı için burada yazılmadı.',
- stPeyote:'Başlangıç: şablonun 1. sütunu (en sol), sütunda en üstteki boncuk. Sütunlar soldan sağa numaralıdır ve şemada yukarıdan aşağı okunur. Bu teknikte elle çalışma ve dönüş yönü uygulamada doğrulanmadığı için burada yazılmadı.',
+ stBrick:'Şablonun ilk dolu 2 sırası aşağıda büyütülmüş, numaralı yakın plan olarak gösterilir. Sıralar yukarıdan aşağı, boncuklar soldan sağa numaralanır. Bu yalnızca şema gösterimidir: örmeye giriş noktası ve çalışma yönü bu uygulamada fiziksel olarak doğrulanmadığı için yazılmamıştır.',
+ stPeyote:'Şablonun ilk 3 dolu sütunu aşağıda büyütülmüş, numaralı yakın plan olarak gösterilir. Sütunlar soldan sağa, boncuklar yukarıdan aşağı numaralanır. Bu yalnızca şema gösterimidir: örmeye giriş noktası ve çalışma yönü bu uygulamada fiziksel olarak doğrulanmadığı için yazılmamıştır.',
  stSquare:'Başlangıç: şablonun 1. sırası. Sıra yönleri (→ sağa, ← sola): ',
  r1:'Malzeme listesindeki boncukları koda göre ayır. Adet, şablondaki kare sayısıdır; fire payı “Fireli” sütunundadır.',
  r2:'Şemayı başlangıç noktasından başlayarak sırayla çalış. Her kare tek boncuktur; sembol ve renk, listedeki boncukla aynıdır.',
@@ -2285,11 +2300,11 @@ const SALE_T={tr:{sum:'Satış PDF’si',nameL:'Ürün adı',photoL:'Bitmiş iş
  mapH:'Pafta yerleşim haritası',mapFull:'Sayfa {n}: Tam desen (tek sayfa, ölçekli referans). Kutulardaki büyük sayı PDF sayfa numarasıdır.',mapNote:'Paftalar soldan sağa ve yukarıdan aşağıya sıralıdır. Boncuk içermeyen paftalar basılmaz ve “boş” yazar; sıra ve sütun numaraları tam desendeki gibi kalır.',mapRow:'S',mapCol:'K',mapEmpty:'boş, basılmadı',pdfNo:'PDF sayfa',
  fullH:'Tam desen · tek sayfa',fullNote1:'Ölçekli referans: boncuk sayısı, renkler ve dizilim detay paftalarıyla aynıdır. Her kare tek boncuktur; kırpma ve renk birleştirme yoktur.',fullNote2:'Bu sayfa tek sayfaya sığdırılmıştır ve detay paftalarının %{p} ölçeğindedir; gerçek baskı ölçeği detay paftalarındadır. Kenar numaraları her {e} sıra/sütundadır.',
  r6:'Brick, loom ve peyote için doğrulanmış sıra sıra çalışma tarifi bu sürümde yoktur (fiziksel doğrulama yapılmadı); bu yüzden tarif uydurulmadı.',
- codesH:'Kodu eksik renkler',none:'seçilmedi',readyOk:'Tüm renklerde Miyuki kodu var: satışa hazır.',readyNo:'Satışa hazır değil: {n} renkte Miyuki kodu yok. Aşağıdan en yakın katalog rengini seçebilirsin; seçmezsen PDF TASLAK damgalı çıkar.',pickNote:'Seçim yalnız PDF’deki kod etiketidir; şablonun rengi ve deseni değişmez.'},
+ codesH:'Kodu eksik renkler',closeH:'Şema yakın planı',closeCap:'Yakın plan · {a}',rowW:'sıra',colW:'sütun',bwOpt:'Az mürekkepli (siyah-beyaz) çalışma şeması',bwNote:'Çalışma paftaları az mürekkepli (siyah-beyaz); ızgara, numara, sembol, kod ve ölçek aynı.', sugBtn:'Önerileri onayla',sugOk:'öneri uygun',sugHigh:'fark yüksek, elle seç',sugAmb:'belirsiz (iki aday çok yakın), elle seç',sugDup:'aynı koda düşüyor, elle seç',sugSel:'seçildi:',none:'seçilmedi',readyOk:'Tüm renklerde Miyuki kodu var: satışa hazır.',readyNo:'Satışa hazır değil: {n} renkte Miyuki kodu yok. Aşağıdan en yakın katalog rengini seçebilirsin; seçmezsen PDF TASLAK damgalı çıkar.',pickNote:'Seçim yalnız PDF’deki kod etiketidir; şablonun rengi ve deseni değişmez.'},
  en:{sum:'Sales PDF',nameL:'Product name',photoL:'Photo of the finished piece (optional)',go:'Create sales PDF',note:'Separate from the normal PDF. Uses a colour, symbol A4 chart and real bead codes.',
  oneBead:'each square is one bead, one colour',startH:'Starting point and row direction',recipeH:'Short making guide',noCode:'Colours shown as "—" had no Miyuki code match; no code was invented, use the colour number in the chart.',
- stBrick:'Start: row 1 of the chart (top row), leftmost bead of the row. Rows are numbered top to bottom and the chart is read left to right. The hand-working and turning direction for this technique is not verified in the app, so it is not stated here.',
- stPeyote:'Start: column 1 of the chart (leftmost), top bead of the column. Columns are numbered left to right and read top to bottom. The hand-working and turning direction for this technique is not verified in the app, so it is not stated here.',
+ stBrick:'The first 2 filled rows of the chart are shown enlarged below as a numbered close-up. Rows are numbered top to bottom and beads left to right. This is a chart view only: the entry point and working direction are not stated because they are not physically verified in the app.',
+ stPeyote:'The first 3 filled columns of the chart are shown enlarged below as a numbered close-up. Columns are numbered left to right and beads top to bottom. This is a chart view only: the entry point and working direction are not stated because they are not physically verified in the app.',
  stSquare:'Start: row 1 of the chart. Row directions (→ right, ← left): ',
  r1:'Sort the beads from the material list by code. Counts are the number of squares in the chart; the spare allowance is in the "Fireli" column.',
  r2:'Work the chart in order from the starting point. Each square is one bead; the symbol and colour match the bead in the list.',
@@ -2299,29 +2314,44 @@ const SALE_T={tr:{sum:'Satış PDF’si',nameL:'Ürün adı',photoL:'Bitmiş iş
  mapH:'Page layout map',mapFull:'Page {n}: Full pattern (one page, scaled reference). The large number in each box is the PDF page number.',mapNote:'Chart pages go left to right, top to bottom. Pages with no beads are not printed and say "empty"; row and column numbers stay as in the full pattern.',mapRow:'R',mapCol:'C',mapEmpty:'empty, not printed',pdfNo:'PDF page',
  fullH:'Full pattern · one page',fullNote1:'Scaled reference: bead count, colours and layout are the same as the detail pages. Each square is one bead; nothing is cropped or colour-merged.',fullNote2:'This page is fitted to one sheet at {p}% of the detail-page scale; the true print scale is on the detail pages. Edge numbers every {e} rows/columns.',
  r6:'A verified row-by-row working guide for brick, loom and peyote is not included in this version (no physical verification); no guide was invented.',
- codesH:'Colours without a code',none:'not chosen',readyOk:'All colours have a Miyuki code: ready for sale.',readyNo:'Not ready for sale: {n} colours have no Miyuki code. Pick the closest catalogue colour below; if you do not, the PDF is stamped DRAFT.',pickNote:'The choice is only the code label in the PDF; the chart colour and pattern do not change.'}};
+ codesH:'Colours without a code',closeH:'Chart close-up',closeCap:'Close-up · {a}',rowW:'rows',colW:'columns',bwOpt:'Low-ink (black and white) working chart',bwNote:'Working charts are low-ink (black and white); grid, number, symbol, code and scale are unchanged.', sugBtn:'Approve suggestions',sugOk:'suggestion fits',sugHigh:'large difference, pick by hand',sugAmb:'ambiguous (two candidates very close), pick by hand',sugDup:'falls on the same code, pick by hand',sugSel:'chosen:',none:'not chosen',readyOk:'All colours have a Miyuki code: ready for sale.',readyNo:'Not ready for sale: {n} colours have no Miyuki code. Pick the closest catalogue colour below; if you do not, the PDF is stamped DRAFT.',pickNote:'The choice is only the code label in the PDF; the chart colour and pattern do not change.'}};
 const sT=k=>(SALE_T[L]||SALE_T.en)[k]??SALE_T.en[k];
 function saleStart(){if(grid.stitch==='square'){const a=[];for(let r=0;r<grid.rows;r++)a.push((r+1)+(sqDir(grid,r)>0?'→':'←'));return sT('stSquare')+a.join(' ')}return sT(grid.stitch==='peyote'?'stPeyote':'stBrick')}
 function saleRecipe(){const a=[sT('r1'),sT('r2'),sT('r3'),sT('r4')];if(grid.stitch==='square')a.push(sT('r5'));else a.push(sT('r6'));return a.map((t,i)=>(i+1)+'. '+t)}
 let salePhotoC=null;
-let saleSel={},saleSig='';
+let saleSel={},saleSig='',SUG_HIGH=8,SUG_AMB=.5;
+// Eksik koda en yakın katalog kodu önerisi. Hiçbir şeyi kendiliğinden değiştirmez; yalnız "uygun" olanlar toplu onaylanabilir.
+// st: ok | high (fark yüksek) | amb (iki aday birbirine çok yakın, belirsiz) | dup (aynı koda düşüyor)
+function saleSuggest(){const out={},miss=usedIn(0,0,grid.rows-1,grid.cols-1).filter(j=>!dbOf(j));if(!DB)return out;
+  const real=new Set((grid.db||[]).filter(Boolean));
+  for(const j of miss){const n=nearDB(grid.pal[j],2);if(!n.length)continue;const[d,x]=n[0],d2=n[1]?n[1][0]:99;out[j]={code:x.code,rgb:x.rgb,d,st:d>SUG_HIGH?'high':(d2-d<SUG_AMB?'amb':'ok')}}
+  const cnt={};for(const j of miss)if(out[j])cnt[out[j].code]=(cnt[out[j].code]||0)+1;
+  for(const j of miss)if(out[j]&&out[j].st==='ok'){const c=out[j].code;if(cnt[c]>1||real.has(c)||Object.entries(saleSel).some(([k,v])=>+k!==j&&v===c))out[j].st='dup'}
+  return out}
+function saleApprove(){if(!grid||!DB)return 0;const sg=saleSuggest();let n=0;for(const j of Object.keys(sg)){if(!saleSel[j]&&sg[j].st==='ok'){saleSel[j]=sg[j].code;n++}}saleCodesUI();return n}
 function saleCodesUI(){const box=$('saleCodes'),warn=$('saleWarn');if(!grid){box.innerHTML='';warn.textContent='';return}
   const base=grid.pal.map(hex).join()+'|'+(grid.db||[]).join();if(base!==saleSig){saleSig=base;saleSel={}}
   const miss=usedIn(0,0,grid.rows-1,grid.cols-1).filter(j=>!dbOf(j)),left=miss.filter(j=>!saleSel[j]);
   warn.textContent=left.length?sT('readyNo').replace('{n}',left.length):sT('readyOk');warn.style.color=left.length?'#b00020':'#2e7d32';
   if(!miss.length){box.innerHTML='';return}
   if(!DB){loadDB().then(()=>saleCodesUI()).catch(()=>{});return}
-  if(box.contains(document.activeElement))return;
-  box.innerHTML=`<p class="muted"><b>${sT('codesH')}</b> · ${sT('pickNote')}</p>`+miss.map(j=>`<div class="row" style="align-items:center;gap:6px">${symIcon(j,1.25)} ${swatchSvg(hex(grid.pal[j]))} <span>${j+1}</span> <select data-j="${j}"><option value="">${sT('none')}</option>${nearDB(grid.pal[j],6).map(([d,x])=>`<option value="${x.code}"${saleSel[j]===x.code?' selected':''}>${x.code} · ΔE ${d.toFixed(1)}</option>`).join('')}</select></div>`).join('')}
+  if(document.activeElement&&document.activeElement.tagName==='SELECT'&&box.contains(document.activeElement))return;
+  const sg=saleSuggest(),okN=miss.filter(j=>!saleSel[j]&&sg[j]&&sg[j].st==='ok').length,stT={ok:'sugOk',high:'sugHigh',amb:'sugAmb',dup:'sugDup'};
+  box.innerHTML=`<p class="muted"><b>${sT('codesH')}</b> · ${sT('pickNote')}</p><div class="row"><button id="saleOk" class="primary"${okN?'':' disabled'}>${sT('sugBtn')} (${okN})</button></div>`+
+   miss.map(j=>{const g=sg[j],ch=saleSel[j],cx=ch&&DB.find(x=>x.code===ch);
+    return `<div class="row" data-j="${j}" style="align-items:center;gap:6px;flex-wrap:wrap">${symIcon(j,1.25)} ${swatchSvg(hex(grid.pal[j]))} <b>${j+1}</b>`+
+     (g?` → ${swatchSvg(hex(g.rgb))} <span>${g.code} · ΔE ${g.d.toFixed(1)}</span> <small class="muted">${ch?'✓ '+sT('sugSel')+' '+ch:sT(stT[g.st])}</small>`:'')+
+     ` <select data-j="${j}"><option value="">${sT('none')}</option>${nearDB(grid.pal[j],6).map(([d,x])=>`<option value="${x.code}"${ch===x.code?' selected':''}>${x.code} · ΔE ${d.toFixed(1)}</option>`).join('')}</select></div>`}).join('')}
+$('saleCodes').onclick=e=>{if(e.target.closest('#saleOk'))saleApprove()};
 $('saleCodes').onchange=e=>{const s=e.target.closest('select');if(!s)return;const j=+s.dataset.j;if(s.value)saleSel[j]=s.value;else delete saleSel[j];saleCodesUI()};
-function saleUI(){const t=k=>sT(k);$('saleSum').textContent=t('sum');$('saleNameL').textContent=t('nameL');$('salePhotoL').textContent=t('photoL');$('saleGo').textContent=t('go');$('saleNote').textContent=t('note');saleCodesUI();
+function saleUI(){const t=k=>sT(k);$('saleSum').textContent=t('sum');$('saleNameL').textContent=t('nameL');$('salePhotoL').textContent=t('photoL');$('saleGo').textContent=t('go');$('saleNote').textContent=t('note');$('saleBwL').textContent=t('bwOpt');saleCodesUI();
   if(grid&&document.activeElement!==$('saleName')&&!$('saleName').dataset.touched)$('saleName').value=curName||''}
 $('saleName').oninput=()=>$('saleName').dataset.touched='1';
 $('salePhoto').onchange=async e=>{const f=e.target.files[0];salePhotoC=null;if(!f)return;
-  try{const bm=await createImageBitmap(f),k=Math.min(1,1000/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);salePhotoC=c}
+  try{let bm;try{bm=await createImageBitmap(f,{imageOrientation:'from-image'})}catch(e0){bm=await createImageBitmap(f)}const k=Math.min(1,1000/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);salePhotoC=c}
   catch(err){console.error(err);alert('Foto: '+err.message)}};
 async function makeSalePDF(onProg){if(!grid)return null;const keep={paper:pdfO.paper,col:pdfO.col};
-  try{pdfO.paper='A4';pdfO.col='color';const nm=($('saleName').value||curName||'Atelier Yasmin').trim().slice(0,60)||'Atelier Yasmin';saleOv={...saleSel};return await makePDFfile(onProg,{name:nm,photo:salePhotoC})}
+  try{pdfO.paper='A4';pdfO.col='color';const nm=($('saleName').value||curName||'Atelier Yasmin').trim().slice(0,60)||'Atelier Yasmin';saleOv={...saleSel};return await makePDFfile(onProg,{name:nm,photo:salePhotoC,bw:$('saleBw').checked})}
   finally{saleOv=null;pdfO.paper=keep.paper;pdfO.col=keep.col}}
 $('saleGo').onclick=async()=>{const bt=$('saleGo');bt.disabled=true;bt.textContent=T('pdfWait');
   try{const r=await makeSalePDF((i,n)=>{bt.textContent=T('pdfProg',i,n)});if(r)shareBlob(r.blob,r.name).catch(()=>{})}
