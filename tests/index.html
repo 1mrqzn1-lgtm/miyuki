@@ -56,7 +56,7 @@ async function run(){const w=document.getElementById('f').contentWindow,$=id=>w.
       ok('PDF dosyası '+E('stName')(s)+': JPEG yok, kayıpsız (Flate), vektör ızgara sayfası',!tx.includes('/DCTDecode')&&(tx.match(/\/Subtype \/Image/g)||[]).length===rr.n&&(E('hasCS')?tx.includes('/FlateDecode'):true));
       ok('PDF dosyası '+E('stName')(s)+': geçerli dosya, '+want+' sayfa',tx.startsWith('%PDF-1.4')&&tx.trimEnd().endsWith('%%EOF')&&np===want&&rr.n===want&&rr.name.endsWith('.pdf'),`sayfa ${np}`)}
     E('grid=window.__g0');
-    await full3(w,$,E);await full4(w,$,E);
+    await full3(w,$,E);await full4(w,$,E);await full5(w,$,E);
     if(FULL){await full(w,$,E);await full2(w,$,E)}
   }catch(e){ok('Beklenmeyen hata',false,e.message+' '+(e.stack||'').split('\n')[1])}
   document.getElementById('sum').textContent=`SONUÇ: ${pass} geçti, ${fail} kaldı${FULL?' (veri testleri dahil)':''}`;document.body.dataset.done=fail?'fail':'pass'}
@@ -148,6 +148,73 @@ async function full4(w,$,E){w.confirm=()=>true;
   ok('Satış PDF: kod eşleşmeyen renk için uyarı metni var, kod uydurulmuyor',/uydurulmadı/.test(E("SALE_T.tr.noCode"))&&E('dbOf(2)')==='');
   const miss=[];for(const l of['tr','en']){const o=E('SALE_T.'+l);for(const k in E('SALE_T.tr'))if(o[k]===undefined)miss.push(l+':'+k)}ok('Satış PDF: tr ve en metinleri tam',!miss.length,miss.join());
   ok('Satış PDF: arayüzde ayrı bölüm ve düğme var',!!$('saleBox')&&!!$('saleGo')&&!!$('salePhoto')&&!!$('saleName'));
+}
+
+async function full5(w,$,E){w.confirm=()=>true;
+  const bytes=async r=>new Uint8Array(await r.blob.arrayBuffer());const txt=u=>{let s='';for(let i=0;i<u.length;i+=30000)s+=String.fromCharCode.apply(null,u.subarray(i,i+30000));return s};
+  const npg=t=>(t.match(/\/Type \/Page /g)||[]).length;
+  // temsili ejderha biçimi: 100 x 123 brick, 5 renk, kişisel veri yok
+  E(`(()=>{const C=100,R=123,cells=new Int16Array(C*R).fill(-1);
+    const inE=(c,r,cx,cy,rx,ry)=>((c-cx)/rx)**2+((r-cy)/ry)**2<=1;
+    for(let r=0;r<R;r++)for(let c=0;c<C;c++){let p=-1;
+      if(inE(c,r,50,75,22,38))p=0;                       // gövde
+      if(inE(c,r,50,30,13,13))p=1;                       // baş
+      if(inE(c,r,50,28,3,2)&&c%2)p=4;                    // göz izi
+      if(inE(c,r,20,60,18,26)||inE(c,r,80,60,18,26))p=(p<0?2:p);// kanatlar
+      if(r>100&&r<120&&Math.abs(c-50-(r-100)*.8)<4)p=3;   // kuyruk
+      cells[r*C+c]=p}
+    grid={cols:C,rows:R,stitch:'brick',cells,pal:[[40,120,70],[200,60,50],[240,200,60],[60,60,160],[250,250,250]],db:['DB-0010','DB-0733','DB-0724','DB-0728','DB-0201'],lock:[],done:[],bd:[],cur:0,jt:'bracelet',notes:''};curName='Temsili ejderha'})()`);
+  const f0=w.fetch;w.fetch=(u,...a)=>f0.call(w,String(u)==='delica-db.json'?'../delica-db.json':u,...a);const DB=await w.loadDB().catch(()=>null);w.fetch=f0;
+  const codes=DB.filter(x=>!x.disc).slice(0,5).map(x=>x.code);E(`grid.db=${JSON.stringify(codes)}`);
+  E("pdfO.paper='A4';pdfO.col='color'");
+  const palBefore=JSON.stringify(E('grid.pal')),dbBefore=JSON.stringify(E('grid.db')),cellsBefore=E('Array.from(grid.cells).join()');
+  const n0=await w.makePDFfile();const b0=txt(await bytes(n0));
+  const sale=await w.makeSalePDF();const bs=txt(await bytes(sale));const I=E('window.__saleInfo');
+  ok('Tam desen: ejderha 100x123 satış PDF üretildi, geçerli, JPEG yok',bs.startsWith('%PDF')&&bs.trimEnd().endsWith('%%EOF')&&!bs.includes('/DCTDecode')&&npg(bs)===sale.n,'sayfa '+sale.n);
+  ok('Tam desen: sayfa sırası = kapak/özet sayfaları, SONRA tek tam desen sayfası, SONRA detay paftaları',I.fullPage===I.textPages+1&&sale.n===I.textPages+1+I.tiles.length&&I.pages===sale.n,JSON.stringify({t:I.textPages,f:I.fullPage,n:I.tiles.length,p:sale.n}));
+  ok('Tam desen: özet haritasındaki sayfa numarası, tam desen sayfasının gerçek numarasıyla aynı',I.mapBase===I.fullPage,I.mapBase+' vs '+I.fullPage);
+  ok('Tam desen: tamamı A4 sayfa içinde (sağ ve alt kenar taşmıyor, not satırlarına binmiyor)',I.full&&I.full.right<=I.full.limitR+.01&&I.full.bottom<=I.full.limitB+.01,JSON.stringify(I.full));
+  ok('Tam desen: ölçek tek sayfaya sığacak şekilde küçük, detay paftası ölçeği değişmedi',I.full&&I.full.k>0&&I.full.k<I.full.kd&&E('pdfO.k')===I.full.kd,I.full&&(I.full.k+' / '+I.full.kd));
+  ok('Tam desen: detay paftaları yalnız boncuk olan paftalar; toplam boncuk eksiksiz',(()=>{let sum=0;for(const[r0,r1,q0,q1]of I.tiles)for(let r=r0;r<=r1;r++)for(let q=q0;q<=q1;q++)if(E('grid.cells')[r*100+q]>=0)sum++;return sum===E('Array.from(grid.cells).filter(v=>v>=0).length')})());
+  ok('Tam desen: kaynak palet, kodlar ve desen satış PDF’sinden sonra aynen kalıyor',JSON.stringify(E('grid.pal'))===palBefore&&JSON.stringify(E('grid.db'))===dbBefore&&E('Array.from(grid.cells).join()')===cellsBefore);
+  const n1=await w.makePDFfile();ok('Normal PDF: ejderha için satış PDF’sinden sonra birebir aynı (tam desen sayfası eklenmedi)',txt(await bytes(n1))===b0&&n1.n===n0.n);
+  // brick sıra tarifi uydurulmuyor
+  ok('Brick: doğrulanmış sıra tarifi yok, fiziksel doğrulama yapılmadığı açıkça yazıyor',/doğrulama yapılmadı/.test(E('saleRecipe().join(" ")'))&&!/→|←/.test(E('saleStart()')));
+  // eksik kod: taslak, seçim, sessiz eşleme yok
+  E("grid.db=['DB-0010','','','','']");
+  const sd=await w.makeSalePDF();const Id=E('window.__saleInfo');
+  ok('Eksik kod: PDF TASLAK olarak işaretleniyor, kod uydurulmadı',Id.draft===true&&E('dbOf(1)')===''&&E('saleOv')===null);
+  E('saleCodesUI()');
+  ok('Eksik kod: arayüzde satışa hazır değil uyarısı ve her eksik renk için seçim listesi var',/hazır değil/.test($('saleWarn').textContent)&&$('saleCodes').querySelectorAll('select').length===4,$('saleWarn').textContent);
+  E("saleCodesUI()");const sel=$('saleCodes').querySelector('select');const opt=[...sel.options].map(o=>o.value).filter(Boolean);
+  ok('Eksik kod: seçenekler gerçek katalog kodları, en yakın renkten başlıyor',opt.length>=3&&opt.every(c=>DB.some(x=>x.code===c)),opt.join());
+  E(`saleSel={1:${JSON.stringify(opt[0])},2:'${codes[2]}',3:'${codes[3]}',4:'${codes[4]}'}`);
+  const so=await w.makeSalePDF();const Io=E('window.__saleInfo');
+  ok('Eksik kod: kullanıcı hepsini seçince taslak damgası kalkıyor; kaynak palet/db değişmedi',Io.draft===false&&E("grid.db.join()")==="DB-0010,,,,"&&JSON.stringify(E('grid.pal'))===palBefore&&E('saleOv')===null);
+  ok('Eksik kod: seçilen kod PDF’de var, seçilmeyen için "—" yazılıyor (renk eşleme sessiz değil)',E("(()=>{saleOv={1:'X'};const a=dbOf(1),b=dbOf(2);saleOv=null;return a==='X'&&b===''})()"));
+  E("saleSel={}");
+  // renksiz (tüm kodlar eksik) palet
+  E("grid.db=[]");const sn=await w.makeSalePDF();ok('Renksiz/eksik kod: hiç kod yokken de PDF üretiliyor ve taslak',E('window.__saleInfo').draft===true&&txt(await bytes(sn)).startsWith('%PDF'));
+  // boş desen
+  E("grid.db=" +JSON.stringify(codes));
+  const keepC=E('Array.from(grid.cells).join()');E('grid.cells.fill(-1)');
+  const se=await w.makeSalePDF();const Ie=E('window.__saleInfo');
+  ok('Boş desen: satış PDF hata vermeden üretiliyor, detay paftası basılmıyor',txt(await bytes(se)).startsWith('%PDF')&&Ie.tiles.length===0&&Ie.pages===Ie.textPages+1,JSON.stringify({t:Ie.tiles.length,p:Ie.pages}));
+  // kenarda tek boncuk: kırpılmaz, koordinat kaymaz
+  E('grid.cells.fill(-1);grid.cells[0]=0;grid.cells[grid.cols*grid.rows-1]=1');
+  const sb=await w.makeSalePDF();const Ib=E('window.__saleInfo'),plan=E('pdfPlan()');
+  const has=(r,q)=>Ib.tiles.some(([r0,r1,q0,q1])=>r>=r0&&r<=r1&&q>=q0&&q<=q1);
+  ok('Kenarda tek boncuk: sol üst ve sağ alt köşedeki gerçek boncuklar basılan paftalarda, boş paftalar atlanıyor',has(0,0)&&has(122,99)&&Ib.tiles.length===2&&Ib.skipped===plan.cs.length*plan.rs.length-2,JSON.stringify({n:Ib.tiles.length,s:Ib.skipped}));
+  ok('Kenarda tek boncuk: pafta aralıkları kaymıyor (ilk pafta 1. sıra/sütundan başlıyor, son pafta son sıra/sütunda bitiyor)',Ib.tiles[0][0]===0&&Ib.tiles[0][2]===0&&Ib.tiles.at(-1)[1]===122&&Ib.tiles.at(-1)[3]===99);
+  ok('Kenarda tek boncuk: sayfa sayısı tutarlı (özet + tam desen + 2 pafta)',Ib.pages===Ib.textPages+1+2&&sb.n===Ib.pages);
+  // eski kayıtlarda db alanı yokken de çalışır
+  E('delete grid.db');const sx=await w.makeSalePDF();ok('Eski kayıt (db alanı yok): satış PDF çalışıyor, taslak',txt(await bytes(sx)).startsWith('%PDF')&&E('window.__saleInfo').draft===true);
+  E('grid.db='+JSON.stringify(codes)+';grid.cells=Int16Array.from(['+keepC+'])');
+  // küçük ızgara 30 genişlik: tam desen sığıyor
+  E(`grid={cols:30,rows:34,stitch:'brick',cells:Int16Array.from({length:30*34},(_,i)=>(i%7===0?-1:i%3)),pal:[[200,40,60],[240,220,170],[60,90,150]],db:${JSON.stringify(codes.slice(0,3))},lock:[],done:[],bd:[],cur:0,jt:'bracelet',notes:''}`);
+  const s30=await w.makeSalePDF();const I30=E('window.__saleInfo');
+  ok('Tam desen: 30 genişlikte de tek sayfaya sığıyor ve sıra doğru',I30.full.right<=I30.full.limitR+.01&&I30.full.bottom<=I30.full.limitB+.01&&I30.fullPage===I30.textPages+1&&s30.n===I30.pages);
+  E('DB=null;saleSel={};saleOv=null;grid=window.__g0')
 }
 
 async function full2(w,$,E){const ids=[],alerts=[];w.alert=m=>alerts.push(String(m));IDBW=w;w.confirm=()=>true;
