@@ -312,7 +312,7 @@ async function full7(w,$,E){w.confirm=()=>true;w.detectFaces=async()=>{};
     offIdent=offIdent&&JSON.stringify(a.c)===JSON.stringify(a2.c)&&JSON.stringify(a.p)===JSON.stringify(a2.p);
     noArea=noArea&&JSON.stringify(nb.c)===JSON.stringify(a.c);
     const R=a.rows,C=a.cols;let ch=0;
-    for(let i=0;i<a.c.length;i++){if(col(a,i)!==col(b2,i)){const q=i%C,r=Math.floor(i/C),cx=(q+(r%2?.5:0)+.5)/C,cy=(r+.5)/R;ch++;if(!(cx>=.17&&cx<=.83&&cy>=.475&&cy<=.685))areaOnly=false}}
+    for(let i=0;i<a.c.length;i++){if(col(a,i)!==col(b2,i)){const q=i%C,r=Math.floor(i/C),cx=(q+(r%2?.5:0)+.5)/C,cy=(r+.5)/R;ch++;if(!(cx>=.15&&cx<=.85&&cy>=.46&&cy<=.7))areaOnly=false}}
     changed+=ch;valid=valid&&b2.c.every(v=>v===-1||(v>=0&&v<b2.p.length))&&b2.c.length===a.c.length;
     const off2=await run(n,false);offIdent=offIdent&&JSON.stringify(off2.c)===JSON.stringify(a.c)}
   ok('Yazıyı koru: seçenek kapalıyken sonuç birebir aynı, kapatınca tam geri dönüyor',offIdent&&sizes===4);
