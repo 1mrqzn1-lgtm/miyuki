@@ -56,7 +56,7 @@ async function run(){const w=document.getElementById('f').contentWindow,$=id=>w.
       ok('PDF dosyası '+E('stName')(s)+': JPEG yok, kayıpsız (Flate), vektör ızgara sayfası',!tx.includes('/DCTDecode')&&(tx.match(/\/Subtype \/Image/g)||[]).length===rr.n&&(E('hasCS')?tx.includes('/FlateDecode'):true));
       ok('PDF dosyası '+E('stName')(s)+': geçerli dosya, '+want+' sayfa',tx.startsWith('%PDF-1.4')&&tx.trimEnd().endsWith('%%EOF')&&np===want&&rr.n===want&&rr.name.endsWith('.pdf'),`sayfa ${np}`)}
     E('grid=window.__g0');
-    await full3(w,$,E);await full4(w,$,E);await full5(w,$,E);
+    await full3(w,$,E);await full4(w,$,E);await full5(w,$,E);await full6(w,$,E);
     if(FULL){await full(w,$,E);await full2(w,$,E)}
   }catch(e){ok('Beklenmeyen hata',false,e.message+' '+(e.stack||'').split('\n')[1])}
   document.getElementById('sum').textContent=`SONUÇ: ${pass} geçti, ${fail} kaldı${FULL?' (veri testleri dahil)':''}`;document.body.dataset.done=fail?'fail':'pass'}
@@ -143,7 +143,7 @@ async function full4(w,$,E){w.confirm=()=>true;
   E("pdfO.paper='A4';pdfO.col='color'");
   const st={};for(const k of['brick','loom','peyote','square']){E(`grid.stitch='${k}'`);st[k]=E('saleStart()')}
   ok('Satış PDF: brick/loom/peyote için çalışma yönü uydurulmuyor, doğrulanmadı diye yazıyor',['brick','loom','peyote'].every(k=>/doğrulanmadı/.test(st[k])));
-  ok('Satış PDF: peyote sütun, brick sıra mantığıyla başlangıç yazıyor',/sütunu/.test(st.peyote)&&/1\. sırası/.test(st.brick));
+  ok('Satış PDF: peyote sütun, brick sıra mantığıyla başlangıç yazıyor',/3 dolu sütun/.test(st.peyote)&&/dolu 2 sıra/.test(st.brick)&&!/buradan|başla/i.test(st.brick+st.peyote)&&/doğrulanmadığı/.test(st.brick));
   ok('Satış PDF: kareleme için uygulamadaki sıra yönleri (→ ←) yazılıyor',/1→ 2←/.test(st.square),st.square.slice(0,80));
   ok('Satış PDF: kod eşleşmeyen renk için uyarı metni var, kod uydurulmuyor',/uydurulmadı/.test(E("SALE_T.tr.noCode"))&&E('dbOf(2)')==='');
   const miss=[];for(const l of['tr','en']){const o=E('SALE_T.'+l);for(const k in E('SALE_T.tr'))if(o[k]===undefined)miss.push(l+':'+k)}ok('Satış PDF: tr ve en metinleri tam',!miss.length,miss.join());
@@ -215,6 +215,76 @@ async function full5(w,$,E){w.confirm=()=>true;
   const s30=await w.makeSalePDF();const I30=E('window.__saleInfo');
   ok('Tam desen: 30 genişlikte de tek sayfaya sığıyor ve sıra doğru',I30.full.right<=I30.full.limitR+.01&&I30.full.bottom<=I30.full.limitB+.01&&I30.fullPage===I30.textPages+1&&s30.n===I30.pages);
   E('DB=null;saleSel={};saleOv=null;grid=window.__g0')
+}
+
+async function full6(w,$,E){w.confirm=()=>true;
+  const f0=w.fetch;w.fetch=(u,...a)=>f0.call(w,String(u)==='delica-db.json'?'../delica-db.json':u,...a);const DB=await w.loadDB().catch(()=>null);w.fetch=f0;
+  const bytes=async r=>new Uint8Array(await r.blob.arrayBuffer());const txt=u=>{let s='';for(let i=0;i<u.length;i+=30000)s+=String.fromCharCode.apply(null,u.subarray(i,i+30000));return s};
+  // 30x37 Brick, 12 renk, karışık sıra: #1 koyu, #2 krem, sonrası sırasız; hiçbir renge kod atanmamış
+  const PAL=[[38,19,3],[253,238,228],[101,128,166],[4,48,94],[179,147,119],[105,98,93],[200,40,60],[60,150,90],[240,200,60],[126,125,142],[78,93,113],[126,97,93]];
+  E(`(()=>{const C=30,R=37,cells=new Int16Array(C*R).fill(-1);let n=0;for(let r=0;r<R;r++)for(let c=0;c<C;c++){if(((c-15)/12)**2+((r-18)/16)**2<=1&&n<656){cells[r*C+c]=(r*7+c*3)%12;n++}}
+    grid={cols:C,rows:R,stitch:'brick',cells,pal:${JSON.stringify(PAL)},db:[],lock:[],done:[],bd:[],cur:0,jt:'bracelet',notes:''};curName='Temsili 12 renk';sel=0;renderAll();$('pdfOpts').hidden=false;saleUI()})()`);
+  E("pdfO.paper='A4';pdfO.col='color';pdfO.k=2.5");
+  const hx=c=>'#'+c.map(v=>v.toString(16).padStart(2,'0')).join('');const rgbHex=s=>{if(String(s).trim().startsWith('#'))return String(s).trim().toLowerCase();const m=String(s).match(/(\d+)\D+(\d+)\D+(\d+)/);return m?hx([+m[1],+m[2],+m[3]]):String(s).toLowerCase()};
+  const want=PAL.map(hx);
+  // --- 1) tek eşleşme kaynağı: ekran (palet, şerit, kod listesi) = PDF lejantı = PDF tablo girdisi
+  const chips=[...w.document.querySelectorAll('#pal .sw')].filter(b=>b.querySelector('.dot')).map(b=>[parseInt(b.textContent),rgbHex(b.querySelector('.dot').style.background)]);
+  const strip=[...w.document.querySelectorAll('#palStrip .psw[data-j]')].filter(b=>/^\d+$/.test(b.dataset.j)).map(b=>[+b.dataset.j+1,rgbHex(b.style.getPropertyValue('--c'))]);
+  E('saleCodesUI()');const rows=[...w.document.querySelectorAll('#saleCodes .row[data-j]')].map(r=>[+r.dataset.j+1,rgbHex(r.querySelectorAll('svg[width="5mm"] rect')[0]?.getAttribute('fill'))]);
+  const ok1=a=>a.every(([n,c])=>c===want[n-1]);
+  ok('Eşleşme: ekrandaki palet #1 koyu, #2 krem; numara-renk birebir',chips.length===12&&chips[0][1]===want[0]&&chips[1][1]===want[1]&&ok1(chips),JSON.stringify(chips.slice(0,3)));
+  ok('Eşleşme: renk şeridi numara-renk aynı',strip.length===12&&ok1(strip));
+  ok('Eşleşme: kod seçim listesi numara-renk aynı, 12 satır',rows.length===12&&ok1(rows),rows.length+' satır');
+  const orig=w.pdfPainter;w.__pp=[];w.pdfPainter=H=>{const p=orig(H),rec={rects:[],texts:[]},fr=p.fillRects,tx=p.text;p.fillRects=(l,c)=>{rec.rects.push([l,c]);return fr(l,c)};p.text=(s,x,y,fs,c,b,a)=>{rec.texts.push([s,x,y]);return tx(s,x,y,fs,c,b,a)};w.__pp.push(rec);return p};
+  const n0=await w.makePDFfile();const b0=txt(await bytes(n0));
+  const sale=await w.makeSalePDF();const I=E('window.__saleInfo');w.pdfPainter=orig;
+  // lejant: her sayfada "numara" metni, hemen önündeki 4,6 mm'lik kutunun rengi = palet rengi
+  let legOk=true,legN=0;for(const rec of w.__pp){const sw=rec.rects.filter(([l])=>l.length===1&&Math.abs(l[0][2]-4.6)<.01&&Math.abs(l[0][3]-4.6)<.01);const tx=rec.texts.filter(([s,x])=>/^\d+( DB-\d+)?$/.test(String(s)));
+    sw.forEach(([l,c],i)=>{const t=tx.find(([s,x])=>Math.abs(x-(l[0][0]+5.6))<.01&&true);});
+    for(const[l,c]of sw){const t=rec.texts.find(([s,x,y])=>Math.abs(x-(l[0][0]+5.6))<.01&&Math.abs(y-(l[0][1]+3.4))<.01);if(!t){legOk=false;continue}const n=parseInt(t[0]);legN++;if(c!==want[n-1])legOk=false}}
+  ok('Eşleşme: PDF lejantında (normal ve satış, tüm paftalar) numara-renk ekranla aynı',legOk&&legN>=24,legN+' lejant girdisi');
+  ok('Eşleşme: satış PDF’de tam desen lejantı da aynı kaynaktan',I.fullPage>0);
+  E('window.__pp=null');
+  // --- 3) tek dolu paftada harita sayfası yok
+  ok('Harita: tek dolu paftada özel harita sayfası atlanıyor (kapak+tam desen+1 pafta)',I.tiles.length===1&&I.mapBase===0&&sale.n===I.textPages+1+1,JSON.stringify({t:I.tiles.length,m:I.mapBase,n:sale.n,tp:I.textPages}));
+  ok('Harita: tek paftada sayfa sırası kapak, tam desen, pafta',I.fullPage===I.textPages+1&&sale.n===I.fullPage+1);
+  // --- 2) öneri sistemi
+  E('saleSel={}');const sg=E('saleSuggest()');const keys=Object.keys(sg);
+  ok('Öneri: eksik her renk için en yakın katalog kodu ve ΔE var',keys.length===12&&keys.every(k=>/^DB-/.test(sg[k].code)&&sg[k].d>=0),keys.length+' öneri');
+  const dbBefore=JSON.stringify(E('grid.db')),palBefore=JSON.stringify(E('grid.pal')),cellsBefore=E('Array.from(grid.cells).join()');
+  const okSet=keys.filter(k=>sg[k].st==='ok');
+  const bad=keys.filter(k=>sg[k].st!=='ok');
+  const cntCodes={};keys.forEach(k=>cntCodes[sg[k].code]=(cntCodes[sg[k].code]||0)+1);
+  ok('Öneri: aynı koda düşen renkler "uygun" sayılmıyor (sessiz onay yok)',keys.filter(k=>cntCodes[sg[k].code]>1).every(k=>sg[k].st!=='ok'));
+  E('saleSel={}');const nApp=E('saleApprove()');const sel1=E('saleSel');
+  ok('Öneri: toplu onay yalnız "uygun" olanları seçiyor, diğerleri seçilmeden kalıyor',nApp===okSet.length&&Object.keys(sel1).length===okSet.length&&bad.every(k=>!(k in sel1)),nApp+' onaylandı / '+bad.length+' bekliyor');
+  ok('Öneri: onay kaynak palet, desen ve atanmış kodları değiştirmedi',JSON.stringify(E('grid.db'))===dbBefore&&JSON.stringify(E('grid.pal'))===palBefore&&E('Array.from(grid.cells).join()')===cellsBefore);
+  ok('Öneri: onaylanan her kod gerçek katalogda, onaylanan renklerin tümü farklı koda sahip',Object.values(sel1).every(c=>DB.some(x=>x.code===c))&&new Set(Object.values(sel1)).size===Object.keys(sel1).length);
+  E('saleSel={}');E('SUG_HIGH=0.0001');ok('Öneri: yüksek fark sessizce onaylanmıyor (eşik aşılınca onay 0)',E('saleApprove()')===0&&Object.keys(E('saleSel')).length===0);E('SUG_HIGH=8');
+  // atanmış gerçek kod: değişmez ve başkasına önerilmez
+  E(`grid.db=[${JSON.stringify(sg[0].code)}]`);const sg2=E('saleSuggest()');
+  ok('Öneri: atanmış gerçek kod korunuyor, başka renge "uygun" olarak önerilmiyor',E('dbOf(0)')===sg[0].code&&!(0 in sg2)&&Object.values(sg2).every(v=>v.code!==sg[0].code||v.st!=='ok'));
+  // arayüz: toplu düğme ve TASLAK uyarısı
+  E("saleSel={};grid.db=[];saleCodesUI()");const btn=w.document.getElementById('saleOk');
+  ok('Öneri arayüzü: "Önerileri onayla" düğmesi var, her satırda iki renk örneği (kaynak + katalog)',!!btn&&[...w.document.querySelectorAll('#saleCodes .row[data-j]')].every(r=>r.querySelectorAll('svg').length>=3),btn&&btn.textContent);
+  btn.click();await sleep(50);
+  const left=12-Object.keys(E('saleSel')).length;
+  ok('Öneri arayüzü: onaydan sonra kalan renkler için TASLAK uyarısı sürüyor',left===0?/hazır/.test($('saleWarn').textContent):/hazır değil/.test($('saleWarn').textContent),$('saleWarn').textContent);
+  // elle düzeltme: tek tek seçim hâlâ çalışıyor
+  const s0=w.document.querySelector('#saleCodes select');if(s0){const o=[...s0.options].find(x=>x.value&&x.value!==s0.value);s0.value=o.value;s0.dispatchEvent(new w.Event('change',{bubbles:true}))}
+  ok('Öneri arayüzü: tek tek elle düzeltme çalışıyor',!s0||Object.values(E('saleSel')).includes(s0.value));
+  // PDF: seçimlerle satış, normal PDF eşit
+  const sale2=await w.makeSalePDF();const n1=await w.makePDFfile();
+  ok('Normal PDF: öneri/onay sonrası ve satış PDF’den sonra birebir aynı',txt(await bytes(n1))===b0&&n1.n===n0.n);
+  ok('Satış PDF: 12 renkli 30x37 örnek 3 sayfa (harita israfı yok) ve geçerli, JPEG yok',sale2.n===3&&!txt(await bytes(sale2)).includes('/DCTDecode'),'sayfa '+sale2.n);
+  // az mürekkepli + yakın plan
+  E('saleSel={}');w.document.getElementById('saleBw').checked=true;const bwp=await w.makeSalePDF();const Ib=E('window.__saleInfo');w.document.getElementById('saleBw').checked=false;
+  const col=await w.makeSalePDF();const Ic=E('window.__saleInfo');const tb=txt(await bytes(bwp)),tc=txt(await bytes(col));
+  ok('Az mürekkepli: seçenek sayfa düzenini ve tam deseni değiştirmiyor, çıktı farklı',Ib.bw===true&&Ic.bw===false&&bwp.n===col.n&&Ib.fullPage===Ic.fullPage&&tb!==tc,bwp.n+'/'+col.n);
+  ok('Yakın plan: brick için 2 sıra, kk>kd büyütme, ölçek ayrı ve normal PDF’e sızmıyor',Ic.close&&Ic.close.nr===2&&Ic.close.k>Ic.close.kd&&E('pdfO.k')===2.5);
+  ok('Yakın plan: sayfa 1 kapakta, toplam 3 sayfa, tek paftada harita yok',col.n===3&&Ic.mapBase===0);
+  ok('Fotoğraf yok: PDF yine üretiliyor (uydurma yok)',E('salePhotoC')===null&&col.n>0);
+  E('DB=null;saleSel={};saleOv=null;grid=window.__g0');
 }
 
 async function full2(w,$,E){const ids=[],alerts=[];w.alert=m=>alerts.push(String(m));IDBW=w;w.confirm=()=>true;
