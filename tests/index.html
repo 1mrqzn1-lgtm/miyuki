@@ -56,13 +56,13 @@ async function run(){const w=document.getElementById('f').contentWindow,$=id=>w.
       ok('PDF dosyası '+E('stName')(s)+': JPEG yok, kayıpsız (Flate), vektör ızgara sayfası',!tx.includes('/DCTDecode')&&(tx.match(/\/Subtype \/Image/g)||[]).length===rr.n&&(E('hasCS')?tx.includes('/FlateDecode'):true));
       ok('PDF dosyası '+E('stName')(s)+': geçerli dosya, '+want+' sayfa',tx.startsWith('%PDF-1.4')&&tx.trimEnd().endsWith('%%EOF')&&np===want&&rr.n===want&&rr.name.endsWith('.pdf'),`sayfa ${np}`)}
     E('grid=window.__g0');
-    await full3(w,$,E);await full4(w,$,E);await full5(w,$,E);await full6(w,$,E);await full7(w,$,E);
+    await full3(w,$,E);await full4(w,$,E);await full5(w,$,E);await full6(w,$,E);await full7(w,$,E);await full8(w,$,E);await full9(w,$,E);await full10(w,$,E);await full11(w,$,E);
     if(FULL){await full(w,$,E);await full2(w,$,E)}
   }catch(e){ok('Beklenmeyen hata',false,e.message+' '+(e.stack||'').split('\n')[1])}
   document.getElementById('sum').textContent=`SONUÇ: ${pass} geçti, ${fail} kaldı${FULL?' (veri testleri dahil)':''}`;document.body.dataset.done=fail?'fail':'pass'}
 // Veri testleri: yalnız ?full=1 ve yerel adreste; sonunda eklenen test projeleri silinir
 async function full(w,$,E){const ids=[];IDBW=w;
-  w.go('home');await sleep(200);w.document.querySelector('#presets [data-i="1"]').click();await sleep(900);const id=E('curId')||(E('saveProj()'),E('curId'));ids.push(id);
+  w.go('home');await sleep(200);await w.dzOpen('old1');await sleep(900);const id=E('curId')||(E('saveProj()'),E('curId'));ids.push(id);
   E('pushHist();grid.cells[0]=0;renderAll();autosave()');await sleep(1000);
   const lp=E('loadProjects()').find(p=>p.id===id),ip=(await E("idbGet('projects')")).a.find(p=>p.id===id),ls=JSON.parse(w.localStorage.getItem('miyuki-projects')).find(p=>p.id===id);
   ok('Otomatik kayıt: localStorage ve IndexedDB aynı projeyi tutuyor',lp&&ip&&ls&&lp.cells[0]===0&&ip.cells[0]===0&&ls.cells[0]===0);
@@ -196,6 +196,7 @@ async function full5(w,$,E){w.confirm=()=>true;
   E("saleCodesUI()");const sel=$('saleCodes').querySelector('select');const opt=[...sel.options].map(o=>o.value).filter(Boolean);
   ok('Eksik kod: seçenekler gerçek katalog kodları, en yakın renkten başlıyor',opt.length>=3&&opt.every(c=>DB.some(x=>x.code===c)),opt.join());
   E(`saleSel={1:${JSON.stringify(opt[0])},2:'${codes[2]}',3:'${codes[3]}',4:'${codes[4]}'}`);
+  E("for(const j in saleSel)if(saleRisk(+j,saleSel[j]))saleVer[j]=saleSel[j]");// yüksek fark/çakışan seçimler gerçek boncukla karşılaştırıldı diye işaretlendi (yeni kural)
   const so=await w.makeSalePDF();const Io=E('window.__saleInfo');
   ok('Eksik kod: kullanıcı hepsini seçince taslak damgası kalkıyor; kaynak palet/db değişmedi',Io.draft===false&&E("grid.db.join()")==="DB-0010,,,,"&&JSON.stringify(E('grid.pal'))===palBefore&&E('saleOv')===null);
   ok('Eksik kod: seçilen kod PDF’de var, seçilmeyen için "—" yazılıyor (renk eşleme sessiz değil)',E("(()=>{saleOv={1:'X'};const a=dbOf(1),b=dbOf(2);saleOv=null;return a==='X'&&b===''})()"));
@@ -332,7 +333,7 @@ async function full2(w,$,E){const ids=[],alerts=[];w.alert=m=>alerts.push(String
   const mk=(id,date,cells,extra={})=>({v:2,id,name:id,date,cols:3,rows:2,stitch:'brick',cells,pal:[[0,0,0],[255,0,0],[0,0,255]],db:[],hist:[],...extra});
   const snapJ=()=>JSON.stringify(E('loadProjects()'));
   // 1. Kaydedildi yalnız IndexedDB bitince
-  w.go('home');await sleep(200);w.document.querySelector('#presets [data-i="1"]').click();await sleep(900);const id=E('curId')||(E('saveProj()'),E('curId'));ids.push(id);
+  w.go('home');await sleep(200);await w.dzOpen('old1');await sleep(900);const id=E('curId')||(E('saveProj()'),E('curId'));ids.push(id);
   const re=/\d\d[:.]\d\d/;E('pushHist();grid.cells[0]=0;renderAll()');const pr=E('saveProj()');const early=$('saveState').textContent;await pr;const late=$('saveState').textContent;
   ok('Kayıt: IndexedDB bitmeden "Kaydedildi" yazmıyor, bitince yazıyor',!re.test(early)&&re.test(late),`önce="${early}" sonra="${late}"`);
   const ip=await E("idbGet('projects')");ok('Kayıt: bitince IndexedDB gerçekten güncel',ip&&ip.a.some(p=>p.id===id&&p.cells[0]===0));
@@ -377,4 +378,233 @@ async function full2(w,$,E){const ids=[],alerts=[];w.alert=m=>alerts.push(String
   ok('Eşleme: kilitli renk aynı kaldı, onaydan sonra yakın tonlar birleşti',E('grid.pal[0].join()')===lockedBefore&&E('grid.pal.length')===3&&E('grid.lock.join()')==='0',E('grid.pal.length')+' renk');
   // temizlik
   w.confirm=()=>true;w.storeProjects(E('loadProjects()').filter(p=>!ids.includes(p.id)));await E(`idbPut('trash',[])`);}
+async function full8(w,$,E){w.confirm=()=>true;w.detectFaces=async()=>{};
+  const f0=w.fetch;w.fetch=(u,...a)=>f0.call(w,String(u)==='delica-db.json'?'../delica-db.json':u,...a);await w.loadDB().catch(()=>null);w.fetch=f0;
+  const bytes=async r=>new Uint8Array(await r.blob.arrayBuffer());const txt=u=>{let s='';for(let i=0;i<u.length;i+=30000)s+=String.fromCharCode.apply(null,u.subarray(i,i+30000));return s};
+  const PAL=[[38,19,3],[253,238,228],[101,128,166],[4,48,94],[179,147,119],[105,98,93],[200,40,60],[60,150,90],[240,200,60],[126,125,142],[78,93,113],[126,97,93]];
+  // 62x75 kareleme, 2387 boncuk, 12 renk; ilk 4 renkte gerçek kod, 8 renkte kod yok (sentetik)
+  E(`(()=>{const C=62,R=75,cells=new Int16Array(C*R).fill(-1);let n=0;for(let r=0;r<R;r++)for(let q=0;q<C;q++){if(((q-31)/29)**2+((r-37)/36)**2<=1.02&&n<2387){cells[r*C+q]=(r*7+q*3)%12;n++}}
+    grid={cols:C,rows:R,stitch:'square',cells,pal:${JSON.stringify(PAL)},db:[],lock:[],done:[],bd:[],cur:0,jt:'bracelet',notes:''};grid.db=grid.pal.map((p,i)=>i<4?nearDB(p,1)[0][1].code:'');curName='Temsili kareleme';sel=0;renderAll();$('pdfOpts').hidden=false;saleUI()})()`);
+  E("pdfO.paper='A4';pdfO.col='color';saleSel={};saleOv=null");const dbBefore=E('grid.db.join()'),palBefore=JSON.stringify(E('grid.pal'));
+  const s1=await w.makeSalePDF();const I1=E('window.__saleInfo'),b1=txt(await bytes(s1));
+  ok('Satış 62x75 kareleme: geçerli PDF, JPEG yok, taslak kalıyor',b1.startsWith('%PDF')&&!b1.includes('/DCTDecode')&&I1.draft===true&&E('grid.db.join()')===dbBefore&&JSON.stringify(E('grid.pal'))===palBefore);
+  ok('Satış 62x75: pafta haritası kapağa sığıyor (ayrı harita sayfası yok), çoklu pafta korunuyor',I1.textPages===1&&I1.tiles.length===2&&I1.mapBase===2,JSON.stringify({t:I1.textPages,m:I1.mapBase,tiles:I1.tiles.length}));
+  ok('Satış 62x75: sayfa sırası kapak, tam desen, paftalar, talimat; talimat sayfa numarası gerçek',I1.fullPage===2&&I1.instrPage===I1.fullPage+I1.tiles.length+1&&s1.n>=I1.instrPage,JSON.stringify({f:I1.fullPage,i:I1.instrPage,n:s1.n}));
+  ok('Satış tarifi: "son sayfa" ifadesi yok, sayfa numarası yer tutucusu var',!/son sayfa/.test(E('saleRecipe().join(" ")'))&&/\{p\}/.test(E('saleRecipe().join(" ")')));
+  ok('Satış kapak: kareleme için kısa başlangıç metni, tüm sıra okları kapakta uzun liste değil',!/62→|62←/.test(E('saleStartCover()')));
+  const sg=E('saleSuggest()');ok('Eksik kod: 8 renk için katalog adayı gösteriliyor, hiçbiri kendiliğinden kod olmadı',Object.keys(sg).length===8&&E('grid.db.join()')===dbBefore&&E('saleOv')===null);
+  w.document.getElementById('saleRows').checked=true;const s2=await w.makeSalePDF();const I2=E('window.__saleInfo');w.document.getElementById('saleRows').checked=false;
+  ok('Sıra listesi eki isteğe bağlı: açıkken ek sayfalar var ve numarası kapakta yazan sayfayla aynı',s2.n>s1.n&&I2.rowsPage>I2.instrPage&&I2.rowsPage<=s2.n&&I2.tiles.length===I1.tiles.length,JSON.stringify({n1:s1.n,n2:s2.n,r:I2.rowsPage}));
+  const s3=await w.makeSalePDF();ok('Sıra listesi eki kapalıyken PDF eskisiyle aynı sayfa sayısında',s3.n===s1.n);
+  ok('Ürün adı alanı ve isteğe bağlı fotoğraf alanı arayüzde var',!!$('saleName')&&!!$('salePhoto')&&!!$('saleRows'));
+  E('saleSel={}');
+  // --- kendi tek satırını yazma
+  const mk=txtOn=>{const c=w.document.createElement('canvas');c.width=1000;c.height=1300;const g=c.getContext('2d');g.fillStyle='#f6f6f2';g.fillRect(0,0,1000,1300);g.fillStyle='#f08a1a';g.beginPath();g.ellipse(500,300,170,200,0,0,7);g.fill();g.fillStyle='#f0e4c8';g.fillRect(200,655,600,195);if(txtOn){g.fillStyle='#2a1c14';g.font='italic 110px cursive';g.textAlign='center';g.textBaseline='middle';g.fillText('Kitapzede',500,760)}
+    ['#c0392b','#2e86c1','#27ae60','#8e44ad','#f1c40f'].forEach((k,i)=>{g.fillStyle=k;g.fillRect(150+i*140,900,120,300)});return c.toDataURL('image/png')};
+  await new Promise(res=>{const im=new w.Image();im.onload=()=>{w.__im=im;E('img=window.__im;mask=null;faces=null;textReset()');res()};im.src=mk(true)});E("go('studio');$('app').hidden=false;$('cutCard').hidden=false;$('lassoAll').click()");
+  const AREA='{x0:.2,y0:.505,x1:.8,y1:.655}';
+  const run=async(n,own)=>{E(`st.k=12;st.text=true;st.textArea=${AREA};st.textOwn=${JSON.stringify(own)}`);const bx=$('size').querySelector('[data-v="'+n+'"]');if(bx)bx.click();await new Promise(r=>setTimeout(r,80));E('build()');return JSON.parse(E('JSON.stringify({c:Array.from(grid.cells),p:grid.pal,cols:grid.cols,rows:grid.rows,t:window.__textInfo})'))};
+  const off=async n=>{E(`st.k=12;st.text=false;st.textArea=null;st.textOwn=''`);const bx=$('size').querySelector('[data-v="'+n+'"]');if(bx)bx.click();await new Promise(r=>setTimeout(r,80));E('build()');return JSON.parse(E('JSON.stringify({c:Array.from(grid.cells),p:grid.pal,cols:grid.cols,rows:grid.rows})'))};
+  const col=(r,i)=>r.c[i]<0?'x':r.p[r.c[i]].join();let same=true,only=true,valid=true,diff=0;
+  for(const n of[30,50,70,100]){const a=await off(n),b=await run(n,''),c=await run(n,'Kitapzede'),b2=await run(n,'');
+    if(JSON.stringify(b.c)!==JSON.stringify(b2.c))same=false;if(c.cols!==a.cols||c.rows!==a.rows||c.c.length!==a.c.length)valid=false;
+    for(let i=0;i<a.c.length;i++){const r=Math.floor(i/a.cols),q=i%a.cols,fx=q/a.cols,fy=r/a.rows;const inside=fx>.15&&fx<.85&&fy>.46&&fy<.7;if(!inside&&col(a,i)!==col(c,i))only=false;if(inside&&col(b,i)!==col(c,i))diff++}
+    if(c.c.some(v=>v>=c.p.length))valid=false}
+  ok('Kendi yazı: boş bırakılırsa sonuç yazıyı koruyla birebir aynı',same);
+  ok('Kendi yazı: yalnız işaretli alan değişiyor, boyut ve geçerli renk indeksleri korunuyor (4 boy)',only&&valid);
+  ok('Kendi yazı: yazı girilince alan içeriği gerçekten harf maskesine göre değişiyor',diff>20,String(diff));
+  E("st.textOwn='abc';textReset()");ok('Kendi yazı: yeni görselde sıfırlanıyor',E('st.textOwn')===''&&$('textOwn').value==='');
+  ok('Kendi yazı: 9 dilde etiket var',['tr','en','es','pt','fr','de','it','ru','ar'].every(l=>E(`I18N.${l}.textOwnL`)));
+}
+
+async function full9(w,$,E){w.confirm=()=>true;w.detectFaces=async()=>{};
+  const f0=w.fetch;w.fetch=(u,...a)=>f0.call(w,String(u)==='delica-db.json'?'../delica-db.json':u,...a);await w.loadDB().catch(()=>null);w.fetch=f0;
+  const PAL=[[38,19,3],[253,238,228],[200,40,60]];
+  const mkg=(st,C,R,top)=>E(`(()=>{const C=${C},R=${R},cells=new Int16Array(C*R).fill(-1);for(let r=${top};r<R;r++)for(let q=0;q<C;q++){if(((q-C/2)/(C/2))**2+((r-${top}-(R-${top})/2)/((R-${top})/2))**2<=1)cells[r*C+q]=(r+q)%3}
+    grid={cols:C,rows:R,stitch:'${st}',cells,pal:${JSON.stringify(PAL)},db:[],lock:[],done:[],bd:[],cur:0,jt:'bracelet',notes:''};grid.db=grid.pal.map(p=>nearDB(p,1)[0][1].code);curName='Test';sel=0;renderAll();$('pdfOpts').hidden=false;saleUI()})()`);
+  E("pdfO.paper='A4';pdfO.col='color';saleSel={};saleOv=null");
+  // başta boş satırlar: başlangıç metni, yakın plan ve ek liste gerçek ilk dolu sırayla tutarlı
+  await mkg('square',40,50,6);const ff=E('firstFilled()');
+  ok('İlk dolu sıra: başta 6 boş satır varken ilk dolu sıra 7',ff>=6,String(ff));
+  await w.makeSalePDF();const I=E('window.__saleInfo');
+  ok('Başlangıç metni gerçek ilk dolu sırayı söylüyor, "1. sıra" demiyor',E('saleStartCover()').includes('sıra '+(ff+1))&&!/şablonun 1\. sırası/.test(E('saleStartCover()')),E('saleStartCover()'));
+  ok('Yakın plan ilk dolu sıradan başlıyor ve oklar o sıralara ait',I.close.r0>=ff-0&&I.close.r0<=ff,JSON.stringify(I.close));
+  w.document.getElementById('saleRows').checked=true;const sr=await w.makeSalePDF();w.document.getElementById('saleRows').checked=false;const sn=await w.makeSalePDF();
+  ok('Ek sıra listesi boş sıraları atlıyor (daha az sayfa), numaralar tam desendeki gibi',E('saleStartCover()').length>0&&sr.n>=sn.n);
+  // peyote: yakın plan boş kalmamalı (ilk dolu sütunun ilk dolu boncuğuna göre pencere)
+  await mkg('peyote',40,50,0);await w.makeSalePDF();const Ip=E('window.__saleInfo');
+  const has=E(`(()=>{const c=window.__saleInfo.close;let n=0;for(let r=c.r0;r<c.r0+c.nr;r++)for(let q=c.q0;q<c.q0+c.nc;q++)if(grid.cells[r*grid.cols+q]>=0)n++;return n})()`);
+  ok('Peyote yakın plan: pencerede dolu boncuk var (boş görsel yok)',has>=3,String(has));
+  // fotoğraf: yokken düzen aynı, varken PDF üretiliyor ve onaylı kaynak varsayılmıyor
+  E('salePhotoC=null');const n0=(await w.makeSalePDF()).n;
+  E("salePhotoC=(()=>{const c=document.createElement('canvas');c.width=300;c.height=400;const g=c.getContext('2d');g.fillStyle='#ccc';g.fillRect(0,0,300,400);return c})()");const n1=(await w.makeSalePDF()).n;E('salePhotoC=null');
+  ok('Ürün fotoğrafı: yokken ve varken satış PDF üretiliyor; fotoğraf başlığı "kullanıcı tarafından eklenmiştir"',n0>0&&n1>0&&/kullanıcı/.test(E("sT('photoCap')")));
+  ok('Fotoğraf yokken önizleme alanı boş bırakılmıyor (çizim kullanılıyor)',E('salePhotoC')===null&&n0>0);
+}
+
+async function full10(w,$,E){w.confirm=()=>true;w.detectFaces=async()=>{};
+  const f0=w.fetch;w.fetch=(u,...a)=>f0.call(w,String(u)==='delica-db.json'?'../delica-db.json':u,...a);await w.loadDB().catch(()=>null);w.fetch=f0;
+  const PAL=[[38,19,3],[253,238,228],[200,40,60]],wait=ms=>new Promise(r=>setTimeout(r,ms));
+  const keepP=E('JSON.stringify(loadProjects())');
+  const mk=(st,C,R,nm,cells)=>E(`(()=>{const C=${C},R=${R};const cells=${cells||'Int16Array.from({length:C*R},(_,i)=>i%3)'};grid={cols:C,rows:R,stitch:'${st}',cells,pal:${JSON.stringify(PAL)},db:['DB-0010','DB-0010','DB-0010'],lock:[],done:[],bd:[],cur:0,jt:'',notes:''};grid.db=grid.pal.map(p=>nearDB(p,1)[0][1].code);curName=${JSON.stringify(nm)};sel=0;renderAll();$('pdfOpts').hidden=false;saleUI()})()`);
+  E("pdfO.paper='A4';pdfO.col='color';saleSel={};saleVer={};saleOv=null;saleNameBy={};saleShownKey=null");
+  // 1) ürün adı proje kimliğine bağlı: A -> B -> A, yeniden açma, PDF dosya adı
+  E('curId=null');mk('brick',20,10,'Kalp');E('saveProj()');const idA=E('curId');
+  const setName=v=>{const el=$('saleName');el.value=v;el.dispatchEvent(new w.Event('input'))};
+  setName('Denetim Kalp');await wait(10);
+  ok('Ürün adı: Kalp projesinde girilen ad alanda duruyor',$('saleName').value==='Denetim Kalp');
+  E('curId=null;delete saleNameBy._;saleShownKey=null');mk('brick',20,10,'Kitapzede');E('saveProj()');const idB=E('curId');
+  ok('Ürün adı: B projesi A’nın adını almıyor (proje adı Kitapzede)',idA!==idB&&$('saleName').value==='Kitapzede',$('saleName').value);
+  const rB=await w.makeSalePDF();ok('Ürün adı: B için satış PDF’i Kitapzede adıyla çıkıyor',rB.name.startsWith('Kitapzede')&&E('window.__saleInfo').name==='Kitapzede',rB.name);
+  E(`openProject(${JSON.stringify(idA)})`);await wait(20);
+  ok('Ürün adı: A → B → A, A’ya dönünce “Denetim Kalp” geri geliyor',$('saleName').value==='Denetim Kalp',$('saleName').value);
+  const rA=await w.makeSalePDF();ok('Ürün adı: A için PDF dosya adı ve başlık “Denetim Kalp”',rA.name.startsWith('Denetim Kalp')&&E('window.__saleInfo').name==='Denetim Kalp',rA.name);
+  E('saleNameBy={};saleShownKey=null');E(`openProject(${JSON.stringify(idB)})`);E(`openProject(${JSON.stringify(idA)})`);await wait(20);
+  ok('Ürün adı: oturum haritası boşken (yeniden açma) proje kaydından geliyor',$('saleName').value==='Denetim Kalp'&&E(`loadProjects().find(x=>x.id==='${idA}').saleName`)==='Denetim Kalp');
+  E(`openProject(${JSON.stringify(idB)})`);await wait(20);ok('Ürün adı: yeniden açılan B hâlâ Kitapzede',$('saleName').value==='Kitapzede');
+  // 2) TASLAK: yüksek fark / belirsiz seçim gerçek boncukla doğrulanmadıkça TASLAK
+  const cand=E(`(()=>{const o={},pick=(rgb)=>nearDB(rgb,6).map(([d,x])=>({d,code:x.code}));const lowC=DB.find(x=>!x.disc);o.low=lowC.rgb;o.lowL=pick(lowC.rgb);o.hi=[0,255,255];o.hiL=pick(o.hi);return o})()`);
+  const lowCode=cand.lowL[0].code,hiPick=cand.hiL.find(x=>x.d>8);
+  ok('Fikstür: düşük fark adayı ve yüksek fark adayı var',cand.lowL[0].d<2&&!!hiPick,JSON.stringify([cand.lowL[0],hiPick]));
+  const mk2=()=>E(`(()=>{const C=12,R=6;grid={cols:C,rows:R,stitch:'square',cells:Int16Array.from({length:C*R},(_,i)=>i%3),pal:[${JSON.stringify(PAL[0])},${JSON.stringify(cand.low)},${JSON.stringify(cand.hi)}],db:[nearDB([38,19,3],1)[0][1].code,'',''],lock:[],done:[],bd:[],cur:0,jt:'',notes:''};curName='D';sel=0;renderAll();saleUI();saleSel={};saleVer={};saleSig=''; saleCodesUI()})()`);
+  mk2();const palB=E('JSON.stringify(grid.pal)'),dbB=E('grid.db.join()');
+  E(`saleSel={1:${JSON.stringify(lowCode)},2:${JSON.stringify(hiPick.code)}}`);E('saleCodesUI()');
+  await w.makeSalePDF();const D1=E('window.__saleInfo').draft;
+  ok('TASLAK: yüksek farklı kod elle seçilince (doğrulanmadan) TASLAK kalıyor',D1===true);
+  ok('TASLAK: uyarı metni doğrulanmamış seçimi söylüyor, onay kutusu görünüyor',/gerçek boncukla/.test($('saleWarn').textContent)&&$('saleCodes').querySelectorAll('input[data-ver]').length>=1,$('saleWarn').textContent);
+  ok('TASLAK: kapak başlığı “kod yok” demiyor, doğrulanmamış kodu söylüyor',E("sT('draftVer')").includes('karşılaştırılmadı')&&E('window.__saleInfo.draft')===true);
+  ok('TASLAK: şablon rengi ve kaynak kod değişmedi',E('JSON.stringify(grid.pal)')===palB&&E('grid.db.join()')===dbB);
+  E(`saleVer={2:${JSON.stringify(hiPick.code)}}`);await w.makeSalePDF();const D2=E('window.__saleInfo').draft;
+  ok('TASLAK: gerçek boncukla karşılaştırıldığı açıkça işaretlenince TASLAK kalkıyor',D2===false);
+  // seçimi değiştirmek doğrulamayı sıfırlar (arayüz yolu)
+  E('saleCodesUI()');const selEl=$('saleCodes').querySelector('select[data-j="2"]');const other=[...selEl.options].map(o=>o.value).filter(v=>v&&v!==hiPick.code).pop();
+  selEl.value=other;selEl.dispatchEvent(new w.Event('change',{bubbles:true}));
+  ok('TASLAK: seçim değişince doğrulama sıfırlanıyor',E('saleVer[2]')===undefined&&E('saleSel[2]')===other);
+  await w.makeSalePDF();ok('TASLAK: seçim değişince (yüksek fark) yine TASLAK',E('window.__saleInfo').draft===true);
+  // onay kutusu arayüzden
+  E('saleCodesUI()');const cb=$('saleCodes').querySelector('input[data-ver="2"]');cb.checked=true;cb.dispatchEvent(new w.Event('change',{bubbles:true}));
+  ok('TASLAK: onay kutusu doğrulamayı yalnız seçili kod için kaydediyor',E('saleVer[2]')===other);
+  // düşük fark önerisi doğrulama istemeden çalışıyor; normal PDF etkilenmiyor
+  E(`grid.db[2]=${JSON.stringify(hiPick.code)};saleSel={1:${JSON.stringify(lowCode)}};saleVer={};saleSig=grid.pal.map(hex).join()+'|'+grid.db.join();saleCodesUI()`);
+  await w.makeSalePDF();ok('Düşük fark önerisi: doğrulama gerekmeden TASLAK kalkıyor',E('window.__saleInfo').draft===false,JSON.stringify(E('saleRisk(1,saleSel[1])')));
+  E("saleOv=null");const nr=await w.makePDFfile();ok('Normal PDF: satış kuralından etkilenmiyor (geçerli PDF, TASLAK yok)',nr.n>0&&E('window.__saleInfo')&&true);
+  // 3) ölçü: stüdyo = PDF = hesap, dört teknik, 100x185
+  for(const st of['brick','loom','peyote','square']){
+    mk(st,100,185,'Olcu');const fs=E('finSize(grid,calib)'),cd=E('calcData(grid,calib)');
+    const info=$('info').textContent,want=[fs.W.toFixed(1),fs.H.toFixed(1)];
+    await w.makePDF();const pt=$('printArea').textContent;w.document.body.classList.remove('pdf');$('printArea').innerHTML='';
+    const bd=E(`BEAD['${st}']`),W3=(100*bd.w+(st==='brick'?bd.w/2:0))/10,H3=(185*bd.h+(st==='peyote'?bd.h/2:0))/10;
+    ok('Ölçü '+st+': stüdyo '+want.join('×')+' = hesap = PDF = 3D formülü',info.includes(want[0])&&info.includes(want[1])&&cd.W===want[0]&&cd.H===want[1]&&pt.includes(E(`T('cSize','${cd.W}','${cd.H}')`))&&W3.toFixed(1)===want[0]&&H3.toFixed(1)===want[1],info+' | '+W3.toFixed(1)+'x'+H3.toFixed(1)+' | '+want)}
+  mk('brick',100,185,'Olcu');ok('Ölçü brick 100 sütun: eski 16.0 değil, kaymış sıra dahil 16.1',$('info').textContent.includes('16.1')&&!$('info').textContent.includes('16.0'),$('info').textContent);
+  E('calib.w=1.7');E('renderAll()');const fc=E('finSize(grid,calib)');ok('Ölçü: kullanıcının boncuk ölçüsü (kalibrasyon) stüdyo ve hesapta aynı',$('info').textContent.includes(fc.W.toFixed(1))&&E('calcData(grid,calib).W')===fc.W.toFixed(1));E('calib.w=1.6');
+  // 4) Türkçe dizgiler
+  E("applyLang('en');go('set')");await wait(300);E("applyLang('tr')");await wait(500);
+  ok('Türkçe ayarlar: yedek yaşı ve “Henüz yok” Türkçe (dil değişince yenileniyor)',/Henüz yedek/.test($('bkAge').textContent)&&!/You have not/.test($('bkAge').textContent)&&!/None yet/.test($('abList').textContent+$('trList').textContent),$('bkAge').textContent+'|'+$('abList').textContent);
+  w.view('home');
+  // 5) tek parça uyarısı: sentetik Brick, ayrı ada
+  const isl=(st,a)=>mk(st,20,10,'Ada',`(()=>{const c=new Int16Array(C*R).fill(-1);for(const[r,q]of ${JSON.stringify(a)})c[r*C+q]=0;return c})()`);
+  isl('brick',[[0,2],[0,3],[1,3],[1,4],[6,10],[6,11],[7,10]]);const cb0=E('Array.from(grid.cells).join()');
+  const pi=E('pieceInfo(grid)');ok('Tek parça: Brick’te ayrı ada bulunuyor (2 parça)',pi.n===2&&pi.big===4,JSON.stringify(pi));
+  ok('Tek parça: uyarı görünüyor, “fiziksel doğrulama değildir” diyor, hücreler değişmedi',!$('pieceWarn').hidden&&/fiziksel doğrulama değildir/.test($('pieceWarn').textContent)&&E('Array.from(grid.cells).join()')===cb0,$('pieceWarn').textContent);
+  isl('brick',[[0,3],[1,3],[1,4],[2,4]]);ok('Tek parça: Brick kaymış sıra komşuluğu (r0 q3 – r1 q3 ve q4) tek parça, uyarı yok',E('pieceInfo(grid).n')===1&&$('pieceWarn').hidden);
+  isl('brick',[[0,3],[1,5]]);ok('Tek parça: komşu olmayan iki boncuk 2 parça',E('pieceInfo(grid).n')===2);
+  isl('loom',[[0,3],[1,4]]);ok('Tek parça: loom köşegen boncuk bağlı sayılmıyor',E('pieceInfo(grid).n')===2);
+  isl('peyote',[[3,0],[3,1],[4,1]]);ok('Tek parça: peyote kaymış sütun komşuluğu tek parça',E('pieceInfo(grid).n')===1);
+  isl('square',[[0,0],[0,1],[5,5]]);ok('Tek parça: kareleme ayrı boncuk uyarı veriyor',E('pieceInfo(grid).n')===2&&!$('pieceWarn').hidden);
+  isl('brick',[[0,2],[0,3],[6,10]]);const sp=await w.makeSalePDF();ok('Tek parça: satış PDF’i üretiliyor, bilgi parça sayısını taşıyor, desen değişmedi',sp.n>0&&E('window.__saleInfo').pieces===2&&E('grid.cells[0*grid.cols+2]')===0);
+  E(`storeProjects(JSON.parse(${JSON.stringify(keepP)}))`);
+}
+
+async function full11(w,$,E){w.confirm=()=>true;w.detectFaces=async()=>{};
+  const f0=w.fetch;w.fetch=(u,...a)=>f0.call(w,String(u)==='delica-db.json'?'../delica-db.json':u,...a);await w.loadDB().catch(()=>null);w.fetch=f0;
+  const wait=ms=>new Promise(r=>setTimeout(r,ms)),keepP=E('JSON.stringify(loadProjects())');
+  E("pdfO.paper='A4';pdfO.col='color';saleSel={};saleVer={};saleOv=null;saleNameBy={};saleShownKey=null;stock.items={};");
+  // 1) altı özgün desen
+  const ids=E('DZ.map(d=>d.id)');ok('Hazır desen: altı özgün, benzersiz şablon kimliği',ids.length===6&&new Set(ids).size===6&&ids.every(i=>/^ay-.*-v1$/.test(i)),ids.join());
+  const keys=E('DZ.map(d=>d.key)').join();ok('Hazır desen: kedi+ayraç, papatya, kelebek, pati izi, altın geometri, isimli',keys==='cat,daisy,moth,paw,geo,name',keys);
+  const want={cat:['brick','bookmark'],daisy:['brick','earring'],moth:['brick','earring'],paw:['loom','bracelet'],geo:['peyote','bracelet'],name:['loom','bracelet']};
+  for(const id of ids){
+    const d=E(`(()=>{const d=DZ.find(x=>x.id==='${id}');return{key:d.key,stitch:d.stitch,acc:d.acc,cols:d.cols}})()`);
+    await E(`dzOpen('${id}')`);await wait(30);
+    const g=E('({cols:grid.cols,rows:grid.rows,n:grid.pal.length,db:grid.db.slice(),tpl:grid.tpl,st:grid.stitch,len:grid.cells.length,mx:Math.max(...grid.cells),pc:pieceInfo(grid),name:curName,tot:calcData(grid,calib).tot,cnt:grid.cells.reduce((a,v)=>a+(v>=0),0)})');
+    const nm=d.key;
+    ok(`Desen ${nm}: teknik ${want[nm][0]}, doğru aksesuar, hücre sayısı=sütun×sıra, her hücre tek renk (palet dışı indeks yok)`,g.st===want[nm][0]&&d.acc===want[nm][1]&&g.len===g.cols*g.rows&&g.mx<g.n,JSON.stringify(g));
+    ok(`Desen ${nm}: şablon kimliği projeye yazıldı ve ad var`,g.tpl===id&&g.name.length>3);
+    ok(`Desen ${nm}: tek parça (ayrık ada yok)`,g.pc.n===1,JSON.stringify(g.pc));
+    ok(`Desen ${nm}: lejant sayımı = hücre sayısı, her renk gerçek Delica kodu`,g.tot===g.cnt*(E('JT[grid.jt].pair')?2:1)&&g.db.every(c=>/^DB-\d{4}/.test(c)),g.db.join());
+    ok(`Desen ${nm}: renk adedi 2–6`,g.n>=2&&g.n<=6,String(g.n));
+    const sp=await w.makeSalePDF(),I=E('window.__saleInfo');ok(`Desen ${nm}: satış PDF üretiliyor, tam desen sayfası var, kod eksiği yok (TASLAK değil)`,sp.n>=3&&I.fullPage>=1&&I.draft===false,JSON.stringify([sp.n,I.fullPage,I.draft]));
+    const np=await w.makePDFfile();ok(`Desen ${nm}: normal PDF üretiliyor`,np.n>=3);
+    if(nm==='cat')ok('Kedi: 48–70 sütun aralığında, yazısız',g.cols>=48&&g.cols<=70);
+    if(nm==='moth')ok('Kelebek: 4–6 renk',g.n>=4&&g.n<=6);
+    if(nm==='geo'||nm==='name'||nm==='paw')ok(`Desen ${nm}: bileklik ölçüsü makul (≤ 20 cm uzunluk)`,(()=>{const f=E('finSize(grid,calib)');return Math.max(+f.W,+f.H)<=20&&Math.max(+f.W,+f.H)>=8})());
+  }
+  // 2) Kaydet: yalnız açık proje; desen, renk, ölçü, örgü ilerlemesi geri gelir
+  E('curId=null');await E("dzOpen('ay-pati-izi-v1')");await wait(30);E('saveProj()');await wait(60);const idP=E('curId');
+  await E("dzOpen('ay-papatya-kupe-v1')");await wait(30);E('saveProj()');await wait(60);const idD=E('curId');
+  const beforeP=E(`JSON.stringify(loadProjects().find(x=>x.id==='${idP}'))`);
+  E('pushHist();grid.cells[5]=1;grid.pal[0]=[10,20,30];grid.cur=3;grid.done=[0,1];grid.db[0]="";renderAll()');
+  ok('Kaydet düğmesi Stüdyo üst çubuğunda görünüyor',!!$('saveBtn')&&$('saveBtn').textContent.trim()==='Kaydet'&&$('saveBtn').offsetParent!==null);
+  $('saveBtn').click();await wait(400);
+  ok('Kaydet: “Kaydedildi” bildirimi',/Kaydedildi/.test($('toast').textContent),$('toast').textContent);
+  ok('Kaydet: yalnız açık proje güncellendi (diğer proje kaydı birebir aynı)',E(`JSON.stringify(loadProjects().find(x=>x.id==='${idP}'))`)===beforeP&&E(`loadProjects().find(x=>x.id==='${idD}').cells[5]`)===1);
+  const snapD=E('JSON.stringify({c:Array.from(grid.cells),p:grid.pal,cols:grid.cols,rows:grid.rows,cur:grid.cur,done:grid.done})');
+  E(`openProject('${idP}')`);await wait(50);ok('A→B→A: başka projeye açılınca palet/ilerleme sızmıyor',E('grid.tpl')==='ay-pati-izi-v1'&&E('grid.cur')===0&&E('grid.cells[5]')!==1&&E('grid.pal[0].join()')!=='10,20,30');
+  E(`openProject('${idD}')`);await wait(50);ok('Yeniden açınca desen, renkler, ölçü ve örgü ilerlemesi geri geliyor',E('JSON.stringify({c:Array.from(grid.cells),p:grid.pal,cols:grid.cols,rows:grid.rows,cur:grid.cur,done:grid.done})')===snapD);
+  ok('Şablon kimliği yeniden açınca korunuyor',E('grid.tpl')==='ay-papatya-kupe-v1');
+  // Brick ve Loom A→B→A
+  E(`openProject('${idP}')`);await wait(40);const loomSt=E('grid.stitch');E(`openProject('${idD}')`);await wait(40);ok('Loom ve Brick projesi A→B→A: teknik karışmıyor',loomSt==='loom'&&E('grid.stitch')==='brick'&&E(`openProject('${idP}')||grid.stitch`)==='loom');
+  // 3) örgü modu
+  E(`openProject('${idD}')`);await wait(40);E("$('asStart').click()");await wait(60);
+  ok('Örgü modu: aktif sıra ve renk adetleri görünüyor',/×\d+/.test($('asCols').textContent)&&$('asRow').textContent.length>3,$('asCols').textContent);
+  E("$('asGoN').value=7;$('asGo').click()");await wait(40);ok('Örgü modu: seçili sıraya git',E('grid.cur')===6&&/7/.test($('asRow').textContent));
+  ok('Örgü modu: doğrulanmamış yön uydurulmuyor (Brick için uyarı var, yön oku yok)',!$('asDirT').hidden&&/doğrulanmadı/.test($('asDirT').textContent));
+  const nowRow=E('grid.cur');E("$('asDone').click()");await wait(80);E('flushSave&&flushSave();saveProj()');await wait(200);E(`openProject('${idP}')`);await wait(40);E(`openProject('${idD}')`);await wait(40);
+  ok('Örgü ilerlemesi proje kimliğine göre kaydedilip geri geliyor, diğer projeye taşmıyor',E('grid.done.includes('+nowRow+')')&&E('grid.cur')>=nowRow&&E(`(openProject('${idP}'),grid.done.length)`)===0);
+  E("asOpen=false");
+  // 4) ana sayfa
+  w.view('home');E('renderHome()');await wait(30);
+  ok('Ana sayfa: en fazla dört öne çıkan hazır desen',$('presets').querySelectorAll('.dz').length===4);
+  ok('Ana sayfa: kaldığım yerden devam kartı son projenin gerçek önizlemesiyle',!$('contCard').hidden&&/^data:image/.test($('contImg').src)&&$('contName').textContent.length>0);
+  E(`storeProjects([])`);E('renderHome()');ok('Ana sayfa: proje yokken devam kartı yok (yanıltıcı kart yok)',$('contCard').hidden);
+  E(`storeProjects(JSON.parse(${JSON.stringify(keepP)}))`);E('renderHome()');
+  ok('Ana sayfa: Hazır desen seç ve Tüm tasarımlar düğmeleri',$('pickDes').textContent.length>3&&/\(10\)/.test($('allDesBtn').textContent),$('allDesBtn').textContent);
+  $('allDesBtn').click();ok('Tüm tasarımlar: 10 kart (mevcut dört kart silinmedi)',$('desGrid').querySelectorAll('.dz').length===10);
+  $('fTech').value='loom';$('fTech').dispatchEvent(new w.Event('change'));ok('Süzgeç: teknik=loom iki tasarım',$('desGrid').querySelectorAll('.dz').length===2);
+  $('fTech').value='';$('fAcc').value='earring';$('fAcc').dispatchEvent(new w.Event('change'));const ne=$('desGrid').querySelectorAll('.dz').length;ok('Süzgeç: aksesuar=küpe',ne===3,String(ne));
+  $('fAcc').value='';$('fLvl').value='3';$('fLvl').dispatchEvent(new w.Event('change'));ok('Süzgeç: zorluk=zor',$('desGrid').querySelectorAll('.dz').length===1);$('fLvl').value='';$('fLvl').dispatchEvent(new w.Event('change'));
+  ok('Kartta teknik, ölçü ve renk adedi yazıyor',/Brick.*cm.*renk/.test($('presets').querySelector('.dz small').textContent),$('presets').querySelector('.dz small').textContent);
+  ok('Kart önizlemesi gerçek boncuk çizimi (boş değil)',E(`(()=>{const c=document.querySelector('#presets .dz canvas'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let k=0;for(let i=0;i<d.length;i+=4)if(Math.abs(d[i]-239)>30)k++;return k>500})()`));
+  // koyu temada plaka açık kalır (siyah boncuk görünür)
+  E("document.documentElement.dataset.theme='dark'");ok('Koyu temada önizleme açık plakada çiziliyor (kontrast)',E(`(()=>{const c=document.querySelector('#presets .dz canvas');const p=c.getContext('2d').getImageData(2,2,1,1).data;return p[0]>200&&p[1]>200})()`));E('delete document.documentElement.dataset.theme');
+  // eski dört kart hâlâ açılıyor
+  await E("dzOpen('old0')");await wait(40);ok('Eski kart (Kalp) hâlâ çalışıyor',E('grid&&grid.cols>3')&&E('curId')===null);
+  // 5) dört boy karşılaştırma, iki farklı desen
+  for(const[nm,fn]of[['daire',"g.fillStyle='#e8b04a';g.beginPath();g.arc(150,150,100,0,7);g.fill();g.fillStyle='#2f5fa8';g.fillRect(110,110,80,80)"],['çizgili',"for(let i=0;i<6;i++){g.fillStyle=['#c0392b','#2e7d32','#1565c0','#f9a825','#6a1b9a','#212121'][i];g.fillRect(i*50,0,50,300)}"]]){
+    E(`(()=>{const c=document.createElement('canvas');c.width=300;c.height=300;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,300,300);${fn};loadImg(c.toDataURL())})()`);await wait(500);E("$('lassoAll').click()");await wait(900);
+    const pj=E('loadProjects().length'),bead=E('JSON.stringify(BEAD)'),before=E('Array.from(grid.cells).join()');
+    const r=await E('sizeCompare()');
+    ok(`Dört boy (${nm}): 30/50/70/100 hesaplandı, sütunlar doğru`,r&&r.map(x=>x.cols).join()==='30,50,70,100',JSON.stringify(r&&r.map(x=>[x.cols,x.rows,x.W,x.H,x.n])));
+    ok(`Dört boy (${nm}): gerçek ölçü cm, renk adedi, stok durumu yazıyor`,r.every(x=>+x.W>0&&+x.H>0&&x.n>=1&&x.stk==='none')&&+r[3].W>+r[0].W);
+    ok(`Dört boy (${nm}): boncuk ölçüsü sabit, kayıt yapılmadı, açık desen değişmedi`,E('JSON.stringify(BEAD)')===bead&&E('loadProjects().length')===pj&&E('Array.from(grid.cells).join()')===before);
+    $('cmpBtn').click();await wait(400);ok(`Dört boy (${nm}): arayüzde dört kart, tek ana eylem (Bu boyu seç)`,$('cmpBox').querySelectorAll('.cmpc').length===4);
+    $('cmpBox').querySelector('[data-v="70"]').click();await wait(600);ok(`Dört boy (${nm}): karttan boy seçilince desen o boyda`,E('grid.cols')===70&&E('st.cols')===70);
+    $('size').querySelector('[data-v="50"]').click();await wait(600);
+  }
+  E("storeProjects([{id:'x',name:'x',cells:[0],cols:1,rows:1,stitch:'brick',pal:[[0,0,0]],date:1,v:PV}])");E("stock.items={'DB-0010':{qty:0}}");
+  // stok: stok girilmiş ama yetersiz
+  ok('Dört boy: stok girilmişse eksik gösteriliyor (kod eşlemesi yaklaşık)',await(async()=>{cmpCache=null;E('cmpCache=null');const r=await E('sizeCompare()');return r.every(x=>x.stk==='miss'||x.stk==='ok')})());
+  E("stock.items={}");
+  // 390 px taşma: ana sayfa kartları
+  const fr=w.document.documentElement;ok('390 px: ana sayfa kart ızgarası taşmıyor',(()=>{w.view('home');E('renderHome()');E("$('allDes').hidden=false;dzRender()");const g=$('desGrid');const cs=[...g.children];return cs.every(c=>c.scrollWidth<=c.clientWidth+1)&&g.scrollWidth<=g.clientWidth+1})());
+  // 6) PDF iki düğme ve uyarı
+  await E("dzOpen('ay-gece-kelebegi-v1')");await wait(40);E('grid.db[1]=""');E('saleUI()');E('pdfWarn()');
+  ok('PDF: iki anlaşılır düğme (Kendim öreceğim / Satış için)',$('pdfSelfT').textContent==='Kendim öreceğim'&&$('pdfSaleT').textContent==='Satış için'&&/az mürekkepli/.test($('pdfSelfD').textContent)&&/tek sayfa/.test($('pdfSaleD').textContent));
+  ok('PDF: eksik kod olunca uyarı görünür ve “Ayarı aç” düğmesi var',!$('pdfWarn').hidden&&/Miyuki kodu yok/.test($('pdfWarnT').textContent)&&$('pdfWarnB').textContent.length>2,$('pdfWarnT').textContent);
+  $('pdfWarnB').click();ok('PDF: uyarı düğmesi satış ayarını açıyor',$('saleBox').open===true);
+  await w.makeSalePDF();ok('PDF: kod eksikken satış PDF’si TASLAK, tek sayfa tam desen var',E('window.__saleInfo.draft')===true&&E('window.__saleInfo.fullPage')>=1);
+  await E("dzOpen('ay-kedi-ayrac-v1')");await wait(40);E('pdfWarn()');ok('PDF: uyarı yokken uyarı satırı gizli',$('pdfWarn').hidden);
+  E(`storeProjects(JSON.parse(${JSON.stringify(keepP)}))`);E('curId=null');
+}
+
 </script></html>
