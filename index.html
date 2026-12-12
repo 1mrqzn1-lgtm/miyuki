@@ -293,6 +293,24 @@ input[type=range]{accent-color:var(--champ)}
   .side{background:#29282B;border-radius:18px;padding:12px}.side>*{flex-shrink:0}/* sekmeler ezilip panelin altında kalmasın */
   .side .ptabs button{min-height:36px;padding:6px 12px;font-size:.84rem}
 }
+
+/* v48 */
+.txtb{width:auto!important;padding:0 14px!important;font-weight:700;font-size:.85rem}
+.cont{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:10px 12px;margin-bottom:12px}.cont .primary{flex:1 1 100%;min-height:48px}
+.cont img{width:64px;height:64px;object-fit:contain;border-radius:12px;background:var(--soft);flex:none}
+.contt{display:flex;flex-direction:column;min-width:0;flex:1 1 120px}.contt b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dzf{gap:8px;margin-bottom:10px}.dzf select{flex:1 1 120px;min-width:0;max-width:100%}
+.pre.dz small{display:block}
+.cmpbox{margin-top:8px}.cmprow{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;-webkit-overflow-scrolling:touch}
+.cmpc{flex:0 0 min(70vw,190px);scroll-snap-align:start;flex-direction:column;align-items:stretch;text-align:left;gap:2px;padding:8px;border-radius:14px}
+.cmpc img{width:100%;height:110px;object-fit:contain;background:var(--soft);border-radius:10px;pointer-events:none}
+.cmpc small{display:block;font-weight:400;color:var(--mut);font-size:.78rem}.cmpc .cmpw{color:#b36b00}.cmpgo{margin-top:4px;font-weight:700}
+.cmpc[aria-pressed=true]{outline:2px solid var(--acc,#bf9a57)}
+.asbig button{min-height:52px;font-size:1.02rem;flex:1}
+.pdftwo{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px}.pdftwo button{flex:1 1 150px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px;min-height:64px;text-align:left}.pdftwo small{font-weight:400;opacity:.85}
+.pdfwarn{color:#b00020;font-size:.88rem;margin:0 0 10px}
+@media (max-width:430px){.stacts{gap:2px}.stacts .ib:not(.txtb){width:34px;height:40px}.txtb{padding:0 9px!important;font-size:.8rem!important;border:1px solid #bf9a57!important;color:#e1c383}.stbar .txtb{border-color:#bf9a57}}
+.txtb{border:1px solid #bf9a57!important}
 </style>
 </head>
 <body data-v="home">
@@ -300,12 +318,13 @@ input[type=range]{accent-color:var(--champ)}
 <main>
   <section class="screen" id="vHome">
     <header class="hhead"><div class="brand"><svg class="mono" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="mg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ecd7a4"/><stop offset=".55" stop-color="#bf9a57"/><stop offset="1" stop-color="#8c6a33"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="14" fill="#2b2727"/><rect x="3.5" y="3.5" width="41" height="41" rx="11.5" fill="none" stroke="url(#mg2)" stroke-width="1"/><text x="24" y="28.5" text-anchor="middle" font-family="Lora,Georgia,serif" font-style="italic" font-size="18" fill="url(#mg2)">AY</text><g fill="url(#mg2)"><rect x="14.5" y="34" width="5" height="3.4" rx="1.2"/><rect x="21.5" y="34" width="5" height="3.4" rx="1.2"/><rect x="28.5" y="34" width="5" height="3.4" rx="1.2"/></g></svg><div><h1>Atelier Yasmin</h1><p class="eyebrow">Miyuki Studio</p><p class="tagl" data-i18n="tagline"></p></div></div><button id="install" class="primary" hidden data-i18n="install" style="margin-right:6px">Uygulamayı yükle</button></header>
+    <div id="contCard" class="card cont" hidden><img id="contImg" alt=""><div class="contt"><b id="contName"></b><small id="contInfo" class="muted"></small></div><button id="contBtn" class="primary"></button></div>
     <div class="card welcome">
       <div id="heroArt" aria-hidden="true"></div>
       <div class="wtext"><p class="eyebrow" data-i18n="newH">Yeni tasarım oluştur</p><h2 data-i18n="heroH">Hayal et. Tasarla. Üret.</h2><p class="muted" data-i18n="sub">Resim seç, Miyuki Delica şablonu çıksın</p></div>
       <div class="acts">
         <label class="btn act main" for="file"><span class="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg></span><span><b data-i18n="fromPhoto">Fotoğraftan tasarım</b><small id="fpD"></small></span></label>
-        <button class="act" id="blank"><span class="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18M9 3v6M15 9v6M9 15v6"/></svg></span><span><b data-i18n="blankT">Boş şablon</b><small data-i18n="blankD"></small></span></button>
+        <button class="act" id="pickDes" type="button"></button><button class="act" id="blank"><span class="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18M9 3v6M15 9v6M9 15v6"/></svg></span><span><b data-i18n="blankT">Boş şablon</b><small data-i18n="blankD"></small></span></button>
       </div>
       <input id="file" type="file" accept="image/*" hidden>
       <div id="blankForm" hidden style="margin-top:10px">
@@ -323,6 +342,8 @@ input[type=range]{accent-color:var(--champ)}
     </div>
     <div class="sechead"><h2 data-i18n="presetsH">Hazır tasarımlar</h2><button class="link" data-go="learn" data-i18n="learnB"></button></div>
     <div id="presets" class="presets"></div>
+    <div class="row" style="margin:8px 0"><button id="allDesBtn"></button></div>
+    <div id="allDes" hidden><div class="row dzf"><select id="fAcc" aria-label="Aksesuar"></select><select id="fTech" aria-label="Teknik"></select><select id="fLvl" aria-label="Zorluk"></select></div><div id="desGrid" class="presets"></div></div>
     <div class="sechead" id="recentHead"><h2 data-i18n="recentH">Son projeler</h2><button class="link" data-go="proj" data-i18n="seeAll"></button></div>
     <div id="recent" class="recent"></div>
     <div id="bkNag" class="card nag" hidden><p id="bkNagT"></p><button id="bkNagB" class="primary" data-i18n="backup"></button></div>
@@ -390,7 +411,7 @@ input[type=range]{accent-color:var(--champ)}
     <div class="stbar">
       <button class="ib" data-go="home" data-aria="navHome" aria-label="Ana sayfa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <div class="stname"><button id="pname" class="pname" data-aria="rename" aria-label="Ad ver"></button><span id="saveState" class="muted" aria-live="polite"></span></div>
-      <div class="stacts"><button id="undo" class="ib" disabled data-aria="undo" aria-label="Geri al"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a5 5 0 0 1 0 10h-3"/></svg></button><button id="redo" class="ib" disabled data-aria="redo" aria-label="İleri al"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a5 5 0 0 0 0 10h3"/></svg></button><button id="saveNow" class="ib" data-aria="verH" aria-label="Sürümler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></button><button id="exportB" class="primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 13v6h14v-6"/></svg><span data-i18n="exportB">Dışa aktar</span></button></div>
+      <div class="stacts"><button id="saveBtn" class="ib txtb" aria-label="Kaydet">Kaydet</button><button id="undo" class="ib" disabled data-aria="undo" aria-label="Geri al"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a5 5 0 0 1 0 10h-3"/></svg></button><button id="redo" class="ib" disabled data-aria="redo" aria-label="İleri al"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a5 5 0 0 0 0 10h3"/></svg></button><button id="saveNow" class="ib" data-aria="verH" aria-label="Sürümler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></button><button id="exportB" class="primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 13v6h14v-6"/></svg><span data-i18n="exportB">Dışa aktar</span></button></div>
     </div>
     <div id="stEmpty" class="card empty" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18M9 3v6M15 9v6M9 15v6"/></svg><h2 data-i18n="emptyH" style="margin-top:12px"></h2><p class="muted" data-i18n="emptyD"></p><div class="row"><button class="primary" data-go="new" data-i18n="newH"></button><button data-go="proj" data-i18n="projects"></button></div></div>
     <div id="app" hidden>
@@ -399,7 +420,7 @@ input[type=range]{accent-color:var(--champ)}
         <div class="cvbox"><div class="zoomc"><button id="zo" data-aria="zoomOut" aria-label="-"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12h12"/></svg></button><button id="fit" data-aria="fitL" aria-label="Sığdır"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button id="zi" data-aria="zoomIn" aria-label="+"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button></div><div id="wrap"><div id="sqMark" hidden></div><canvas id="cv" role="img" data-aria="pattern" aria-label="Pattern"></canvas><div id="selBox" hidden></div><div id="rowBox" hidden style="position:absolute;border:3px solid #2a9d8f;pointer-events:none;box-sizing:border-box"></div></div></div>
         <div class="ctx"><p id="toolHint" class="thint" aria-live="polite"></p><div class="row seg" id="faceKinds" hidden><button data-k="eye" aria-pressed="true" data-i18n="fEye">Göz</button><button data-k="mouth" aria-pressed="false" data-i18n="fMouth">Ağız</button><button data-k="brow" aria-pressed="false" data-i18n="fBrow">Kaş</button></div><div id="selBar" hidden style="margin-bottom:8px"><p class="muted" data-i18n="selTip" style="margin:0 0 6px"></p><div class="row"><button id="sCopy" data-i18n="sCopy">Kopyala</button><button id="sCut" data-i18n="sCut">Taşı</button><button id="sPaste" data-i18n="sPaste">Yapıştır</button><button id="sRot" data-i18n="sRot">Döndür</button><button id="sFill" data-i18n="sFill">Seçili renkle doldur</button><button id="sDel" data-i18n="sDel">Sil</button><button id="sNone" data-i18n="sNone">Seçimi kaldır</button></div></div><div id="flipBar" hidden><div class="row"><button id="flipH" data-i18n="flipH">Yatay çevir</button><button id="flipV" data-i18n="flipV">Dikey çevir</button><button id="fRot" data-i18n="sRot">Döndür</button></div></div><div id="textOpts" hidden style="margin-bottom:8px"><p class="muted" data-i18n="txtTip" style="margin:0 0 6px"></p><p id="txtNote" hidden data-i18n="txtSmall" style="margin:0 0 6px;color:#e0a040"></p><div class="row"><textarea id="txtIn" rows="2" maxlength="80" data-aria="toolText" aria-label="Text" style="font:inherit;flex:1;min-width:10em;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)">Ayşe</textarea><label style="margin:0"><span data-i18n="txtH">Yazı boyu (sıra)</span><br><input id="txtH" type="number" min="5" max="60" value="10" inputmode="numeric" style="font:inherit;width:5em;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)"></label></div></div></div>
         <div class="bpanel"><div id="palStrip" class="palstrip"></div>
-          <div class="binfo"><span id="selInfo"></span><span id="info" class="muted"></span></div></div>
+          <div class="binfo"><span id="selInfo"></span><span id="info" class="muted"></span></div><div id="pieceWarn" role="status" hidden style="color:#8a5a00;font-size:.85em;margin-top:4px"></div></div>
       </div>
       <div class="side">
         <section class="card" id="cutCard" hidden>
@@ -416,10 +437,12 @@ input[type=range]{accent-color:var(--champ)}
         <button data-v="70" aria-pressed="false" data-i18n="large">Büyük</button>
         <button data-v="100" aria-pressed="false" data-i18n="xlarge">Çok büyük</button>
       </div>
+      <div class="row" style="margin-top:8px"><button id="cmpBtn" type="button">Dört boyu karşılaştır</button></div><div id="cmpBox" class="cmpbox" hidden></div>
       <label class="inline" id="shapeBox" style="margin-top:8px"><input id="shapeKeep" type="checkbox"> <span data-i18n="shapeOpt">Şekli koru (ince çizgi, göz, ağız)</span></label>
       <p id="shapeHint" class="muted" hidden data-i18n="shapeHint"></p>
       <label class="inline" id="textBox" style="margin-top:8px"><input id="textKeep" type="checkbox"> <span data-i18n="textOpt">Yazıyı koru</span></label>
       <div class="row" id="textRow" hidden style="margin-top:6px;gap:8px;align-items:center;flex-wrap:wrap"><button id="textMark" data-i18n="textMark">Alanı işaretle</button><button id="textClear" data-i18n="textClear">Alanı sil</button><span id="textInfo" class="muted"></span></div>
+      <div id="textOwnRow" hidden style="margin-top:6px"><label for="textOwn" class="muted" data-i18n="textOwnL">Yazıyı kendin yaz (isteğe bağlı, tek satır)</label><input id="textOwn" type="text" maxlength="40" style="width:100%"></div>
       <div class="row seg" id="style" style="margin-top:8px">
         <button data-v="0" aria-pressed="true" data-i18n="colorful">Renkli</button>
         <button data-v="1" aria-pressed="false" data-i18n="duo">Siyah-beyaz</button>
@@ -507,7 +530,8 @@ input[type=range]{accent-color:var(--champ)}
         <p id="sqDirT" class="sqdir" hidden></p><p id="sqColH" class="muted" data-i18n="sqColL" hidden style="margin:4px 0"></p>
         <div id="asBeads" style="display:flex;flex-wrap:wrap;gap:3px"></div><p id="asRuns" class="muted"></p>
         <div id="sqBox" hidden><h3 data-i18n="sqPathL"></h3><div id="sqSvg" class="sqsvg"></div><p id="sqStepN" class="muted" style="margin:4px 0 0"></p><p id="sqStepT" class="sqstep"></p><div class="row"><button id="sqPrev" data-i18n="sqPrev"></button><button id="sqNext" class="primary" data-i18n="sqNext"></button></div><label class="inline"><input id="sqRein" type="checkbox"> <span data-i18n="sqReinL"></span></label><p id="sqLeg" class="lleg muted"></p><button class="link" data-go="learn" data-i18n="learnB"></button></div>
-        <div class="row"><button id="asPrev" data-i18n="asPrev">◀ Önceki</button><button id="asDone" class="primary" data-i18n="asDone">Sırayı bitir ▶</button><button id="asStop" data-i18n="asStop">Durdur</button></div></div>
+        <p id="asCols" class="muted"></p><p id="asDirT" class="muted" hidden></p><div class="row"><label class="muted" for="asGoN" style="margin:0">Sıra no</label><input id="asGoN" type="number" min="1" inputmode="numeric" style="width:5.5em"><button id="asGo" type="button">Sıraya git</button></div>
+        <div class="row asbig"><button id="asPrev" data-i18n="asPrev">◀ Önceki</button><button id="asDone" class="primary" data-i18n="asDone">Sırayı bitir ▶</button><button id="asStop" data-i18n="asStop">Durdur</button></div></div>
       <details id="rowsBox"><summary><b data-i18n="rowsH">Sıra sıra okuma listesi</b></summary><p id="prog" class="muted"></p><p class="muted" data-i18n="rowTip">Bitirdiğin sıranın adına dokun, işaretlensin.</p><div id="rows"></div></details>
     </section>
 
@@ -516,6 +540,8 @@ input[type=range]{accent-color:var(--champ)}
     <section class="card panel" id="saveCard">
       <div class="row"><button id="save" class="primary" data-i18n="save">Şablonu galeriye kaydet</button><button id="print" data-i18n="print">Yazdır / PDF</button></div>
       <div id="pdfOpts" hidden style="margin-top:10px">
+        <div class="pdftwo"><button id="pdfSelf" class="primary" type="button"><b id="pdfSelfT"></b><small id="pdfSelfD"></small></button><button id="pdfSale" class="primary" type="button"><b id="pdfSaleT"></b><small id="pdfSaleD"></small></button></div>
+        <div id="pdfWarn" class="pdfwarn" role="status" hidden><span id="pdfWarnT"></span> <button id="pdfWarnB" type="button"></button></div>
         <div class="row"><div class="row seg" id="pdfCol"><button data-v="color" aria-pressed="true" data-i18n="colorful">Renkli</button><button data-v="bw" aria-pressed="false" data-i18n="duo">Siyah-beyaz</button></div>
         <div class="row seg" id="pdfPaper"><button data-v="A4" aria-pressed="true">A4</button><button data-v="A3" aria-pressed="false">A3</button></div>
         <div class="row seg" id="pdfBead"><button data-v="2.5" aria-pressed="true" data-i18n="pdfNormal">Normal</button><button data-v="3.5" aria-pressed="false" data-i18n="pdfBig">Büyük boncuk</button></div></div>
@@ -528,6 +554,7 @@ input[type=range]{accent-color:var(--champ)}
           <label for="salePhoto" id="salePhotoL" class="muted">Bitmiş iş fotoğrafı (isteğe bağlı)</label><input id="salePhoto" type="file" accept="image/*">
           <p id="saleNote" class="muted"></p>
           <label class="inline" style="margin-top:6px"><input id="saleBw" type="checkbox"> <span id="saleBwL"></span></label>
+          <label class="inline" style="margin-top:6px"><input id="saleRows" type="checkbox"> <span id="saleRowsL"></span></label>
           <p id="saleWarn" class="muted"></p><div id="saleCodes"></div>
           <div class="row"><button id="saleGo" class="primary">Satış PDF’si oluştur</button></div>
         </details>
@@ -954,6 +981,8 @@ textHint:['Fotoğrafta yalnız yazının olduğu alanı sürükleyerek işaretle
 textSet:['Yazı alanı işaretli. Yalnız bu alan değişir.','Text area marked. Only this area changes.','Zona de texto marcada. Solo cambia esta zona.','Área do texto marcada. Só esta área muda.','Zone de texte marquée. Seule cette zone change.','Textbereich markiert. Nur dieser Bereich ändert sich.','Area del testo segnata. Cambia solo quest\'area.','Область текста отмечена. Меняется только она.','تم تحديد منطقة النص. تتغير هذه المنطقة فقط.'],
 textMark:['Alanı yeniden işaretle','Mark area again','Marcar zona otra vez','Marcar área de novo','Marquer à nouveau','Bereich neu markieren','Segna di nuovo l\'area','Отметить область заново','حدّد المنطقة مرة أخرى'],
 textClear:['Alanı sil','Clear area','Borrar zona','Apagar área','Effacer la zone','Bereich löschen','Cancella area','Убрать область','مسح المنطقة'],
+pieceW:[(n,b,t)=>`Uyarı: desende ${n} ayrı parça var (en büyüğü ${b} / ${t} boncuk). Ayrı adalar tek parça olarak örülemez; ayrı üretmen ya da köprü eklemen gerekir. Desen değiştirilmedi; bu yalnız bir uyarıdır, fiziksel doğrulama değildir.`,(n,b,t)=>`Warning: the pattern has ${n} separate pieces (largest ${b} of ${t} beads). Separate islands cannot be woven as one piece; make them separately or add a bridge. The pattern was not changed; this is only a warning, not a physical check.`,(n,b,t)=>`Advertencia: el patrón tiene ${n} piezas separadas (la mayor ${b} de ${t} cuentas). Las islas separadas no se pueden tejer como una sola pieza; hazlas aparte o añade un puente. El patrón no se cambió; es solo una advertencia, no una verificación física.`,(n,b,t)=>`Aviso: o padrão tem ${n} peças separadas (a maior ${b} de ${t} contas). Ilhas separadas não podem ser tecidas em uma peça só; faça-as à parte ou adicione uma ponte. O padrão não foi alterado; é apenas um aviso, não uma verificação física.`,(n,b,t)=>`Avertissement : le motif comporte ${n} pièces séparées (la plus grande : ${b} sur ${t} perles). Des îlots séparés ne peuvent pas être tissés en une seule pièce ; fais-les à part ou ajoute un pont. Le motif n'a pas été modifié ; ce n'est qu'un avertissement, pas une vérification physique.`,(n,b,t)=>`Warnung: Das Muster hat ${n} getrennte Teile (größtes ${b} von ${t} Perlen). Getrennte Inseln lassen sich nicht als ein Stück weben; fertige sie einzeln oder füge eine Brücke hinzu. Das Muster wurde nicht verändert; dies ist nur eine Warnung, keine physische Prüfung.`,(n,b,t)=>`Avviso: il motivo ha ${n} parti separate (la maggiore ${b} su ${t} perline). Le isole separate non si possono tessere in un solo pezzo; realizzale a parte o aggiungi un ponte. Il motivo non è stato modificato; è solo un avviso, non una verifica fisica.`,(n,b,t)=>`Предупреждение: в схеме ${n} отдельных частей (наибольшая: ${b} из ${t} бисерин). Отдельные «острова» нельзя сплести одним куском; сделайте их отдельно или добавьте перемычку. Схема не изменена; это только предупреждение, а не физическая проверка.`,(n,b,t)=>`تحذير: يحتوي النقش على ${n} أجزاء منفصلة (الأكبر ${b} من ${t} خرزة). لا يمكن نسج الجزر المنفصلة كقطعة واحدة؛ اصنعها منفصلة أو أضف جسرًا. لم يتغير النقش؛ هذا تحذير فقط وليس تحققًا ماديًا.`],
+textOwnL:['Yazıyı kendin yaz (isteğe bağlı, tek satır)','Type the text yourself (optional, one line)','Escribe el texto tú mismo (opcional, una línea)','Digite o texto você mesmo (opcional, uma linha)','Saisis le texte toi-même (facultatif, une ligne)','Text selbst eingeben (optional, eine Zeile)','Scrivi tu il testo (facoltativo, una riga)','Введите текст сами (необязательно, одна строка)','اكتب النص بنفسك (اختياري، سطر واحد)'],
 };
 ['tr','en','es','pt','fr','de','it','ru','ar'].forEach((l,i)=>{for(const k in NEWT3)I18N[l][k]=NEWT3[k][i]});
 let L='en';
@@ -962,7 +991,8 @@ function applyLang(l){L=I18N[l]?l:'en';const h=document.documentElement;h.lang=L
   document.querySelectorAll('[data-i18n]').forEach(e=>e.textContent=T(e.dataset.i18n));document.querySelectorAll('[data-aria]').forEach(e=>e.setAttribute('aria-label',T(e.dataset.aria)));$('shapeTxt').setAttribute('aria-label',T('shText'));$('out').alt=T('outAlt');$('lang').value=L;
   if(typeof JT!=='undefined'){fillJt($('jtype'),$('jtype').value||'bracelet');if(grid)fillJt($('jtCur'),grid.jt||'custom');jtHint()}// türler seçili dilde
   try{localStorage.setItem('lang',L)}catch(e){}
-  if(typeof grid!=='undefined'&&grid)renderAll();if(typeof renderProjects==='function')renderProjects()}
+  if(typeof grid!=='undefined'&&grid)renderAll();if(typeof renderProjects==='function')renderProjects();
+  try{if(typeof renderHome==='function')renderHome();if(typeof renderSafe==='function'&&document.body.dataset.v==='set')renderSafe()}catch(e){}}// dil değişince ana sayfa ve ayarlar da yeni dilde (yedek yaşı, 'Henüz yok')
 function initLang(){let saved=null;try{saved=localStorage.getItem('lang')}catch(e){}
   const dev=(navigator.languages||[navigator.language||'en']).map(x=>x.slice(0,2).toLowerCase()).find(x=>I18N[x]);
   $('lang').innerHTML=Object.entries(I18N).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('');
@@ -972,7 +1002,7 @@ const BEAD={brick:{w:1.6,h:1.3},peyote:{w:1.3,h:1.6},loom:{w:1.6,h:1.3},square:{
 const STITCHES=['brick','peyote','loom','square'];// shortcut: loom'da boncuk yatay (delik dikey iplerle), ölçü brick ile aynı 1.6x1.3 alındı; gerçek tezgah aralığı doğrulanmadı
 const nmode=s=>s==='loom'||s==='square'?'loom':s==='brick';// nbrs için: true=brick, false=peyote, 'loom'=kaymasız ızgara
 const isAndroid=/Android/i.test(navigator.userAgent);
-const st={stitch:'brick',cols:50,k:12,bg:true,outline:true,face:true,nums:false,zoom:10,duo:false,shape:false,text:false,textArea:null};
+const st={stitch:'brick',cols:50,k:12,bg:true,outline:true,face:true,nums:false,zoom:10,duo:false,shape:false,text:false,textArea:null,textOwn:''};
 let img=null,src=null,grid=null,sel=0,srcBox={x0:0,y0:0,w:1,h:1},faces=null,hist=[],fut=[],curId=null,curName='',mirror=false;
 
 const hex=c=>'#'+c.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
@@ -1084,7 +1114,11 @@ function textApply(cells,cent,rows,cols,stitch,duo){
   const inkDark=nd<=vals.length-nd,ink=new Uint8Array(N);let ni=0,sr=[0,0,0],nb=0,br=[0,0,0];
   for(let i=0;i<N;i++){if(!op[i])continue;const isInk=inkDark?Lv[i]<t:Lv[i]>=t;if(isInk){ink[i]=1;ni++;sr[0]+=d[i*4];sr[1]+=d[i*4+1];sr[2]+=d[i*4+2]}else{nb++;br[0]+=d[i*4];br[1]+=d[i*4+1];br[2]+=d[i*4+2]}}
   if(!ni||!nb)return null;const inkC=sr.map(v=>v/ni),bgC=br.map(v=>v/nb);
-  if(Math.abs(lum(inkC)-lum(bgC))<35)return null;// ayırt edilecek yazı yok
+  if(Math.abs(lum(inkC)-lum(bgC))<35)return null;
+  // kullanıcı kendi tek satırını yazdıysa harf maskesi o yazıdan çizilir (OCR yok, tahmin yok); renkler fotoğraftan kalır
+  if(st.textOwn){const tc=document.createElement('canvas');tc.width=w;tc.height=h;const tx=tc.getContext('2d',{willReadFrequently:true}),fam='system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif';tx.fillStyle='#fff';tx.fillRect(0,0,w,h);tx.fillStyle='#000';tx.textAlign='center';tx.textBaseline='middle';
+    let fs=h*.78;tx.font=`700 ${fs}px ${fam}`;const mw=tx.measureText(st.textOwn).width;if(mw>w*.94){fs*=w*.94/mw;tx.font=`700 ${fs}px ${fam}`}tx.fillText(st.textOwn,w/2,h/2);
+    const td=tx.getImageData(0,0,w,h).data;ni=0;for(let i=0;i<N;i++){ink[i]=op[i]&&td[i*4]<128?1:0;ni+=ink[i]}if(!ni)return null}// ayırt edilecek yazı yok
   // integral görüntü: hücre başına mürekkep oranı
   const I=new Int32Array((w+1)*(h+1)),O=new Int32Array((w+1)*(h+1));for(let y=0;y<h;y++){let rs=0,ro=0;for(let x=0;x<w;x++){rs+=ink[y*w+x];ro+=op[y*w+x];I[(y+1)*(w+1)+x+1]=I[y*(w+1)+x+1]+rs;O[(y+1)*(w+1)+x+1]=O[y*(w+1)+x+1]+ro}}
   const sum=(xa,ya,xb,yb,J=I)=>{xa=Math.max(0,Math.min(w,Math.round(xa)));xb=Math.max(0,Math.min(w,Math.round(xb)));ya=Math.max(0,Math.min(h,Math.round(ya)));yb=Math.max(0,Math.min(h,Math.round(yb)));if(xb<=xa||yb<=ya)return 0;return J[yb*(w+1)+xb]-J[ya*(w+1)+xb]-J[yb*(w+1)+xa]+J[ya*(w+1)+xa]};
@@ -1312,7 +1346,7 @@ function renderPal(){
   if(DB)renderNear();else if(grid)loadDB().then(renderNear).catch(()=>{});
   const b=BEAD[grid.stitch],tot=cnt.reduce((a,v)=>a+v,0);
   $('total').textContent=T('total',tot,cnt.filter(v=>v).length);
-  $('info').textContent=T('info',grid.cols,grid.rows,(grid.cols*b.w/10).toFixed(1),(grid.rows*b.h/10).toFixed(1));
+  {const fs=finSize(grid,calib);$('info').textContent=T('info',grid.cols,grid.rows,fs.W.toFixed(1),fs.H.toFixed(1));pieceUI()}
   $('selInfo').innerHTML=sel>=0&&grid.pal[sel]?`<span class="dot" style="background:${hex(grid.pal[sel])}"></span><b>${sel+1}</b>${dbOf(sel)?' · '+dbOf(sel):''} · ${cnt[sel]} ${T('pcs')}`:T('eraser2');toolUI();nameUI();
 }
 function renderRows(){
@@ -1431,7 +1465,7 @@ function renderAsst(){if(!grid)return;const br=grid.stitch!=='peyote',n=br?grid.
   const cells=grid.stitch==='square'&&sqDir(grid,grid.cur)<0?lineCells(grid.cur).reverse():lineCells(grid.cur),bd=new Set(grid.bd||[]),dn=(grid.done||[]).includes(grid.cur);
   $('asBeads').innerHTML=cells.map((i,k)=>{const p=grid.cells[i],c=grid.pal[p];return`<button class="asb" data-b="${i}" aria-pressed="${dn||bd.has(i)}" aria-label="${k+1}" style="background:${hex(c)};color:${lum(c)>140?'#000':'#fff'}">${k+1}</button>`}).join('');
   const runs=[];cells.forEach(i=>{const p=grid.cells[i];if(runs.length&&runs.at(-1)[0]===p)runs.at(-1)[1]++;else runs.push([p,1])});
-  $('asRuns').textContent=runs.map(([p,k])=>`${k}× ${dbOf(p)||'#'+(p+1)}`).join(' · ');
+  $('asRuns').textContent=runs.map(([p,k])=>`${k}× ${dbOf(p)||'#'+(p+1)}`).join(' · ');asExtra();
   // şablonda şu anki sırayı çerçevele ve görünür yap
   const g=geom(st.zoom),cv=$('cv'),a=grid.cur;
   Object.assign(bx.style,br?{left:cv.offsetLeft+'px',top:cv.offsetTop+a*g.h+'px',width:grid.cols*g.w+(g.br?g.w/2:0)+'px',height:g.h+'px'}:{left:cv.offsetLeft+a*g.w+'px',top:cv.offsetTop+'px',width:g.w+'px',height:grid.rows*g.h+g.h/2+'px'})}
@@ -1634,13 +1668,26 @@ $('jtApply').onclick=()=>{if(!jtPend)return;pushHist();Object.assign(grid,{cols:
 const CK='miyuki-calib',calib=(()=>{try{return JSON.parse(localStorage.getItem(CK))||{}}catch(e){return{}}})();
 // Gram hesabı. Delica 11/0 gramda ortalama 193 boncuk (Beadaholique: 175-200, Artbeads ve Needle'n Thread: 193; İnci Boncuk: 5 g ≈ 1000).
 // Boncuk adedi -> fireli adet -> gram -> paket. pp(j) renk başına paket fiyatı verir (Türkiye fiyatı); yoksa kendi fiyatın kullanılır.
+// Bitmiş ölçü tek yerden (cm, sayı): stüdyo, PDF ve hesap aynı kaynağı kullanır. Brick'te kaymış sıra için yarım boncuk, peyote'de yarım boncuk boy eklenir.
+// Tek parça kontrolü: dolu hücreler komşuluk ile bağlı mı? Brick/loom/peyote/kareleme için gerçek komşuluk (brick: kaymış sıra, 6 komşu; peyote: kaymış sütun).
+// Yalnız uyarı üretir; hücrelere dokunmaz, fiziksel doğrulama sayılmaz.
+function pieceInfo(g){const C=g.cols,R=g.rows,cl=g.cells,id=new Int32Array(C*R).fill(-1),sizes=[],st=g.stitch;
+  const nb=(r,q)=>{const o=[];if(st==='brick'){o.push([r,q-1],[r,q+1]);const sh=r%2;for(const dr of[-1,1])o.push([r+dr,sh?q:q-1],[r+dr,sh?q+1:q])}
+    else if(st==='peyote'){o.push([r-1,q],[r+1,q]);const sh=q%2;for(const dq of[-1,1])o.push([sh?r:r-1,q+dq],[sh?r+1:r,q+dq])}
+    else o.push([r,q-1],[r,q+1],[r-1,q],[r+1,q]);return o};
+  for(let r=0;r<R;r++)for(let q=0;q<C;q++){const i=r*C+q;if(cl[i]<0||id[i]>=0)continue;const k=sizes.length;let n=0;const stk=[[r,q]];id[i]=k;
+    while(stk.length){const[a,b]=stk.pop();n++;for(const[y,x]of nb(a,b)){if(y<0||x<0||y>=R||x>=C)continue;const j=y*C+x;if(cl[j]>=0&&id[j]<0){id[j]=k;stk.push([y,x])}}}sizes.push(n)}
+  const tot=sizes.reduce((a,v)=>a+v,0);return{n:sizes.length,big:sizes.length?Math.max(...sizes):0,tot,sizes}}
+function pieceUI(){const el=$('pieceWarn');if(!el)return;if(!grid){el.hidden=true;return}const p=pieceInfo(grid);el.hidden=p.n<2;el.textContent=p.n<2?'':T('pieceW',p.n,p.big,p.tot)}
+function finSize(g,c){const bw=+c.w||1.6,bh=+c.h||1.3,w=g.stitch==='peyote'||g.stitch==='square'?[bh,bw]:[bw,bh];
+  return{W:(g.cols*w[0]+(g.stitch==='brick'?w[0]/2:0))/10,H:(g.rows*w[1]+(g.stitch==='peyote'?w[1]/2:0))/10}}
 function calcData(g,c,pp){const cnt=g.pal.map(()=>0),mul=JT[g.jt]&&JT[g.jt].pair?2:1;g.cells.forEach(p=>{if(p>=0)cnt[p]+=mul});
   const bw=+c.w||1.6,bh=+c.h||1.3,w=g.stitch==='peyote'||g.stitch==='square'?[bh,bw]:[bw,bh],waste=Math.max(0,+c.waste||0)/100,bpg=Math.max(1,+c.bpg||193);
   const byRow=g.stitch!=='peyote',n=byRow?g.rows:g.cols,m=byRow?g.cols:g.rows;
   const cols=cnt.map((k,j)=>{if(!k)return null;const kw=Math.ceil(k*(1+waste)),gr=kw/bpg,q=pp?pp(j):{p:+c.price||0,pg:Math.max(.1,+c.pg||5),s:'own'},packs=Math.ceil(gr/q.pg-1e-9);
     return{j,k,kw,gr,packs,pg:q.pg,p:q.p,s:q.s,shops:q.shops,cost:packs*q.p,use:gr/q.pg*q.p}}).filter(Boolean);
   const sum=f=>cols.reduce((a,x)=>a+x[f],0);
-  const W=(g.cols*w[0]+(g.stitch==='brick'?w[0]/2:0))/10,H=(g.rows*w[1]+(g.stitch==='peyote'?w[1]/2:0))/10;
+  const{W,H}=finSize(g,c);
   return{cols,tot:sum('k'),tw:sum('kw'),gr:sum('gr'),n,m,packs:sum('packs'),cost:sum('cost'),use:sum('use'),W:W.toFixed(1),H:H.toFixed(1)}}
 // Türkiye fiyatları: tr-prices.json (Bonanka ve İnci Boncuk sitelerinden, 5 g paket). Fiyatı olmayan renk kaplama grubunun ortancasıyla tahmin edilir.
 const TRP={d:null};function loadTR(){return TRP.d?Promise.resolve(TRP.d):fetch('tr-prices.json').then(r=>r.json()).then(j=>TRP.d=j)}
@@ -1667,7 +1714,7 @@ $('cSrc').onclick=e=>{const v=e.target.dataset.v;if(!v)return;calib.src=v;try{lo
 $('calcBox').ontoggle=renderCalc;
 
 // Olaylar
-function loadImg(s){const im=new Image();im.onload=()=>{img=im;mask=null;textReset();faces=null;curId=null;curName='';$('cutCard').hidden=false;$('app').hidden=false;$('flipBar').hidden=true;tool='tap';go('studio');drawLasso();makeSrc()};im.src=s}
+function loadImg(s){const im=new Image();im.onload=()=>{img=im;mask=null;textReset();faces=null;curId=null;curName='';delete saleNameBy['_'];saleShownKey=null;$('cutCard').hidden=false;$('app').hidden=false;$('flipBar').hidden=true;tool='tap';go('studio');drawLasso();makeSrc()};im.src=s}
 let faceDet=null,mpP=null;
 function getMP(){const u='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/';
   return mpP||(mpP=import(u+'vision_bundle.mjs').then(mp=>({mp,fs:{wasmLoaderPath:u+'wasm/vision_wasm_internal.js',wasmBinaryPath:u+'wasm/vision_wasm_internal.wasm'}})))}
@@ -1759,10 +1806,11 @@ $('lasso').onclick=async e=>{if(textMode||textSkipClick||busy||!regenOk())return
 $('lassoAll').onclick=()=>{if(!regenOk())return;mask=null;drawLasso();makeSrc();showResult()};
 // Yazıyı koru arayüzü: kutuyu işaretle, fotoğrafta yazı alanını sürükleyerek işaretle (en küçük alan %2)
 let textMode=false,textDrag=null,textSkipClick=false;
-function textUI(){const on=$('textKeep').checked;$('textRow').hidden=!on;$('textInfo').textContent=on?T(st.textArea?'textSet':'textHint'):'';$('lasso').style.cursor=textMode?'crosshair':''}
-function textReset(){st.text=false;st.textArea=null;textMode=false;textDrag=null;$('textKeep').checked=false;textUI()}
+function textUI(){const on=$('textKeep').checked;$('textRow').hidden=!on;$('textOwnRow').hidden=!on;$('textInfo').textContent=on?T(st.textArea?'textSet':'textHint'):'';$('lasso').style.cursor=textMode?'crosshair':''}
+function textReset(){st.text=false;st.textArea=null;st.textOwn='';$('textOwn').value='';textMode=false;textDrag=null;$('textKeep').checked=false;textUI()}
 $('textKeep').onchange=e=>{if(!regenOk()){e.target.checked=!e.target.checked;return}st.text=e.target.checked;textMode=st.text&&!st.textArea&&!!img;textUI();
   if(textMode){$('cutCard').hidden=false;if(img)drawLasso();$('cutCard').scrollIntoView({behavior:'smooth',block:'center'})}else if(st.textArea||!st.text)build()};
+let textOwnT=0;$('textOwn').oninput=e=>{clearTimeout(textOwnT);textOwnT=setTimeout(()=>{const v=e.target.value.replace(/\s+/g,' ').trim().slice(0,40);if(v===st.textOwn)return;if(!regenOk()){e.target.value=st.textOwn;return}st.textOwn=v;if(st.text&&st.textArea)build()},400)};
 $('textMark').onclick=()=>{if(!img||!regenOk())return;st.textArea=null;textMode=true;textUI();drawLasso();$('cutCard').scrollIntoView({behavior:'smooth',block:'center'});build()};
 $('textClear').onclick=()=>{if(!regenOk())return;st.textArea=null;textMode=!!img;textUI();if(img)drawLasso();build()};
 (()=>{const cv=$('lasso'),pt=e=>{const r=cv.getBoundingClientRect();if(!r.width||!r.height)return{x:0,y:0};return{x:Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y:Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))}};
@@ -1946,7 +1994,7 @@ $('blank').onclick=()=>{$('blankForm').hidden=!$('blankForm').hidden};
 $('shape').onchange=()=>{$('shapeTxt').hidden=$('shape').value!=='text'};
 $('bst').onclick=e=>{const v=e.target.dataset.v;if(!v)return;bst=v;[...$('bst').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))};
 $('blankGo').onclick=()=>{const c=Math.max(3,Math.min(150,Math.round(+$('bw').value)||25)),r=Math.max(3,Math.min(400,Math.round(+$('bh').value)||90));
-  img=null;src=null;full=null;mask=null;faces=null;curId=null;curName='';hist=[];fut=[];selR=null;$('undo').disabled=true;$('redo').disabled=true;st.stitch=bst;
+  img=null;src=null;full=null;mask=null;faces=null;curId=null;curName='';delete saleNameBy['_'];saleShownKey=null;hist=[];fut=[];selR=null;$('undo').disabled=true;$('redo').disabled=true;st.stitch=bst;
   grid={jt:$('jtype').value,cols:c,rows:r,stitch:bst,cells:$('shape').value?shapeCells($('shape').value,c,r,bst,$('shapeTxt').value,presetFill):new Int16Array(c*r).fill(-1),pal:DEFPAL.map(x=>x.slice()),done:[]};sel=1;
   $('cutCard').hidden=true;$('setCard').hidden=true;$('app').hidden=false;$('out').hidden=true;$('outHint').hidden=true;$('blankForm').hidden=true;
   v3.model=JT[grid.jt].m;go('studio');setTool('draw');fitZoom();renderAll();autosave();if($('shape').value==='text'&&!grid.cells.some(c=>c>=0))alert(T('txtNone'))};
@@ -2054,13 +2102,13 @@ function thumb(){const{cols,rows}=grid,b=BEAD[grid.stitch],px=document.createEle
   const k=Math.min(104/(cols*b.w),104/(rows*b.h)),th=document.createElement('canvas');th.width=Math.max(1,Math.round(cols*b.w*k));th.height=Math.max(1,Math.round(rows*b.h*k));
   const y=th.getContext('2d');y.imageSmoothingEnabled=k*b.w<1;y.drawImage(px,0,0,th.width,th.height);return th}
 let savePend=false,saveSeq=0;
-function autosave(){clearTimeout(saveT);savePend=true;$('saveState').textContent=T('saving');saveT=setTimeout(saveProj,600)}
+function autosave(){if(typeof cmpBusy!=='undefined'&&cmpBusy)return;clearTimeout(saveT);savePend=true;$('saveState').textContent=T('saving');saveT=setTimeout(saveProj,600)}
 // Sayfa kapanırken ya da arka plana giderken bekleyen otomatik kayıt hemen yazılır (kaydet–kapat–yeniden aç kaybı olmasın)
 function flushSave(){if(savePend&&grid){clearTimeout(saveT);saveProj()}}
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushSave()});addEventListener('pagehide',flushSave);
 function saveProj(){savePend=false;if(!grid)return;const th=thumb();
   const id=curId||(curId=Date.now().toString(36)),old=loadProjects().find(x=>x.id===id)||{};
-  const p={v:PV,id,name:curName,folder:old.folder||'',fav:!!old.fav,notes:grid.notes||'',hist:old.hist||[],date:Date.now(),cols:grid.cols,rows:grid.rows,stitch:grid.stitch,cells:Array.from(grid.cells),pal:grid.pal,db:grid.db||[],lock:grid.lock||[],jt:grid.jt||'',bd:grid.bd||[],cur:grid.cur||0,sk:grid.sk||0,done:grid.done||[],thumb:th.toDataURL('image/png')};
+  const p={v:PV,id,name:curName,saleName:old.saleName!==undefined?old.saleName:(saleNameBy[id]!==undefined?saleNameBy[id]:undefined),folder:old.folder||'',fav:!!old.fav,notes:grid.notes||'',hist:old.hist||[],date:Date.now(),cols:grid.cols,rows:grid.rows,stitch:grid.stitch,cells:Array.from(grid.cells),pal:grid.pal,db:grid.db||[],lock:grid.lock||[],jt:grid.jt||'',bd:grid.bd||[],tpl:grid.tpl||'',cur:grid.cur||0,sk:grid.sk||0,done:grid.done||[],thumb:th.toDataURL('image/png')};
   // Sürüm geçmişi: önceki kayıt 30 dakikadan eskiyse onun kopyası saklanır (son 10, sıkıştırılmış)
   if(old.cells&&(!p.hist.length||Date.now()-p.hist.at(-1).date>18e5)&&old.cells.join()!==p.cells.join()){p.hist.push(verOf(old));p.hist=p.hist.slice(-HN)}
   let a=loadProjects().filter(x=>x.id!==p.id);a.unshift(p);
@@ -2104,7 +2152,7 @@ $('projList').onclick=e=>{const o=e.target.dataset.open,d=e.target.dataset.del,r
   if(d){if(confirm(T('delQ')))toTrash(loadProjects().find(x=>x.id===d)).then(ok=>{if(!ok&&!confirm(T('delNoTrash')))return;storeProjects(loadProjects().filter(x=>x.id!==d));if(d===curId)curId=null;renderProjects();if(ok)toast(T('delDone'))});return}
   if(o)openProject(o)};
 function openProject(o){let p=loadProjects().find(x=>x.id===o);if(!p)return;p=migrate(p);curId=p.id;curName=p.name||'';src=null;full=null;img=null;hist=[];fut=[];selR=null;$('undo').disabled=true;$('redo').disabled=true;
-  grid={cols:p.cols,rows:p.rows,stitch:p.stitch,cells:Int16Array.from(p.cells),pal:p.pal,db:p.db||[],lock:p.lock||[],bd:p.bd||[],cur:p.cur||0,sk:p.sk||0,jt:p.jt||'',notes:p.notes||'',done:p.done||[]};asOpen=false;if(JT[grid.jt])v3.model=JT[grid.jt].m;st.stitch=p.stitch;sel=0;
+  grid={cols:p.cols,rows:p.rows,stitch:p.stitch,cells:Int16Array.from(p.cells),pal:p.pal,db:p.db||[],lock:p.lock||[],bd:p.bd||[],cur:p.cur||0,sk:p.sk||0,jt:p.jt||'',notes:p.notes||'',tpl:p.tpl||'',done:p.done||[]};asOpen=false;if(JT[grid.jt])v3.model=JT[grid.jt].m;st.stitch=p.stitch;sel=0;
   $('cutCard').hidden=true;$('setCard').hidden=true;$('app').hidden=false;$('out').hidden=true;$('outHint').hidden=true;$('flipBar').hidden=true;go('studio');fitZoom();setTool('tap');renderAll();$('saveState').textContent=''}
 // Paylaş menüsü: true = paylaşım tamamlandı ya da dosya indirildi; false = kullanıcı iptal etti (yedek alınmış SAYILMAZ)
 function shareJSON(o,name){const bl=new Blob([JSON.stringify(o)],{type:'application/json'}),f=new File([bl],name,{type:'application/json'});
@@ -2260,11 +2308,11 @@ function pdfDoc(wmm,hmm){const enc=new TextEncoder(),blobs=[],offs=[],kids=[],W=
   const emit=(n,chunks)=>{offs[n]=len;const bs=chunks.map(c=>typeof c==='string'?enc.encode(c):c);let z=0;for(const q of bs)z+=q.length;blobs.push(new Blob(bs));len+=z},
     stream=(n,dict,data)=>emit(n,[`${n} 0 obj\n<< ${dict} /Length ${data.length} >>\nstream\n`,data,'\nendstream\nendobj\n']);
   {const hd=new Uint8Array([37,80,68,70,45,49,46,52,10,37,226,227,207,211,10]);blobs.push(new Blob([hd]));len+=hd.length}
-  async function addPage(content,imgs=[]){const xo=[];let ops='';
+  async function addPage(content,imgs=[],front){const xo=[];let ops='';
     for(const[i,im]of imgs.entries()){const id=nid++,z=await zdeflate(im.rgb);stream(id,`/Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8${z?' /Filter /FlateDecode':''}`,z||im.rgb);
       xo.push(`/Im${i} ${id} 0 R`);ops+=`q ${f2(im.wmm*PT)} 0 0 ${f2(im.hmm*PT)} ${f2(im.x*PT)} ${f2((hmm-im.y-im.hmm)*PT)} cm /Im${i} Do Q\n`}
     const cb=enc.encode(ops+content),cz=await zdeflate(cb),cid=nid++,pid=nid++;stream(cid,cz?'/Filter /FlateDecode':'',cz||cb);
-    emit(pid,[`${pid} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> /XObject << ${xo.join(' ')} >> >> /Contents ${cid} 0 R >>\nendobj\n`]);kids.push(pid)}
+    emit(pid,[`${pid} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> /XObject << ${xo.join(' ')} >> >> /Contents ${cid} 0 R >>\nendobj\n`]);if(front)kids.unshift(pid);else kids.push(pid)}
   function finish(){emit(2,[`2 0 obj\n<< /Type /Pages /Count ${kids.length} /Kids [${kids.map(k=>k+' 0 R').join(' ')}] >>\nendobj\n`]);emit(1,['1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n']);
     emit(3,['3 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>\nendobj\n']);emit(4,['4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>\nendobj\n']);
     const x=len,n=nid;return new Blob([...blobs,`xref\n0 ${n}\n0000000000 65535 f \n`+Array.from({length:n-1},(_,i)=>String(offs[i+1]).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${n} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF\n`],{type:'application/pdf'})}
@@ -2275,11 +2323,13 @@ async function makePDFfile(onProg,sale){if(!grid)return null;await loadDB().catc
   const o=sale?{bw:!!sale.bw,sym:true}:{bw:pdfO.col==='bw',sym:$('pdfSym').checked},[PWm,PHm]=pdfO.paper==='A3'?[297,420]:[210,297],Mm=10,CWm=PWm-2*Mm,K=hasCS?8:6,PW=PWm*K,PH=PHm*K,M=Mm*K,CW=PW-2*M;
   const b=BEAD[grid.stitch],pl=pdfPlan(),{cs,rs}=pl,c=calcData(grid,calib),nm=sale?sale.name:(curName||'Atelier Yasmin'),fin=k=>{const x=DB&&DB.find(y=>y.code===k);return x?x.fin:''},doc=pdfDoc(PWm,PHm);
   const pt=v=>Math.round(v*K*.3528),SER='Lora,Georgia,serif',SAN='system-ui,-apple-system,Segoe UI,Roboto,sans-serif',tick=()=>new Promise(r=>setTimeout(r,0));
-  const tl=[];for(const[r0,r1]of rs)for(const[q0,q1]of cs)tl.push({r0,r1,q0,q1,has:usedIn(r0,q0,r1,q1).length>0});const tlp=sale?tl.filter(t=>t.has):tl,draft=!!sale&&c.cols.some(v=>!dbOf(v.j)),dtag=draft?sT('draft')+' · ':'';
-  let cv=null,x,y,tpc=0,mapBase=0,fullInfo=null;const fq=[];
-  const page=()=>{tpc++;if(cv)fq.push(cv);cv=document.createElement('canvas');cv.width=PW;cv.height=PH;x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,PW,PH);x.fillStyle='#000';x.textBaseline='top';y=M};
+  const tl=[];for(const[r0,r1]of rs)for(const[q0,q1]of cs)tl.push({r0,r1,q0,q1,has:usedIn(r0,q0,r1,q1).length>0});const tlp=sale?tl.filter(t=>t.has):tl,draft=!!sale&&c.cols.some(v=>!dbOf(v.j)||saleNeedVer(v.j)),dtag=draft?sT('draft')+' · ':'';
+  let cv=null,x,y,tpc=0,mapBase=0,fullInfo=null,hold=null,heldCv=null,instrPage=0,rowsPage=0,T0=0;const fq=[],late=[];
+  const page=()=>{tpc++;if(cv){if(cv===hold)heldCv=cv;else fq.push(cv)}cv=document.createElement('canvas');cv.width=PW;cv.height=PH;x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,PW,PH);x.fillStyle='#000';x.textBaseline='top';y=M};
   const drain=async()=>{while(fq.length){const q=fq.shift(),rgb=rgbOf(q);q.width=q.height=0;await doc.addPage('',[{rgb,w:PW,h:PH,x:0,y:0,wmm:PWm,hmm:PHm}]);await tick()}};
-  const endText=async()=>{if(cv){fq.push(cv);cv=null}await drain()};
+  const endText=async()=>{if(cv){if(cv===hold)heldCv=cv;else fq.push(cv);cv=null}await drain()};
+  // sayfa numarası sonradan bilinen tek satır: kapak tutulur, sonda üzerine yazılır (kapak sayfası yine 1. sayfa olur)
+  const lateLine=(fn,fb)=>{const lh=pt(10)*1.35;if(y+lh>PH-M){page();head('')}if(cv===hold){late.push({y0:y,lh,fn});wrap(fn(),10)}else wrap(fb,10)};
   const head=r=>{x.font=`${pt(8)}px ${SAN}`;x.fillStyle='#555';x.textAlign='left';x.fillText(nm,M,y);x.textAlign='right';x.fillText(r,PW-M,y);x.textAlign='left';x.fillStyle='#000';y+=pt(8)*1.6;x.fillRect(M,y,CW,1);y+=pt(8)};
   // yazı akışı: şekil sembolleri (özel karakter) çizilir, diğer her şey yazı
   const fsPx=()=>+/(\d+(?:\.\d+)?)px/.exec(x.font)[1],rtW=s=>{let w=0,seg='';const ic=fsPx()*.95;for(const ch of s){const k=ch.charCodeAt(0);if(k>=0xE000&&k<0xE020){w+=x.measureText(seg).width+ic;seg=''}else seg+=ch}return w+x.measureText(seg).width};
@@ -2288,27 +2338,29 @@ async function makePDFfile(onProg,sale){if(!grid)return null;await loadDB().catc
   const wrap=(s,size,font=SAN,bold)=>{x.font=`${bold?'600 ':''}${pt(size)}px ${font}`;const lh=pt(size)*1.35,out=[];for(const para of String(s).split('\n')){let ln='';for(const w of para.split(' ')){const tr=ln?ln+' '+w:w;if(rtW(tr)>CW&&ln){out.push(ln);ln=w}else ln=tr}out.push(ln)}
     for(const l of out){if(y+lh>PH-M){page();head('');x.font=`${bold?'600 ':''}${pt(size)}px ${font}`}rtDraw(l,M,y);y+=lh}};
   const gap=v=>{y+=pt(v)};
-  const saleClose=()=>{const pey=grid.stitch==='peyote',b2=BEAD[grid.stitch],kd=pdfO.k,nr=pey?Math.min(grid.rows,6):Math.min(grid.rows,2),k=pey?2.6:4.5,br=grid.stitch==='brick';
+  const saleClose=()=>{const pey=grid.stitch==='peyote',b2=BEAD[grid.stitch],kd=pdfO.k,sq=grid.stitch==='square',gx=sq?8:0,nr=pey?Math.min(grid.rows,6):Math.min(grid.rows,sq?3:2),k=pey?2.6:4.5,br=grid.stitch==='brick';
     // ilk dolu 2 sıra (peyote: 3 sütun) ve o aralıktaki ilk dolu boncuktan başlayan pencere; numaralar gerçek sıra/sütun numaralarıdır
     const has=(r,q)=>grid.cells[r*grid.cols+q]>=0;let r0=0,q0=0;
-    if(pey){const nc3=Math.min(grid.cols,3);while(q0+nc3<grid.cols&&!Array.from({length:grid.rows},(_,r)=>has(r,q0)).some(Boolean))q0++;r0=0}
+    if(pey){const nc3=Math.min(grid.cols,3);while(q0+nc3<grid.cols&&!Array.from({length:grid.rows},(_,r)=>has(r,q0)).some(Boolean))q0++;let mn=grid.rows;for(let q=q0;q<Math.min(grid.cols,q0+nc3);q++)for(let r=0;r<grid.rows;r++)if(has(r,q)){mn=Math.min(mn,r);break}r0=Math.max(0,Math.min(mn-1,grid.rows-nr))}
     else{while(r0+nr<grid.rows&&!Array.from({length:grid.cols},(_,q)=>has(r0,q)).some(Boolean))r0++;}
-    const nc=pey?Math.min(grid.cols-q0,3):Math.max(1,Math.min(grid.cols,Math.floor((CWm-2*NUMM)/(b2.w*k)-(br?.5:0))));
+    const nc=pey?Math.min(grid.cols-q0,3):Math.max(1,Math.min(grid.cols,Math.floor((CWm-gx-2*NUMM)/(b2.w*k)-(br?.5:0))));
     if(!pey){let mn=grid.cols;for(let r=r0;r<r0+nr&&r<grid.rows;r++)for(let q=0;q<grid.cols;q++)if(has(r,q)){mn=Math.min(mn,q);break}q0=Math.max(0,Math.min(mn-1,grid.cols-nc))}
     const r1=Math.min(grid.rows,r0+nr)-1,q1=Math.min(grid.cols,q0+nc)-1;
     const need=((r1-r0+1)*b2.h*k+2*NUMM+(pey?b2.h*k/2:0)+6)*K;if(y+need>PH-M){page();head('')}
-    const P=canvasPainter(x,K,M,y);pdfO.k=k;let d;try{d=tileDraw(P,r0,q0,r1,q1,{bw:false,sym:true,nl:true},0,0,CWm)}finally{pdfO.k=kd}
+    const P=canvasPainter(x,K,M+gx*K,y);pdfO.k=k;let d;try{d=tileDraw(P,r0,q0,r1,q1,{bw:false,sym:true,nl:true},0,0,CWm)}finally{pdfO.k=kd}
+    if(sq){x.strokeStyle='#000';x.fillStyle='#000';x.lineWidth=Math.max(1,K*.25);for(let r=r0;r<=r1;r++){const yy=y+(NUMM+(r-r0)*b2.h*k+b2.h*k/2)*K,d1=sqDir(grid,r)>0,xa=M+1*K,xb=M+6.5*K,s0=d1?xa:xb,s1=d1?xb:xa,hd=1.4*K*(d1?-1:1);x.beginPath();x.moveTo(s0,yy);x.lineTo(s1,yy);x.stroke();x.beginPath();x.moveTo(s1,yy);x.lineTo(s1+hd,yy-.9*K);x.lineTo(s1+hd,yy+.9*K);x.closePath();x.fill()}x.fillStyle='#000'}
     x.textAlign='left';x.textBaseline='top';
     y+=d.h*K;x.font=`${pt(8)}px ${SAN}`;x.fillStyle='#555';x.fillText(sT('closeCap').replace('{a}',pey?`${sT('colW')} ${q0+1}-${q1+1} · ${sT('rowW')} ${r0+1}-${r1+1}`:`${sT('rowW')} ${r0+1}-${r1+1} · ${sT('colW')} ${q0+1}-${q1+1}`),M,y);x.fillStyle='#000';y+=pt(8)*1.5;
     window.__closeInfo={k,kd,nr:r1-r0+1,r0,q0,nc:q1-q0+1,h:d.h}};
-  const saleMap=()=>{const nR=rs.length,nC=cs.length,bw=Math.min(34*K,CW/nC),bh=Math.min(20*K,70*K/nR),lh=pt(9)*1.35;
-    if(y+pt(11)*1.6+lh*5.5+nR*bh+pt(12)>PH-M)page();
-    gap(4);wrap(sT('mapH'),11,SAN,true);const base=tpc+1;wrap(sT('mapFull').replace('{n}',base),9);gap(2);
-    const y0=y;let pi=0;mapBase=base;x.textAlign='center';
-    tl.forEach((t,idx)=>{const bx=M+(idx%nC)*bw,by=y0+Math.floor(idx/nC)*bh;x.fillStyle=t.has?'#f4efe6':'#fff';x.fillRect(bx,by,bw,bh);x.strokeStyle=t.has?'#555':'#bbb';x.lineWidth=Math.max(1,K*.2);x.strokeRect(bx,by,bw,bh);
-      if(t.has){pi++;x.fillStyle='#000';x.font=`700 ${pt(12)}px ${SAN}`;x.fillText(String(base+pi),bx+bw/2,by+bh*.18);x.font=`${pt(6.5)}px ${SAN}`;x.fillText(`${sT('mapRow')} ${t.r0+1}-${t.r1+1} · ${sT('mapCol')} ${t.q0+1}-${t.q1+1}`,bx+bw/2,by+bh*.66)}
-      else{x.fillStyle='#999';x.font=`${pt(6.5)}px ${SAN}`;x.fillText(sT('mapEmpty'),bx+bw/2,by+bh*.4)}});
-    x.textAlign='left';x.fillStyle='#000';y=y0+nR*bh+pt(3);wrap(sT('mapNote'),8)};
+  const saleMap=()=>{const nR=rs.length,nC=cs.length,bw=Math.min(34*K,CW/nC),lh=pt(9)*1.35,fl=Array.from({length:nR},(_,ri)=>tl.slice(ri*nC,ri*nC+nC).some(t=>t.has));let bh=Math.min(20*K,70*K/nR);
+    const hOf=(ri,b)=>fl[ri]?b:Math.min(b,5*K),tot=b=>fl.reduce((s,_,ri)=>s+hOf(ri,b),0),room=PH-M-y-(pt(4)+lh*1.4+lh*1.3+pt(5));
+    const nf=fl.filter(Boolean).length;if(tot(bh)>room){const b2=nf?(room-(nR-nf)*5*K)/nf:0;if(b2>=8*K)bh=b2;else page()}
+    gap(4);const base=tpc+1;wrap(sT('mapH')+': '+sT('mapFull').replace('{n}',base),9);gap(2);
+    const y0=y;let pi=0;mapBase=base;x.textAlign='center';const oy=[];{let a=0;for(let ri=0;ri<nR;ri++){oy.push(a);a+=hOf(ri,bh)}oy.push(a)}
+    tl.forEach((t,idx)=>{const ri=Math.floor(idx/nC),hh=hOf(ri,bh),bx=M+(idx%nC)*bw,by=y0+oy[ri];x.fillStyle=t.has?'#f4efe6':'#fff';x.fillRect(bx,by,bw,hh);x.strokeStyle=t.has?'#555':'#bbb';x.lineWidth=Math.max(1,K*.2);x.strokeRect(bx,by,bw,hh);
+      if(t.has){pi++;x.fillStyle='#000';x.font=`700 ${pt(12)}px ${SAN}`;x.fillText(String(base+pi),bx+bw/2,by+hh*(hh>14*K?.18:.07));x.font=`${pt(6.5)}px ${SAN}`;x.fillText(`${sT('mapRow')} ${t.r0+1}-${t.r1+1} · ${sT('mapCol')} ${t.q0+1}-${t.q1+1}`,bx+bw/2,by+hh*(hh>14*K?.66:.62))}
+      else{x.fillStyle='#999';x.font=`${pt(6.5)}px ${SAN}`;x.fillText(sT('mapEmpty'),bx+bw/2,by+hh*.3)}});
+    x.textAlign='left';x.fillStyle='#000';y=y0+oy[nR]+pt(3);wrap(sT('mapNote'),8)};
   const saleFull=async pn=>{const nR=grid.rows,nC=grid.cols,br=grid.stitch==='brick',pey=grid.stitch==='peyote',used=usedIn(0,0,nR-1,nC-1).length,hdr=9,noteH=14,availH=PHm-2*Mm-hdr-noteH,kd=pdfO.k,fo={bw:false,sym:false,ne:Math.max(nR,nC)>60?10:5};
     let Lh=legendInfo(used,CWm).h,k=1,CWp=CWm;
     for(let it=0;it<6;it++){k=Math.max(.05,Math.min(6,(CWm-2*NUMM)/(b.w*(nC+(br?.5:0))),(availH-2*NUMM-Lh)/(b.h*(nR+(pey?.5:0)))));const Wt=b.w*k*(nC+(br?.5:0))+2*NUMM;CWp=Math.max(Wt,Math.min(CWm,110));const L2=legendInfo(used,CWp).h;if(L2<=Lh)break;Lh=L2}
@@ -2317,18 +2369,20 @@ async function makePDFfile(onProg,sale){if(!grid)return null;await loadDB().catc
     const pct=Math.round(k/kd*100);
     await doc.addPage(String(P),[strip(nm,dtag+sT('fullH')+' · '+sT('pdfNo')+' '+pn,7,Mm),strip(sT('fullNote1'),'',6,PHm-Mm-12),strip(sT('fullNote2').replace('{p}',pct).replace('{e}',fo.ne),'',6,PHm-Mm-6)]);await tick();return k};
   // kapak
-  if(sale){page();x.font=`italic 500 ${pt(22)}px ${SER}`;x.fillText(nm,M,y);y+=pt(22)*1.4;x.font=`${pt(9)}px ${SAN}`;x.fillStyle='#8a6a35';x.fillText('Atelier Yasmin',M,y);x.fillStyle='#000';y+=pt(9)*2;if(draft){x.font=`600 ${pt(10)}px ${SAN}`;x.fillStyle='#b00020';x.fillText(sT('draftBanner'),M,y);x.fillStyle='#000';y+=pt(10)*1.8}
-    {const HMAX=22*K,prev=document.createElement('canvas'),ph=sale.photo,two=!!ph,AW=two?(CW-pt(6))/2:CW;
+  if(sale){page();hold=cv;x.font=`italic 500 ${pt(22)}px ${SER}`;x.fillText(nm,M,y);y+=pt(22)*1.4;x.font=`${pt(9)}px ${SAN}`;x.fillStyle='#8a6a35';x.fillText('Atelier Yasmin',M,y);x.fillStyle='#000';y+=pt(9)*2;if(draft){x.font=`600 ${pt(10)}px ${SAN}`;x.fillStyle='#b00020';x.fillText(sT(c.cols.some(v=>!dbOf(v.j))?'draftBanner':'draftVer'),M,y);x.fillStyle='#000';y+=pt(10)*1.8}
+    {const HMAX=27*K,prev=document.createElement('canvas'),ph=sale.photo,two=!!ph,AW=two?(CW-pt(6))/2:CW;
      draw(prev,Math.max(1,Math.min(40,AW/((grid.cols+.5)*b.w),HMAX/((grid.rows+.5)*b.h))),false,1,true);
      const k=Math.min(AW/prev.width,HMAX/prev.height),w=prev.width*k,h=prev.height*k;let h2=h;
      if(two){const k2=Math.min(AW/ph.width,HMAX/ph.height),w2=ph.width*k2,hh=ph.height*k2;x.drawImage(ph,M+(AW-w2)/2,y,w2,hh);h2=Math.max(h,hh);x.drawImage(prev,M+AW+pt(6)+(AW-w)/2,y,w,h)}else x.drawImage(prev,M+(CW-w)/2,y,w,h);
+     if(two){x.font=`${pt(7)}px ${SAN}`;x.fillStyle='#777';x.textAlign='left';x.fillText(sT('photoCap'),M,y+h2+pt(1.5));x.fillStyle='#000';y+=pt(7)*1.5}
      y+=h2+pt(10);prev.width=prev.height=0}
     const jt=grid.jt&&JT[grid.jt];if(jt)wrap(`${T('jtL')}: ${jtName(grid.jt)}${jt.pair?' ('+T('pairNote')+')':''}`,10);
     wrap(`${T('pdfTech')}: ${stName(grid.stitch)} · ${grid.cols} × ${grid.rows} · ${sT('oneBead')} · ${T('cSum',c.tot,c.tw,c.cols.length)}`,10);
     wrap(T('cSize',c.W,c.H),10);gap(4);
-    wrap(sT(grid.stitch==='square'?'startH':'closeH'),11,SAN,true);wrap(saleStart(),10);gap(2);if(grid.stitch!=='square')saleClose();gap(3);
+    wrap(sT(grid.stitch==='square'?'startH':'closeH'),11,SAN,true);wrap(grid.stitch==='square'?saleStartCover():saleStart(),10);gap(2);saleClose();gap(3);
     if(sale.bw){wrap(sT('bwNote'),8);gap(1)}
-    wrap(sT('recipeH'),11,SAN,true);saleRecipe().forEach(l=>wrap(l,10));gap(6)}
+    wrap(sT('recipeH'),11,SAN,true);saleRecipe().forEach(l=>{if(/\{p\}/.test(l))lateLine(()=>l.replace('{p}',instrPage||'?'),l.replace(/,? (sayfa|page) \{p\}/,''));else wrap(l,10)});
+    if(sale.rows)lateLine(()=>sT('rowsRef').replace('{p}',rowsPage||'?'),sT('rowsRef').replace(/,? (sayfa|page) \{p\}/,''));gap(6)}
   else{
   page();x.font=`italic 500 ${pt(20)}px ${SER}`;x.fillText(nm,M,y);y+=pt(20)*1.4;x.font=`${pt(9)}px ${SAN}`;x.fillStyle='#8a6a35';x.fillText('Atelier Yasmin · '+new Date().toLocaleDateString(L),M,y);x.fillStyle='#000';y+=pt(9)*2;
   {const prev=document.createElement('canvas');draw(prev,Math.max(1,Math.min(40,CW/((grid.cols+.5)*b.w),110*K/((grid.rows+.5)*b.h))),false,1,true);// sayfa çözünürlüğünde çizilir, büyütülüp bulanıklaşmaz
@@ -2338,32 +2392,38 @@ async function makePDFfile(onProg,sale){if(!grid)return null;await loadDB().catc
   wrap(T('cRows',c.n,c.m)+' '+T('cSize',c.W,c.H),10);wrap(T('pdfPlan',cs.length,rs.length),10);gap(6);
   }
   x.font=`italic 500 ${pt(13)}px ${SER}`;x.fillText(T('pdfMat'),M,y);y+=pt(13)*1.6;
-  const hd=T('pdfHead').split('|'),cw=[.09,.08,.07,.15,.29,.1,.11,.11].map(v=>v*CW),rh=pt(10)*1.9,cell=(cells,bold)=>{if(y+rh>PH-M){page();head('')}let cx=M;x.font=`${bold?'600 ':''}${pt(9)}px ${SAN}`;
+  const hd=T('pdfHead').split('|'),cw=(sale?[.09,.08,.06,.21,.25,.09,.11,.11]:[.09,.08,.07,.15,.29,.1,.11,.11]).map(v=>v*CW),rh=pt(10)*(sale?1.45:1.9),cell=(cells,bold)=>{if(y+rh>PH-M){page();head('')}let cx=M;x.font=`${bold?'600 ':''}${pt(9)}px ${SAN}`;
     cells.forEach((v,i)=>{if(v&&v.sw){x.fillStyle=v.sw;x.fillRect(cx+2,y+rh*.15,cw[i]*.7,rh*.6);x.strokeStyle='#888';x.strokeRect(cx+2,y+rh*.15,cw[i]*.7,rh*.6);x.fillStyle='#000'}
       else if(v&&v.sy!==undefined){symDraw(canvasPainter(x,1),symDef(v.sy),cx+rh*.45,y+rh*.45,rh*.62,'#000000',cw[i]*.8)}
       else{let s=String(v??'');while(s&&x.measureText(s).width>cw[i]-6)s=s.slice(0,-1);x.fillText(s,cx+2,y+rh*.25)}cx+=cw[i]});
     y+=rh;x.fillStyle='#ddd';x.fillRect(M,y-1,CW,1);x.fillStyle='#000'};
-  cell(hd,true);for(const v of c.cols){cell([{sy:v.j},{sw:hex(grid.pal[v.j])},v.j+1,(dbOf(v.j)?dbOf(v.j)+(sale&&saleOv&&saleOv[v.j]&&!(grid.db||[])[v.j]?' *':''):(sale?'—':'')),fin(dbOf(v.j)),v.k,v.kw,`${v.packs} × ${v.pg} g`]);if(fq.length)await drain()}
-  if(sale&&c.cols.some(v=>!dbOf(v.j))){gap(4);wrap(sT('noCode'),9)}
+  const sgv=sale?saleSuggest():null;cell(hd,true);for(const v of c.cols){cell([{sy:v.j},{sw:hex(grid.pal[v.j])},v.j+1,(dbOf(v.j)?dbOf(v.j)+(sale&&saleOv&&saleOv[v.j]&&!(grid.db||[])[v.j]?' *':''):(sale?'—'+(sgv&&sgv[v.j]?' · '+sT('sugShort')+' '+sgv[v.j].code+(sgv[v.j].st==='ok'?'':' ?'):''):'')),fin(dbOf(v.j)),v.k,v.kw,`${v.packs} × ${v.pg} g`]);if(fq.length)await drain()}
+  if(sale&&c.cols.some(v=>!dbOf(v.j))){gap(4);wrap(sT('noCode'),9);if(sgv&&c.cols.some(v=>!dbOf(v.j)&&sgv[v.j])){gap(1);wrap(sT('sugNote'),8)}}
   if(sale&&saleOv&&c.cols.some(v=>saleOv[v.j]&&!(grid.db||[])[v.j])){gap(4);wrap(sT('ovNote'),9)}
-  if(grid.notes){gap(6);wrap(T('notesL')+': '+grid.notes,10)}gap(4);wrap(T('pdfEst'),8);if(sale&&tlp.length>1)saleMap();
-  await endText();
+  if(sale&&c.cols.some(v=>saleNeedVer(v.j))){gap(2);wrap(sT('unvNote'),9)}
+  if(grid.notes){gap(6);wrap(T('notesL')+': '+grid.notes,10)}gap(4);wrap(T('pdfEst'),8);if(sale){gap(2);wrap(sT('digital'),8);{const pc=pieceInfo(grid);if(pc.n>1){gap(2);wrap(T('pieceW',pc.n,pc.big,pc.tot),8)}}}if(sale&&tlp.length>1)saleMap();
+  await endText();T0=tpc;
   // şablon sayfaları: vektör. Başlık yazısı (her dilde) küçük, kayıpsız bir resim şeridi.
   const n=tlp.length;let i=0;const pn0=tpc+1;if(sale)await saleFull(pn0);
   for(const{r0,r1,q0,q1}of tlp){i++;if(onProg)onProg(i,n);const P=pdfPainter(PHm);tileDraw(P,r0,q0,r1,q1,o,Mm,Mm+9,CWm);P.line(Mm,Mm+8,Mm+CWm,Mm+8,.2,'#000000');
     const HK=12,hc=document.createElement('canvas');hc.width=Math.round(CWm*HK);hc.height=7*HK;{const hx=hc.getContext('2d'),fp=8*.3528*HK;hx.fillStyle='#fff';hx.fillRect(0,0,hc.width,hc.height);hx.textBaseline='middle';hx.font=`${fp}px ${SAN}`;hx.fillStyle='#555';hx.textAlign='left';hx.fillText(nm,0,hc.height/2);hx.textAlign='right';hx.fillText((sale?dtag:'')+T('pdfPage',i,n,r0+1,r1+1,q0+1,q1+1)+(sale?' · '+sT('pdfNo')+' '+(pn0+i):''),hc.width,hc.height/2)}
     const rgb=rgbOf(hc),hw=hc.width,hh=hc.height;hc.width=hc.height=0;await doc.addPage(String(P),[{rgb,w:hw,h:hh,x:Mm,y:Mm,wmm:CWm,hmm:7}]);await tick()}
   // sıra sıra okuma
-  if(!sale&&$('pdfRows').checked){page();head(T('rowsH'));const br=grid.stitch!=='peyote',N=br?grid.rows:grid.cols,m=br?grid.cols:grid.rows;
+  const rowsList=async()=>{page();head(T(sale?'rowsApp':'rowsH'));if(sale){wrap(sT('rowsSkip'),8);gap(1)}const br=grid.stitch!=='peyote',N=br?grid.rows:grid.cols,m=br?grid.cols:grid.rows;
     for(let a=0;a<N;a++){const dd=grid.stitch==='square'?sqDir(grid,a):1,ks=[...Array(m).keys()];if(dd<0)ks.reverse();const runs=[];for(const k of ks){const p=grid.cells[br?a*grid.cols+k:k*grid.cols+a];if(runs.length&&runs.at(-1)[0]===p)runs.at(-1)[1]++;else runs.push([p,1])}
-      wrap(`${T(br?'row':'col')} ${a+1}${grid.stitch==='square'?(dd>0?' →':' ←'):''}: `+runs.map(([p,k])=>p<0?T('empty',k):`${k}×${rtSym(p)}${dbOf(p)?' '+dbOf(p):' ('+(p+1)+')'}`).join(', '),9);if(fq.length)await drain()}}
+      if(sale&&runs.length===1&&runs[0][0]<0)continue;
+      wrap(`${T(br?'row':'col')} ${a+1}${grid.stitch==='square'?(dd>0?' →':' ←'):''}: `+runs.map(([p,k])=>p<0?T('empty',k):`${k}×${rtSym(p)}${dbOf(p)?' '+dbOf(p):' ('+(p+1)+')'}`).join(', '),9);if(fq.length)await drain()}};
+  if(!sale&&$('pdfRows').checked)await rowsList();
   // kareleme talimatı
-  if(grid.stitch==='square'){page();head(T('sqInstrH'));wrap(T('square')+' · '+T('sqNotLoom'),10,SAN,true);gap(3);
+  if(grid.stitch==='square'){instrPage=T0+1+tlp.length+1;page();head(T('sqInstrH'));wrap(T('square')+' · '+T('sqNotLoom'),10,SAN,true);gap(3);
     for(const[j,k]of[4,5,6,7,8,9,10,12,13,14].entries()){wrap(`${j+1}. ${T('lt'+k)}`,10,SAN,true);wrap(T('ld'+k),9);gap(2);if(fq.length)await drain()}
     const sh=[];for(let r=0;r<grid.rows;r++){const st_=sqSteps(grid,r).filter(s=>/inc|dec|skip/.test(s.t)||(s.t==='turn'&&s.n));if(st_.length)sh.push(`${T('row')} ${r+1}: `+st_.map(s=>sqText(grid,r,s)).join(' '))}
     if(sh.length){gap(3);wrap(T('sqShapeH'),10,SAN,true);for(const l of sh){wrap(l,9);if(fq.length)await drain()}}gap(3);wrap(T('sqPass'),9);wrap(T('sqNeedle'),9);wrap('Beadworkers Guild (2011): Square Stitch; Shaping in Square Stitch · Tsubuzukan · Miyuki Beading',7)}
+  if(sale&&sale.rows){rowsPage=T0+1+tlp.length+1+(grid.stitch==='square'?tpc-T0:0);await rowsList()}
   await endText();
-  if(sale)window.__saleInfo={bw:!!sale.bw,close:window.__closeInfo,textPages:tpc,fullPage:tpc+1,mapBase,tiles:tlp.map(t=>[t.r0,t.r1,t.q0,t.q1]),skipped:tl.length-tlp.length,draft,pages:doc.count,full:fullInfo};
+  if(sale&&heldCv){const cx=heldCv.getContext('2d'),sx=x;for(const l of late){cx.fillStyle='#fff';cx.fillRect(0,l.y0-2,PW,l.lh+4);x=cx;x.font=`${pt(10)}px ${SAN}`;x.fillStyle='#000';x.textAlign='left';x.textBaseline='top';rtDraw(l.fn(),M,l.y0)}x=sx;
+    const rgb=rgbOf(heldCv);heldCv.width=heldCv.height=0;heldCv=null;await doc.addPage('',[{rgb,w:PW,h:PH,x:0,y:0,wmm:PWm,hmm:PHm}],true)}
+  if(sale)window.__saleInfo={name:sale.name,pieces:pieceInfo(grid).n,bw:!!sale.bw,close:window.__closeInfo,textPages:T0,fullPage:T0+1,instrPage,rowsPage,mapBase,tiles:tlp.map(t=>[t.r0,t.r1,t.q0,t.q1]),skipped:tl.length-tlp.length,draft,pages:doc.count,full:fullInfo};
   return{blob:doc.finish(),n:doc.count,name:(sale?sale.name+'-satis':curName||'atelier-yasmin').replace(/[\\/:*?"<>|]+/g,'-').slice(0,40)+'.pdf'}}
 // SATIŞ PDF'si: yalnız uygulamada tanımlı/doğrulanmış bilgiler yazılır (yön yalnız kareleme için; diğer tekniklerde çalışma yönü uydurulmaz)
 const SALE_T={tr:{sum:'Satış PDF’si',nameL:'Ürün adı',photoL:'Bitmiş iş fotoğrafı (isteğe bağlı)',go:'Satış PDF’si oluştur',note:'Normal PDF’ten ayrıdır. Renkli, sembollü A4 şema ve gerçek boncuk kodları kullanılır.',
@@ -2374,12 +2434,12 @@ const SALE_T={tr:{sum:'Satış PDF’si',nameL:'Ürün adı',photoL:'Bitmiş iş
  r1:'Malzeme listesindeki boncukları koda göre ayır. Adet, şablondaki kare sayısıdır; fire payı “Fireli” sütunundadır.',
  r2:'Şemayı başlangıç noktasından başlayarak sırayla çalış. Her kare tek boncuktur; sembol ve renk, listedeki boncukla aynıdır.',
  r3:'Sayfa başlıklarındaki sıra ve sütun aralıklarına göre sayfaları yan yana ve alt alta birleştir.',
- r4:'Bitmiş ölçü tahmindir; iplik gerginliği ve boncuk farkı ölçüyü değiştirir.',r5:'Kareleme adımları için son sayfadaki talimata bak.',
- draft:'TASLAK',draftBanner:'TASLAK: bazı renklerde gerçek Miyuki kodu yok, satışa hazır değil.',ovNote:'* Kodu kullanıcı seçti (kaynak renge en yakın katalog rengi). Şablonun rengi ve deseni değişmedi.',
- mapH:'Pafta yerleşim haritası',mapFull:'Sayfa {n}: Tam desen (tek sayfa, ölçekli referans). Kutulardaki büyük sayı PDF sayfa numarasıdır.',mapNote:'Paftalar soldan sağa ve yukarıdan aşağıya sıralıdır. Boncuk içermeyen paftalar basılmaz ve “boş” yazar; sıra ve sütun numaraları tam desendeki gibi kalır.',mapRow:'S',mapCol:'K',mapEmpty:'boş, basılmadı',pdfNo:'PDF sayfa',
+ r4:'Bitmiş ölçü tahmindir; iplik gerginliği ve boncuk farkı ölçüyü değiştirir.',r5:'Kareleme adımları: “Kareleme talimatı” bölümü, sayfa {p}.',
+ draft:'TASLAK',stSquareE:'(Üst {k} sıra boş.)',photoCap:'Fotoğraf: kullanıcı tarafından eklenmiştir.',rowsSkip:'Tamamen boş sıralar listelenmedi; numaralar tam desendeki gibidir.',stSquareC:'Başlangıç: ilk dolu sıra (sıra {r}). Oklar çalışma yönünü gösterir (→ sağa, ← sola); ilk 3 sıra büyütülmüştür.',rowsRef:'Ek: tüm sıraların sıra sıra listesi, sayfa {p}.',digital:'Bu belge dijital bir şablondur; fiziksel ürün, boncuk ya da ip içermez.',sugShort:'öneri',sugNote:'“öneri”: en yakın katalog adayı. Onaylanmadan koda dönüşmez; “?” işaretli adayda renk farkı yüksek ya da aday belirsizdir.',rowsOpt:'Tam sıra listesini ek olarak ekle (uzun, isteğe bağlı)',rowsApp:'Ek: sıra sıra liste',draftBanner:'TASLAK: bazı renklerde gerçek Miyuki kodu yok, satışa hazır değil.',ovNote:'* Kodu kullanıcı seçti (kaynak renge en yakın katalog rengi). Şablonun rengi ve deseni değişmedi.',
+ mapH:'Pafta yerleşim haritası',mapFull:'Sayfa {n}: Tam desen (tek sayfa). Kutudaki büyük sayı PDF sayfa numarasıdır.',mapNote:'Paftalar soldan sağa, yukarıdan aşağıya sıralıdır; boncuksuz paftalar basılmaz (“boş”).',mapRow:'S',mapCol:'K',mapEmpty:'boş, basılmadı',pdfNo:'PDF sayfa',
  fullH:'Tam desen · tek sayfa',fullNote1:'Ölçekli referans: boncuk sayısı, renkler ve dizilim detay paftalarıyla aynıdır. Her kare tek boncuktur; kırpma ve renk birleştirme yoktur.',fullNote2:'Bu sayfa tek sayfaya sığdırılmıştır ve detay paftalarının %{p} ölçeğindedir; gerçek baskı ölçeği detay paftalarındadır. Kenar numaraları her {e} sıra/sütundadır.',
  r6:'Brick, loom ve peyote için doğrulanmış sıra sıra çalışma tarifi bu sürümde yoktur (fiziksel doğrulama yapılmadı); bu yüzden tarif uydurulmadı.',
- codesH:'Kodu eksik renkler',closeH:'Şema yakın planı',closeCap:'Yakın plan · {a}',rowW:'sıra',colW:'sütun',bwOpt:'Az mürekkepli (siyah-beyaz) çalışma şeması',bwNote:'Çalışma paftaları az mürekkepli (siyah-beyaz); ızgara, numara, sembol, kod ve ölçek aynı.', sugBtn:'Önerileri onayla',sugOk:'öneri uygun',sugHigh:'fark yüksek, elle seç',sugAmb:'belirsiz (iki aday çok yakın), elle seç',sugDup:'aynı koda düşüyor, elle seç',sugSel:'seçildi:',none:'seçilmedi',readyOk:'Tüm renklerde Miyuki kodu var: satışa hazır.',readyNo:'Satışa hazır değil: {n} renkte Miyuki kodu yok. Aşağıdan en yakın katalog rengini seçebilirsin; seçmezsen PDF TASLAK damgalı çıkar.',pickNote:'Seçim yalnız PDF’deki kod etiketidir; şablonun rengi ve deseni değişmez.'},
+ codesH:'Kodu eksik renkler',closeH:'Şema yakın planı',closeCap:'Yakın plan · {a}',rowW:'sıra',colW:'sütun',bwOpt:'Az mürekkepli (siyah-beyaz) çalışma şeması',bwNote:'Çalışma paftaları az mürekkepli (siyah-beyaz); ızgara, numara, sembol, kod ve ölçek aynı.', sugBtn:'Önerileri onayla',sugOk:'öneri uygun',sugHigh:'fark yüksek, elle seç',sugAmb:'belirsiz (iki aday çok yakın), elle seç',sugDup:'aynı koda düşüyor, elle seç',sugSel:'seçildi:',none:'seçilmedi',readyOk:'Tüm renklerde Miyuki kodu var: satışa hazır.',readyVer:'Satışa hazır değil: {n} renkte seçilen kod yüksek fark ya da belirsizlik taşıyor ve gerçek boncukla karşılaştırıldığı işaretlenmedi. PDF TASLAK damgalı çıkar.',verL:'Gerçek boncukla karşılaştırdım',draftVer:'TASLAK: bazı kodlar gerçek boncukla karşılaştırılmadı, satışa hazır değil.',unvNote:'TASLAK: seçilen kodlardan bazılarında renk farkı yüksek ya da seçim belirsiz; gerçek boncukla karşılaştırıldığı doğrulanmadı. Kod yalnız etikettir, şablon rengi değişmedi.',readyNo:'Satışa hazır değil: {n} renkte Miyuki kodu yok. Aşağıdan en yakın katalog rengini seçebilirsin; seçmezsen PDF TASLAK damgalı çıkar.',pickNote:'Seçim yalnız PDF’deki kod etiketidir; şablonun rengi ve deseni değişmez.'},
  en:{sum:'Sales PDF',nameL:'Product name',photoL:'Photo of the finished piece (optional)',go:'Create sales PDF',note:'Separate from the normal PDF. Uses a colour, symbol A4 chart and real bead codes.',
  oneBead:'each square is one bead, one colour',startH:'Starting point and row direction',recipeH:'Short making guide',noCode:'Colours shown as "—" had no Miyuki code match; no code was invented, use the colour number in the chart.',
  stBrick:'The first 2 filled rows of the chart are shown enlarged below as a numbered close-up. Rows are numbered top to bottom and beads left to right. This is a chart view only: the entry point and working direction are not stated because they are not physically verified in the app.',
@@ -2388,17 +2448,27 @@ const SALE_T={tr:{sum:'Satış PDF’si',nameL:'Ürün adı',photoL:'Bitmiş iş
  r1:'Sort the beads from the material list by code. Counts are the number of squares in the chart; the spare allowance is in the "Fireli" column.',
  r2:'Work the chart in order from the starting point. Each square is one bead; the symbol and colour match the bead in the list.',
  r3:'Join the pages side by side and top to bottom using the row and column ranges in the page headers.',
- r4:'The finished size is an estimate; thread tension and bead variation change it.',r5:'For square stitch steps see the instructions on the last page.',
- draft:'DRAFT',draftBanner:'DRAFT: some colours have no real Miyuki code, not ready for sale.',ovNote:'* Code chosen by the user (closest catalogue colour to the source colour). The chart colour and pattern were not changed.',
- mapH:'Page layout map',mapFull:'Page {n}: Full pattern (one page, scaled reference). The large number in each box is the PDF page number.',mapNote:'Chart pages go left to right, top to bottom. Pages with no beads are not printed and say "empty"; row and column numbers stay as in the full pattern.',mapRow:'R',mapCol:'C',mapEmpty:'empty, not printed',pdfNo:'PDF page',
+ r4:'The finished size is an estimate; thread tension and bead variation change it.',r5:'Square stitch steps: see the square-stitch instructions section, page {p}.',
+ draft:'DRAFT',stSquareE:'({k} empty rows above.)',photoCap:'Photo: added by the user.',rowsSkip:'Completely empty rows are not listed; numbers stay as in the full pattern.',stSquareC:'Start: first filled row (row {r}). Arrows show the working direction (→ right, ← left); the first 3 rows are enlarged.',rowsRef:'Appendix: full row-by-row list, page {p}.',digital:'This document is a digital pattern; it contains no physical product, beads or thread.',sugShort:'suggestion',sugNote:'"suggestion": closest catalogue candidate. It does not become a code until you approve it; a "?" means a large colour difference or an unclear match.',rowsOpt:'Add the full row list as an appendix (long, optional)',rowsApp:'Appendix: row-by-row list',draftBanner:'DRAFT: some colours have no real Miyuki code, not ready for sale.',ovNote:'* Code chosen by the user (closest catalogue colour to the source colour). The chart colour and pattern were not changed.',
+ mapH:'Page layout map',mapFull:'Page {n}: Full pattern (one page). The large number in each box is the PDF page number.',mapNote:'Chart pages go left to right, top to bottom; pages with no beads are not printed ("empty").',mapRow:'R',mapCol:'C',mapEmpty:'empty, not printed',pdfNo:'PDF page',
  fullH:'Full pattern · one page',fullNote1:'Scaled reference: bead count, colours and layout are the same as the detail pages. Each square is one bead; nothing is cropped or colour-merged.',fullNote2:'This page is fitted to one sheet at {p}% of the detail-page scale; the true print scale is on the detail pages. Edge numbers every {e} rows/columns.',
  r6:'A verified row-by-row working guide for brick, loom and peyote is not included in this version (no physical verification); no guide was invented.',
- codesH:'Colours without a code',closeH:'Chart close-up',closeCap:'Close-up · {a}',rowW:'rows',colW:'columns',bwOpt:'Low-ink (black and white) working chart',bwNote:'Working charts are low-ink (black and white); grid, number, symbol, code and scale are unchanged.', sugBtn:'Approve suggestions',sugOk:'suggestion fits',sugHigh:'large difference, pick by hand',sugAmb:'ambiguous (two candidates very close), pick by hand',sugDup:'falls on the same code, pick by hand',sugSel:'chosen:',none:'not chosen',readyOk:'All colours have a Miyuki code: ready for sale.',readyNo:'Not ready for sale: {n} colours have no Miyuki code. Pick the closest catalogue colour below; if you do not, the PDF is stamped DRAFT.',pickNote:'The choice is only the code label in the PDF; the chart colour and pattern do not change.'}};
+ codesH:'Colours without a code',closeH:'Chart close-up',closeCap:'Close-up · {a}',rowW:'rows',colW:'columns',bwOpt:'Low-ink (black and white) working chart',bwNote:'Working charts are low-ink (black and white); grid, number, symbol, code and scale are unchanged.', sugBtn:'Approve suggestions',sugOk:'suggestion fits',sugHigh:'large difference, pick by hand',sugAmb:'ambiguous (two candidates very close), pick by hand',sugDup:'falls on the same code, pick by hand',sugSel:'chosen:',none:'not chosen',readyOk:'All colours have a Miyuki code: ready for sale.',readyVer:'Not ready for sale: {n} chosen codes have a large difference or are ambiguous and were not marked as compared with a real bead. The PDF is stamped DRAFT.',verL:'I compared it with a real bead',draftVer:'DRAFT: some codes were not compared with a real bead, not ready for sale.',unvNote:'DRAFT: for some chosen codes the colour difference is large or the choice is ambiguous, and comparison with a real bead was not confirmed. The code is only a label; the chart colour did not change.',readyNo:'Not ready for sale: {n} colours have no Miyuki code. Pick the closest catalogue colour below; if you do not, the PDF is stamped DRAFT.',pickNote:'The choice is only the code label in the PDF; the chart colour and pattern do not change.'}};
 const sT=k=>(SALE_T[L]||SALE_T.en)[k]??SALE_T.en[k];
 function saleStart(){if(grid.stitch==='square'){const a=[];for(let r=0;r<grid.rows;r++)a.push((r+1)+(sqDir(grid,r)>0?'→':'←'));return sT('stSquare')+a.join(' ')}return sT(grid.stitch==='peyote'?'stPeyote':'stBrick')}
-function saleRecipe(){const a=[sT('r1'),sT('r2'),sT('r3'),sT('r4')];if(grid.stitch==='square')a.push(sT('r5'));else a.push(sT('r6'));return a.map((t,i)=>(i+1)+'. '+t)}
+function firstFilled(){for(let r=0;r<grid.rows;r++)for(let q=0;q<grid.cols;q++)if(grid.cells[r*grid.cols+q]>=0)return r;return 0}
+function saleStartCover(){const r=firstFilled();return sT('stSquareC').replace('{r}',r+1)+(r>0?' '+sT('stSquareE').replace('{k}',r):'')}
+function saleRecipe(){const a=[sT('r1'),sT('r2'),sT('r3')];if(grid.stitch==='square')a.push(sT('r5'));else a.push(sT('r6'));return a.map((t,i)=>(i+1)+'. '+t)}
 let salePhotoC=null;
 let saleSel={},saleSig='',SUG_HIGH=8,SUG_AMB=.5;
+// Kod ataması ile doğrulanmış fiziksel renk ayrı şeylerdir: yüksek fark / belirsiz / çakışan seçim, kullanıcı gerçek boncukla
+// karşılaştırdığını açıkça işaretlemedikçe PDF'i TASLAK bırakır. Seçim değişince doğrulama sıfırlanır (saleVer[j] yalnız o kod için geçerli).
+var saleVer={};
+function saleRisk(j,code){if(!grid||!DB||!code)return null;const x=DB.find(y=>y.code===code);if(!x)return 'high';
+  if(Math.sqrt(d2(x.lab,rgb2lab(grid.pal[j])))>SUG_HIGH)return 'high';
+  const sg=saleSuggest()[j];if(sg&&sg.st==='amb')return 'amb';
+  const real=(grid.db||[]).filter(Boolean);if(real.includes(code)||Object.entries(saleSel).some(([k,v])=>+k!==j&&v===code))return 'dup';return null}
+function saleNeedVer(j){if(!saleOv||(grid.db||[])[j])return false;const code=saleOv[j];if(!code)return false;return !!saleRisk(j,code)&&saleVer[j]!==code}
 // Eksik koda en yakın katalog kodu önerisi. Hiçbir şeyi kendiliğinden değiştirmez; yalnız "uygun" olanlar toplu onaylanabilir.
 // st: ok | high (fark yüksek) | amb (iki aday birbirine çok yakın, belirsiz) | dup (aynı koda düşüyor)
 function saleSuggest(){const out={},miss=usedIn(0,0,grid.rows-1,grid.cols-1).filter(j=>!dbOf(j));if(!DB)return out;
@@ -2407,11 +2477,12 @@ function saleSuggest(){const out={},miss=usedIn(0,0,grid.rows-1,grid.cols-1).fil
   const cnt={};for(const j of miss)if(out[j])cnt[out[j].code]=(cnt[out[j].code]||0)+1;
   for(const j of miss)if(out[j]&&out[j].st==='ok'){const c=out[j].code;if(cnt[c]>1||real.has(c)||Object.entries(saleSel).some(([k,v])=>+k!==j&&v===c))out[j].st='dup'}
   return out}
-function saleApprove(){if(!grid||!DB)return 0;const sg=saleSuggest();let n=0;for(const j of Object.keys(sg)){if(!saleSel[j]&&sg[j].st==='ok'){saleSel[j]=sg[j].code;n++}}saleCodesUI();return n}
+function saleApprove(){if(!grid||!DB)return 0;const sg=saleSuggest();let n=0;for(const j of Object.keys(sg)){if(!saleSel[j]&&sg[j].st==='ok'){saleSel[j]=sg[j].code;delete saleVer[j];n++}}saleCodesUI();return n}
 function saleCodesUI(){const box=$('saleCodes'),warn=$('saleWarn');if(!grid){box.innerHTML='';warn.textContent='';return}
-  const base=grid.pal.map(hex).join()+'|'+(grid.db||[]).join();if(base!==saleSig){saleSig=base;saleSel={}}
+  const base=grid.pal.map(hex).join()+'|'+(grid.db||[]).join();if(base!==saleSig){saleSig=base;saleSel={};saleVer={}}
   const miss=usedIn(0,0,grid.rows-1,grid.cols-1).filter(j=>!dbOf(j)),left=miss.filter(j=>!saleSel[j]);
-  warn.textContent=left.length?sT('readyNo').replace('{n}',left.length):sT('readyOk');warn.style.color=left.length?'#b00020':'#2e7d32';
+  const unv=miss.filter(j=>saleSel[j]&&saleRisk(j,saleSel[j])&&saleVer[j]!==saleSel[j]);
+  warn.textContent=left.length?sT('readyNo').replace('{n}',left.length):unv.length?sT('readyVer').replace('{n}',unv.length):sT('readyOk');warn.style.color=(left.length||unv.length)?'#b00020':'#2e7d32';
   if(!miss.length){box.innerHTML='';return}
   if(!DB){loadDB().then(()=>saleCodesUI()).catch(()=>{});return}
   if(document.activeElement&&document.activeElement.tagName==='SELECT'&&box.contains(document.activeElement))return;
@@ -2420,17 +2491,27 @@ function saleCodesUI(){const box=$('saleCodes'),warn=$('saleWarn');if(!grid){box
    miss.map(j=>{const g=sg[j],ch=saleSel[j],cx=ch&&DB.find(x=>x.code===ch);
     return `<div class="row" data-j="${j}" style="align-items:center;gap:6px;flex-wrap:wrap">${symIcon(j,1.25)} ${swatchSvg(hex(grid.pal[j]))} <b>${j+1}</b>`+
      (g?` → ${swatchSvg(hex(g.rgb))} <span>${g.code} · ΔE ${g.d.toFixed(1)}</span> <small class="muted">${ch?'✓ '+sT('sugSel')+' '+ch:sT(stT[g.st])}</small>`:'')+
+     (ch&&saleRisk(j,ch)?` <label class="muted"><input type="checkbox" data-ver="${j}"${saleVer[j]===ch?' checked':''}> ${sT('verL')} (${sT(stT[saleRisk(j,ch)==='dup'?'dup':saleRisk(j,ch)==='amb'?'amb':'high'])})</label>`:'')+
      ` <select data-j="${j}"><option value="">${sT('none')}</option>${nearDB(grid.pal[j],6).map(([d,x])=>`<option value="${x.code}"${ch===x.code?' selected':''}>${x.code} · ΔE ${d.toFixed(1)}</option>`).join('')}</select></div>`}).join('')}
 $('saleCodes').onclick=e=>{if(e.target.closest('#saleOk'))saleApprove()};
-$('saleCodes').onchange=e=>{const s=e.target.closest('select');if(!s)return;const j=+s.dataset.j;if(s.value)saleSel[j]=s.value;else delete saleSel[j];saleCodesUI()};
-function saleUI(){const t=k=>sT(k);$('saleSum').textContent=t('sum');$('saleNameL').textContent=t('nameL');$('salePhotoL').textContent=t('photoL');$('saleGo').textContent=t('go');$('saleNote').textContent=t('note');$('saleBwL').textContent=t('bwOpt');saleCodesUI();
-  if(grid&&document.activeElement!==$('saleName')&&!$('saleName').dataset.touched)$('saleName').value=curName||''}
-$('saleName').oninput=()=>$('saleName').dataset.touched='1';
+$('saleCodes').onchange=e=>{const v=e.target.closest('[data-ver]');if(v){const j=+v.dataset.ver;if(v.checked&&saleSel[j])saleVer[j]=saleSel[j];else delete saleVer[j];saleCodesUI();return}
+  const s=e.target.closest('select');if(!s)return;const j=+s.dataset.j;delete saleVer[j];if(s.value)saleSel[j]=s.value;else delete saleSel[j];saleCodesUI()};
+function saleUI(){const t=k=>sT(k);$('saleSum').textContent=t('sum');$('saleNameL').textContent=t('nameL');$('salePhotoL').textContent=t('photoL');$('saleGo').textContent=t('go');$('saleNote').textContent=t('note');$('saleBwL').textContent=t('bwOpt');$('saleRowsL').textContent=t('rowsOpt');saleCodesUI();
+  saleNameSync();try{pdfWarn()}catch(e){}}
+// Ürün adı projeye bağlıdır (proje kimliği); başka projeye geçince eski adın taşınmaması için oturum haritası + proje kaydı.
+var saleNameBy={},saleShownKey=null;
+function saleNameSync(){if(!grid)return;const key=curId||'',nb=$('saleName');
+  if(key&&saleShownKey===''&&saleNameBy['_']!==undefined&&saleNameBy[key]===undefined){saleNameBy[key]=saleNameBy['_'];delete saleNameBy['_']}
+  if(key!==saleShownKey){saleShownKey=key;nb.value=saleNameGet(key)}
+  else if(document.activeElement!==nb&&saleNameBy[key||'_']===undefined)nb.value=curName||''}
+function saleNameGet(key){const m=saleNameBy[key||'_'];if(m!==undefined)return m;const p=key&&loadProjects().find(x=>x.id===key);if(p&&p.saleName!==undefined){saleNameBy[key]=p.saleName;return p.saleName}return curName||''}
+function saleNameSet(v){const key=curId||'';saleNameBy[key||'_']=v;if(key){const a=loadProjects(),p=a.find(x=>x.id===key);if(p&&p.saleName!==v){p.saleName=v;storeProjects(a)}}}
+$('saleName').oninput=()=>saleNameSet($('saleName').value);
 $('salePhoto').onchange=async e=>{const f=e.target.files[0];salePhotoC=null;if(!f)return;
   try{let bm;try{bm=await createImageBitmap(f,{imageOrientation:'from-image'})}catch(e0){bm=await createImageBitmap(f)}const k=Math.min(1,1000/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);salePhotoC=c}
   catch(err){console.error(err);alert('Foto: '+err.message)}};
-async function makeSalePDF(onProg){if(!grid)return null;const keep={paper:pdfO.paper,col:pdfO.col};
-  try{pdfO.paper='A4';pdfO.col='color';const nm=($('saleName').value||curName||'Atelier Yasmin').trim().slice(0,60)||'Atelier Yasmin';saleOv={...saleSel};return await makePDFfile(onProg,{name:nm,photo:salePhotoC,bw:$('saleBw').checked})}
+async function makeSalePDF(onProg){if(!grid)return null;saleNameSync();const keep={paper:pdfO.paper,col:pdfO.col};
+  try{pdfO.paper='A4';pdfO.col='color';const nm=($('saleName').value||curName||'Atelier Yasmin').trim().slice(0,60)||'Atelier Yasmin';saleOv={...saleSel};return await makePDFfile(onProg,{name:nm,photo:salePhotoC,bw:$('saleBw').checked,rows:$('saleRows').checked})}
   finally{saleOv=null;pdfO.paper=keep.paper;pdfO.col=keep.col}}
 $('saleGo').onclick=async()=>{const bt=$('saleGo');bt.disabled=true;bt.textContent=T('pdfWait');
   try{const r=await makeSalePDF((i,n)=>{bt.textContent=T('pdfProg',i,n)});if(r)shareBlob(r.blob,r.name).catch(()=>{})}
@@ -2596,11 +2677,134 @@ function renderHome(a=loadProjects()){$('fpD').textContent=['st1','st2','st3'].m
   $('recent').hidden=$('recentHead').hidden=!a.length;
   {const bt=+localStorage.getItem('miyuki-bk-t')||0,d=Math.floor((Date.now()-bt)/864e5);$('bkNag').hidden=a.length<3||(bt&&d<14);$('bkNagT').textContent=bt?T('bkAgo',d):T('bkNever')}
   $('qProj').textContent=T('qProj',a.length);$('qStock').textContent=T('qStock',Object.keys(stock.items).length);$('qAsst').textContent=T('qAsst');$('qCat').textContent=T('qCat',DB?DB.length:1192);
-  if(renderHome.l!==L){renderHome.l=L;$('presets').innerHTML=PRESETS.map(([s,j,k],i)=>`<button class="pre" data-i="${i}"><canvas width="160" height="110"></canvas><b>${T(k)}</b><small>${jtName(j)}</small></button>`).join('');
-    $('presets').querySelectorAll('canvas').forEach((c,i)=>miniPat(c,PRESETS[i]))}}
+  newHome(a)}
 $('recent').onclick=e=>{const b=e.target.closest('[data-open]');if(b)openProject(b.dataset.open)};
-$('presets').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const[s,j,,f]=PRESETS[+b.dataset.i];$('jtype').value=j;$('jtype').onchange();$('shape').value=s;$('shape').onchange();
-  if(s==='text'){$('blankForm').hidden=false;$('blankForm').scrollIntoView({behavior:'smooth',block:'center'});$('shapeTxt').focus();return}presetFill=f;try{$('blankGo').click()}finally{presetFill=-1}const w=$('wrap');w.scrollTop=(w.scrollHeight-w.clientHeight)/2};// uzun takıda şekil ortada: görünsün
+
+// ===== v48: özgün hazır desenler, tüm tasarımlar, ana sayfa, Kaydet, dört boy karşılaştırma, örgü modu, PDF düğmeleri =====
+// Bu bölümün metinleri tr/en'dir (diğer diller İngilizceye düşer). Çekirdek desen/çizim kodu değişmedi.
+const NT={tr:{saveB:'Kaydet',saved:'Kaydedildi',cont:'Kaldığım yerden devam et',contD:'Son proje',fromPhoto:'Fotoğraftan desen oluştur',pickDes:'Hazır desen seç',allDes:'Tüm tasarımlar',fAcc:'Aksesuar',fTech:'Teknik',fLvl:'Zorluk',all:'Hepsi',lv1:'Kolay',lv2:'Orta',lv3:'Zor',copyOpen:'Kopyala ve Stüdyo’da aç',nCol:n=>n+' renk',noRes:'Bu süzgeçle tasarım yok.',own:'Özgün tasarım · fiziksel olarak örülmedi, satışa hazır değil',
+  aEar:'Küpe',aPen:'Kolye ucu',aBra:'Bileklik',aBook:'Kitap ayracı',aTas:'Püskül',aAny:'Diğer',
+  cmpB:'Dört boyu karşılaştır',cmpWait:'Hesaplanıyor…',cmpPick:'Bu boyu seç',cmpNoStock:'stok girilmemiş',cmpMiss:n=>n+' renkte stok eksik (yaklaşık kod eşlemesi)',cmpOk:'stok yeterli (yaklaşık kod eşlemesi)',cmpSmall:'Küçük yazı: bu boyda harfler okunaksız olabilir.',cmpTip:'Dört boy aynı üretim algoritmasıyla ve aynı sabit boncuk ölçüsüyle hesaplanır.',cmpName:{30:'Küçük',50:'Orta',70:'Büyük',100:'Çok büyük'},
+  asGo:'Sıraya git',asGoL:'Sıra no',asDirUnv:'Başlangıç yönü bu teknik için uygulamada fiziksel olarak doğrulanmadı; yalnız sıra numarasına göre ilerle.',asColors:'Bu sıradaki renkler',
+  pdfSelf:'Kendim öreceğim',pdfSelfD:'Sade, az mürekkepli çalışma şeması',pdfSale:'Satış için',pdfSaleD:'Kapak + tek sayfa tam desen + detay',wMiss:n=>n+' renkte Miyuki kodu yok',wUnv:n=>n+' kod gerçek boncukla karşılaştırılmadı',wPcs:n=>'desen '+n+' ayrı parça',wFix:'Ayarı aç',wNote:'Bu uyarılar varken satış PDF’si TASLAK çıkar.',pdfH:'PDF',
+  d:{cat:'Kedi ve kitap ayracı',daisy:'Papatya püskül küpe',moth:'Gece kelebeği',paw:'Pati izi bileklik',geo:'Altın geometri bileklik',name:'İsimli bileklik'},
+  dd:{cat:'Tek parça kedi, altında kitap ayracı. Yazısız, düzenlenebilir.',daisy:'Papatyalı küpe, altta püskül.',moth:'Simetrik gece kelebeği, küpe ya da kolye ucu.',paw:'Tekrarlayan pati izleri, loom bileklik.',geo:'Altın elmas dizisi, peyote bileklik.',name:'Harfleri düzenleyebileceğin isimli bileklik.'},
+  def:{heart:'Kalp',star:'Yıldız',text:'İsimli bileklik (yazı)',circle:'Daire'}},
+ en:{saveB:'Save',saved:'Saved',cont:'Continue where I left off',contD:'Latest project',fromPhoto:'Make a pattern from a photo',pickDes:'Pick a ready design',allDes:'All designs',fAcc:'Accessory',fTech:'Technique',fLvl:'Difficulty',all:'All',lv1:'Easy',lv2:'Medium',lv3:'Hard',copyOpen:'Copy and open in Studio',nCol:n=>n+' colours',noRes:'No design matches this filter.',own:'Original design · not physically woven, not ready for sale',
+  aEar:'Earring',aPen:'Pendant',aBra:'Bracelet',aBook:'Bookmark',aTas:'Tassel',aAny:'Other',
+  cmpB:'Compare four sizes',cmpWait:'Calculating…',cmpPick:'Choose this size',cmpNoStock:'no stock entered',cmpMiss:n=>'stock missing for '+n+' colours (approximate code match)',cmpOk:'stock sufficient (approximate code match)',cmpSmall:'Small text: letters may be hard to read at this size.',cmpTip:'All four sizes use the same conversion algorithm and the same fixed bead size.',cmpName:{30:'Small',50:'Medium',70:'Large',100:'Extra large'},
+  asGo:'Go to row',asGoL:'Row no.',asDirUnv:'The starting direction is not physically verified for this technique in the app; follow the row numbers only.',asColors:'Colours in this row',
+  pdfSelf:'I will weave it myself',pdfSelfD:'Plain, low-ink working chart',pdfSale:'For sale',pdfSaleD:'Cover + one-page full pattern + detail',wMiss:n=>n+' colours have no Miyuki code',wUnv:n=>n+' codes not compared with a real bead',wPcs:n=>'pattern has '+n+' separate pieces',wFix:'Open setting',wNote:'With these warnings the sales PDF is stamped DRAFT.',pdfH:'PDF',
+  d:{cat:'Cat and bookmark',daisy:'Daisy tassel earring',moth:'Night moth',paw:'Paw print bracelet',geo:'Golden geometry bracelet',name:'Name bracelet'},
+  dd:{cat:'One-piece cat with a bookmark below. No text, editable.',daisy:'Daisy earring with a tassel.',moth:'Symmetric night moth, earring or pendant.',paw:'Repeating paw prints, loom bracelet.',geo:'Golden diamond chain, peyote bracelet.',name:'Bracelet with letters you can edit.'},
+  def:{heart:'Heart',star:'Star',text:'Name bracelet (text)',circle:'Circle'}}};
+const tn=(k,...a)=>{const v=(NT[L]||NT.en)[k]??NT.en[k];return typeof v==='function'?v(...a):v};
+function dzNew(C,R){const c=new Int16Array(C*R).fill(-1);
+  const P=(r,q,v)=>{r=Math.round(r);q=Math.round(q);if(r>=0&&q>=0&&r<R&&q<C)c[r*C+q]=v};
+  const ell=(cy,cx,ry,rx,v)=>{for(let r=0;r<R;r++)for(let q=0;q<C;q++)if(((r-cy)/ry)**2+((q-cx)/rx)**2<=1)c[r*C+q]=v};
+  const rect=(r0,q0,r1,q1,v)=>{for(let r=r0;r<=r1;r++)for(let q=q0;q<=q1;q++)P(r,q,v)};
+  const poly=(pts,v)=>{for(let r=0;r<R;r++)for(let q=0;q<C;q++){let ins=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const[ri,qi]=pts[i],[rj,qj]=pts[j];if((ri>r)!==(rj>r)&&q<(qj-qi)*(r-ri)/(rj-ri)+qi)ins=!ins}if(ins)c[r*C+q]=v}};
+  const brush=(pts,rad,v)=>{for(let i=0;i<pts.length-1;i++){const[a,b]=pts[i],[a2,b2]=pts[i+1],n=Math.ceil(Math.hypot(a2-a,b2-b)*2)+1;for(let k=0;k<=n;k++){const t=k/n;ell(a+(a2-a)*t,b+(b2-b)*t,rad,rad,v)}}};
+  const mirror=()=>{for(let r=0;r<R;r++)for(let q=0;q<C/2;q++){const m=c[r*C+q];if(m>=0)c[r*C+(C-1-q)]=m}};
+  const outline=v=>{const o=c.slice();for(let r=0;r<R;r++)for(let q=0;q<C;q++){if(c[r*C+q]<0)continue;if([[r-1,q],[r+1,q],[r,q-1],[r,q+1]].some(([y,x])=>y<0||x<0||y>=R||x>=C||c[y*C+x]<0))o[r*C+q]=v}c.set(o)};
+  return{c,P,ell,rect,poly,brush,mirror,outline,C,R}}
+// Her desen: sabit boncuk ölçüsü, her hücre tek renk; renkler gerçek Delica kataloğuna en yakın koda oturtulur (kod ile renk aynı boncuk).
+const DZ=[
+ {id:'ay-kedi-ayrac-v1',cols:56,key:'cat',acc:'bookmark',jt:'custom',stitch:'brick',lvl:3,feat:1,hex:['#232328','#f2e4cc','#e59aa6','#e2b13c','#2e8088'],
+  build(){const d=dzNew(56,72);d.rect(44,22,71,33,4);d.poly([[65,27.5],[72.5,21],[72.5,34]],-1);d.rect(52,22,53,33,3);
+   d.ell(34,27.5,12.5,17,0);d.brush([[40,42],[34,49],[26,51],[19,49]],2.2,0);d.ell(19,27.5,11,15.5,0);
+   d.poly([[10,14],[1,14.5],[10,25]],0);d.poly([[10,41],[1,40.5],[10,30]],0);d.poly([[9,16.5],[4,16.5],[9,22]],2);d.poly([[9,38.5],[4,38.5],[9,33]],2);
+   d.ell(23,27.5,5,8,1);d.ell(37,27.5,7,6,1);d.ell(44,21,2.5,3.5,1);d.ell(44,34,2.5,3.5,1);
+   d.ell(17,21,2,3,3);d.ell(17,34,2,3,3);for(const q of[21,34])for(let r=16;r<=18;r++)d.P(r,q,0);d.P(21,27,2);d.P(21,28,2);d.P(23,26,0);d.P(23,29,0);return d.c}},
+ {id:'ay-papatya-kupe-v1',cols:17,key:'daisy',acc:'earring',jt:'earring',stitch:'brick',lvl:2,feat:1,hex:['#f7f3ea','#f2c230','#4b8b50','#c9a24a'],
+  build(){const d=dzNew(17,36);for(let k=0;k<8;k++){const a=k*Math.PI/4;d.ell(8.5+5.3*Math.sin(a),8+5.3*Math.cos(a),2.2,2.2,0)}d.ell(8.5,8,3.4,3.4,1);
+   d.rect(15,7,27,8,2);d.ell(21,11.5,1.8,2.6,2);d.ell(23.5,4.5,1.8,2.6,2);d.poly([[26,6],[26,10],[35.5,11],[35.5,5]],3);d.rect(26,7,27,8,2);return d.c}},
+ {id:'ay-gece-kelebegi-v1',cols:31,key:'moth',acc:'earring',jt:'earring',stitch:'brick',lvl:2,feat:0,hex:['#1d1b34','#3558b8','#7a4fb0','#e8c15a','#9fd6f2'],
+  build(){const d=dzNew(31,30);d.ell(9,8.5,8,7.5,1);d.ell(20.5,10,6.5,6,2);d.outline(0);d.ell(8,8,1.6,1.6,3);d.ell(20,9.5,1.8,1.8,4);d.ell(14,11,1,1,4);d.mirror();
+   d.rect(6,14,27,16,0);d.ell(5,15,2.2,2.2,0);for(const[r,q]of[[3,13],[2,13],[1,12],[0,12]]){d.P(r,q,0);d.P(r,30-q,0)}return d.c}},
+ {id:'ay-pati-izi-v1',cols:15,key:'paw',acc:'bracelet',jt:'bracelet',stitch:'loom',lvl:1,feat:1,hex:['#4b2f55','#f4c9d2','#d4a853'],
+  build(){const C=15,R=120,d=dzNew(C,R);d.rect(0,0,R-1,C-1,0);d.rect(0,0,R-1,0,2);d.rect(0,C-1,R-1,C-1,2);
+   for(let k=0;k<6;k++){const r=14+20*k,q=k%2?9:6;d.ell(r+1.6,q,3,3.6,1);d.ell(r-3.4,q-4.4,1.5,1.5,1);d.ell(r-5,q-1.5,1.5,1.5,1);d.ell(r-5,q+1.5,1.5,1.5,1);d.ell(r-3.4,q+4.4,1.5,1.5,1)}return d.c}},
+ {id:'ay-altin-geometri-v1',cols:96,key:'geo',acc:'bracelet',jt:'bracelet',stitch:'peyote',lvl:2,feat:1,hex:['#15141a','#d4a853','#f1e6c8','#1f6068'],
+  build(){const C=96,R=13,d=dzNew(C,R);d.rect(0,0,R-1,C-1,0);for(let q=0;q<C;q++){const k=q%12;for(let r=0;r<R;r++){const dd=Math.abs(r-6)+Math.abs(k-5.5);if(dd<=5.5)d.P(r,q,dd>4?1:dd>2?2:3)}d.P(0,q,1);d.P(R-1,q,1)}return d.c}},
+ {id:'ay-isimli-bileklik-v1',cols:13,key:'name',acc:'bracelet',jt:'bracelet',stitch:'loom',lvl:1,feat:0,hex:['#1f2a44','#d4a853'],
+  build(){const C=13,R=131,m=shapeCells('text',C,R,'loom','MAYA',1);return Int16Array.from(m,v=>v<0?0:1)}}];
+const OLDD=[['heart','pendant',2,'pHeart'],['star','earring',3,'pStar'],['text','bracelet',-1,'pName'],['circle','tassel',4,'pCircle']];
+const ACCS=['earring','pendant','bracelet','bookmark','tassel'],ACCN={earring:'aEar',pendant:'aPen',bracelet:'aBra',bookmark:'aBook',tassel:'aTas'};
+const LVN=['','lv1','lv2','lv3'];
+let dzMap=null;async function dzPal(d){await loadDB().catch(()=>null);return d.hex.map(h=>{const rgb=unhex(h),n=DB&&DB.length?nearDB(rgb,1)[0][1]:null;return n?{rgb:n.rgb.slice(),code:n.code}:{rgb,code:''}})}
+async function dzGrid(d){const pal=await dzPal(d),cells=d.build();return{jt:d.jt,cols:dzDims(d).cols,rows:dzDims(d).rows,stitch:d.stitch,cells,pal:pal.map(p=>p.rgb),db:pal.map(p=>p.code),lock:[],bd:[],done:[],cur:0,sk:0,notes:'',tpl:d.id}}
+const dzDimsC={};function dzDims(d){if(!dzDimsC[d.id]){const c=d.build();dzDimsC[d.id]={cols:d.cols,rows:c.length/d.cols,cells:c}}return dzDimsC[d.id]}
+// Kart önizlemesi: gerçek boncuk görünümü (açık zeminli plaka, koyu halka; koyu temada da siyah boncuk görünür)
+function dzDraw(cv,cells,cols,rows,stitch,rgb){const x=cv.getContext('2d'),b=BEAD[stitch],tr=rows*b.h>cols*b.w*2.2,W=tr?rows*b.h:(cols+.5)*b.w,H=tr?(cols+.5)*b.w:(rows+(stitch==='peyote'?.5:0))*b.h,k=Math.min(cv.width/W,cv.height/H)*.92,ox=(cv.width-W*k)/2,oy=(cv.height-H*k)/2;
+  x.fillStyle='#efe7d8';x.fillRect(0,0,cv.width,cv.height);
+  for(let i=0;i<cells.length;i++){const p=cells[i];if(p<0)continue;const r=Math.floor(i/cols),q=i%cols,u=(q+.5+(stitch==='brick'&&r%2?.5:0))*b.w*k,v=(r+.5+(stitch==='peyote'&&q%2?.5:0))*b.h*k,cx=tr?ox+v:ox+u,cy=tr?oy+H*k-u:oy+v,rx=(tr?b.h:b.w)*k*.46,ry=(tr?b.w:b.h)*k*.46;
+    x.fillStyle='rgb('+rgb[p].join()+')';x.beginPath();x.ellipse(cx,cy,rx,ry,0,0,7);x.fill();x.lineWidth=Math.max(.4,k*.12);x.strokeStyle='rgba(0,0,0,.45)';x.stroke()}}
+function dzList(){const o=[];for(const d of DZ){const m=dzDims(d);o.push({id:d.id,own:1,key:d.key,name:tn('d')[d.key],acc:d.acc,stitch:d.stitch,lvl:d.lvl,feat:d.feat,cols:m.cols,rows:m.rows,cells:m.cells,rgb:d.hex.map(unhex),n:d.hex.length})}
+  OLDD.forEach(([s,jt,f,k],i)=>{const[cols,rows]=jtDims(jt,'brick'),cells=shapeCells(s,cols,rows,'brick','Ada',f),acc=jt==='tassel'?'tassel':jt;o.push({id:'old'+i,own:0,old:i,name:T(k),acc,stitch:'brick',lvl:1,feat:0,cols,rows,cells,rgb:DEFPAL,n:new Set(Array.from(cells).filter(v=>v>=0)).size})});return o}
+function dzCard(d){const fs=finSize({cols:d.cols,rows:d.rows,stitch:d.stitch},{}),tech=stName(d.stitch);
+  return`<button class="pre dz" data-d="${d.id}" aria-label="${esc(d.name)}"><canvas width="240" height="150"></canvas><b>${esc(d.name)}</b><small>${tech} · ${fs.W.toFixed(1)} × ${fs.H.toFixed(1)} cm · ${tn('nCol',d.n)}</small><small>${tn(ACCN[d.acc]||'aAny')} · ${tn(LVN[d.lvl])}</small></button>`}
+function dzPaint(box,list){box.querySelectorAll('.dz').forEach(b=>{const d=list.find(x=>x.id===b.dataset.d);if(d)dzDraw(b.querySelector('canvas'),d.cells,d.cols,d.rows,d.stitch,d.rgb)})}
+function dzRender(){const all=dzList(),feat=all.filter(d=>d.feat).slice(0,4);$('presets').innerHTML=feat.map(dzCard).join('');dzPaint($('presets'),feat);
+  const fa=$('fAcc').value,ft=$('fTech').value,fl=$('fLvl').value,sh=all.filter(d=>(!fa||d.acc===fa)&&(!ft||d.stitch===ft)&&(!fl||String(d.lvl)===fl));
+  $('desGrid').innerHTML=sh.length?sh.map(dzCard).join(''):'<p class="muted">'+tn('noRes')+'</p>';dzPaint($('desGrid'),sh);$('allDesBtn').textContent=tn('allDes')+' ('+all.length+')'}
+function dzFilters(){const keep=['fAcc','fTech','fLvl'].map(i=>$(i).value),op=(v,t)=>`<option value="${v}">${t}</option>`;
+  $('fAcc').innerHTML=op('',tn('fAcc')+': '+tn('all'))+ACCS.map(a=>op(a,tn(ACCN[a]))).join('');$('fTech').innerHTML=op('',tn('fTech')+': '+tn('all'))+STITCHES.map(s=>op(s,stName(s))).join('');$('fLvl').innerHTML=op('',tn('fLvl')+': '+tn('all'))+[1,2,3].map(l=>op(l,tn(LVN[l]))).join('');
+  ['fAcc','fTech','fLvl'].forEach((i,k)=>$(i).value=keep[k]||'')}
+// Tek dokunuşla kopya: her açılış yeni bir proje (curId boş) ve yeni bir grid; başka projeye bilgi sızmaz
+async function dzOpen(id){const o=dzList().find(x=>x.id===id);if(!o)return;
+  if(!o.own){presetFill=OLDD[o.old][2];$('jtype').value=OLDD[o.old][1];$('jtype').onchange();$('shape').value=OLDD[o.old][0];$('shape').onchange();
+    if(OLDD[o.old][0]==='text'){presetFill=-1;$('blankForm').hidden=false;$('blankForm').scrollIntoView({behavior:'smooth',block:'center'});$('shapeTxt').focus();return}
+    try{$('blankGo').click()}finally{presetFill=-1}return}
+  const d=DZ.find(x=>x.id===id),g=await dzGrid(d);
+  img=null;src=null;full=null;mask=null;faces=null;curId=null;curName=tn('d')[d.key];delete saleNameBy['_'];saleShownKey=null;hist=[];fut=[];selR=null;$('undo').disabled=true;$('redo').disabled=true;st.stitch=d.stitch;asOpen=false;
+  grid=g;sel=0;$('cutCard').hidden=true;$('setCard').hidden=true;$('app').hidden=false;$('out').hidden=true;$('outHint').hidden=true;$('blankForm').hidden=true;
+  v3.model=JT[grid.jt].m;go('studio');setTool('tap');fitZoom();renderAll();autosave()}
+$('presets').onclick=$('desGrid').onclick=e=>{const b=e.target.closest('[data-d]');if(b)dzOpen(b.dataset.d)};
+$('allDesBtn').onclick=()=>{const bx=$('allDes');bx.hidden=!bx.hidden;if(!bx.hidden)dzRender()};
+['fAcc','fTech','fLvl'].forEach(i=>$(i).onchange=dzRender);
+$('pickDes').onclick=()=>$('presets').scrollIntoView({behavior:'smooth',block:'center'});
+// Ana sayfa: kaldığım yerden devam et (son projenin gerçek küçük resmi); proje yoksa kart hiç görünmez
+function newHome(a){try{dzFilters();dzRender();$('pickDes').textContent=tn('pickDes');$('contBtn').textContent=tn('cont');
+  const p=a&&a[0];$('contCard').hidden=!p;if(p){const pr=progOf(p);$('contImg').src=p.thumb;$('contName').textContent=p.name||T('untitled');$('contInfo').textContent=tn('contD')+' · '+p.cols+' × '+p.rows+' · %'+pr.p;$('contBtn').dataset.open=p.id}
+  $('saveBtn').textContent=tn('saveB');$('cmpBtn').textContent=tn('cmpB');$('asGo').textContent=tn('asGo');document.querySelector('label[for=asGoN]').textContent=tn('asGoL');pdfWarn()}catch(e){console.error(e)}}
+$('contBtn').onclick=e=>{if(e.currentTarget.dataset.open)openProject(e.currentTarget.dataset.open)};
+// Stüdyo Kaydet: yalnız açık projeyi yazar (curId); desen, renk, ölçü ve örgü ilerlemesi proje kaydındadır
+$('saveBtn').onclick=async()=>{if(!grid)return;clearTimeout(saveT);const r=saveProj();let ok=false;try{ok=r?await r:false}catch(e){ok=false}toast(ok===false?T('saveFull'):tn('saved'))};
+
+// --- dört boy karşılaştırma: aynı build() ve aynı sabit boncuk ölçüsü; kayıt kapalı, sonuç önbellekli ---
+var cmpBusy=false,cmpCache=null;
+const cmpKey=()=>JSON.stringify([src&&src.width,src&&src.height,st.stitch,st.k,st.bg,st.duo,st.face,st.outline,st.text,st.textOwn,st.textArea,st.keep,srcBox]);
+async function sizeCompare(){if(!src||!grid||cmpBusy)return null;const key=cmpKey();if(cmpCache&&cmpCache.key===key)return cmpCache.data;await loadDB().catch(()=>null);
+  cmpBusy=true;const sv={grid,hist,fut,selR,sel,cols:st.cols,ti:window.__textInfo,pend:savePend},out=[];
+  try{for(const v of[30,50,70,100]){st.cols=v;build();const fs=finSize(grid,calib),cd=calcData(grid,calib);let stk,miss=0;
+      if(!Object.keys(stock.items).length||!DB)stk='none';else{for(const x of cd.cols){const c=nearDB(grid.pal[x.j],1)[0][1].code;if(avail(c,curId)<x.kw)miss++}stk=miss?'miss':'ok'}
+      out.push({v,cols:grid.cols,rows:grid.rows,W:fs.W.toFixed(1),H:fs.H.toFixed(1),n:grid.pal.length,stk,miss,small:!!(st.text&&st.textArea&&v<=50),thumb:thumb().toDataURL()})}}
+  finally{st.cols=sv.cols;grid=sv.grid;hist=sv.hist;fut=sv.fut;selR=sv.selR;sel=sv.sel;window.__textInfo=sv.ti;cmpBusy=false;clearTimeout(saveT);savePend=false;$('undo').disabled=!hist.length;$('redo').disabled=!fut.length;fitZoom();renderAll();if(sv.pend)autosave()}
+  cmpCache={key,data:out};return out}
+function cmpHtml(d){const stt=d.stk==='none'?tn('cmpNoStock'):d.stk==='miss'?tn('cmpMiss',d.miss):tn('cmpOk');
+  return`<button class="cmpc" data-v="${d.v}" aria-pressed="${d.v===st.cols}"><img src="${d.thumb}" alt=""><b>${tn('cmpName')[d.v]}</b><small>${d.W} × ${d.H} cm</small><small>${d.cols} × ${d.rows} · ${tn('nCol',d.n)}</small><small>${stt}</small>${d.small?`<small class="cmpw">${tn('cmpSmall')}</small>`:''}<span class="cmpgo">${tn('cmpPick')}</span></button>`}
+$('cmpBtn').onclick=async()=>{const bx=$('cmpBox'),bt=$('cmpBtn');if(!bx.hidden){bx.hidden=true;return}bt.disabled=true;bt.textContent=tn('cmpWait');await new Promise(r=>setTimeout(r,30));
+  try{const d=await sizeCompare();if(d){bx.innerHTML=`<p class="muted">${tn('cmpTip')}</p><div class="cmprow">${d.map(cmpHtml).join('')}</div>`;bx.hidden=false}}finally{bt.disabled=false;bt.textContent=tn('cmpB')}};
+$('cmpBox').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const t=$('size').querySelector(`[data-v="${b.dataset.v}"]`);$('cmpBox').hidden=true;if(t)t.click()};
+// --- örgü modu: sıraya git, sıradaki renk adetleri, doğrulanmamış yönü uydurma ---
+$('asGo').onclick=()=>{if(!grid)return;const n=grid.stitch!=='peyote'?grid.rows:grid.cols,v=Math.round(+$('asGoN').value);if(!v)return;grid.cur=Math.max(0,Math.min(n-1,v-1));asSave();asScroll()};
+function asExtra(){if(!grid)return;const br=grid.stitch!=='peyote',n=br?grid.rows:grid.cols;$('asGoN').max=n;$('asGoN').value=(grid.cur||0)+1;
+  const cnt={};lineCells(grid.cur).forEach(i=>{const p=grid.cells[i];cnt[p]=(cnt[p]||0)+1});
+  $('asCols').textContent=tn('asColors')+': '+Object.entries(cnt).map(([p,k])=>`${dbOf(+p)||'#'+(+p+1)} ×${k}`).join(' · ');
+  $('asDirT').hidden=grid.stitch==='square';$('asDirT').textContent=tn('asDirUnv')}
+// --- PDF: iki anlaşılır düğme + görünür uyarı ---
+function saleIssues(){if(!grid)return{m:0,u:0,p:0};const used=usedIn(0,0,grid.rows-1,grid.cols-1);
+  return{m:used.filter(j=>!dbOf(j)&&!saleSel[j]).length,u:used.filter(j=>!(grid.db||[])[j]&&saleSel[j]&&saleRisk(j,saleSel[j])&&saleVer[j]!==saleSel[j]).length,p:pieceInfo(grid).n}}
+function pdfWarn(){const el=$('pdfWarn');if(!el)return;$('pdfSelfT').textContent=tn('pdfSelf');$('pdfSelfD').textContent=tn('pdfSelfD');$('pdfSaleT').textContent=tn('pdfSale');$('pdfSaleD').textContent=tn('pdfSaleD');
+  if(!grid){el.hidden=true;return}const s=saleIssues(),a=[];if(s.m)a.push(tn('wMiss',s.m));if(s.u)a.push(tn('wUnv',s.u));if(s.p>1)a.push(tn('wPcs',s.p));
+  el.hidden=!a.length;$('pdfWarnT').textContent=a.join(' · ')+'. '+tn('wNote');$('pdfWarnB').textContent=tn('wFix')}
+$('pdfWarnB').onclick=()=>{const b=$('saleBox');b.open=true;b.scrollIntoView({behavior:'smooth',block:'center'})};
+$('pdfSelf').onclick=async()=>{const bt=$('pdfSelf'),k={col:pdfO.col,sym:$('pdfSym').checked};bt.disabled=true;$('pdfSelfT').textContent=T('pdfWait');
+  try{pdfO.col='bw';$('pdfSym').checked=true;pdfReadyF=await makePDFfile((i,n)=>{$('pdfSelfT').textContent=T('pdfProg',i,n)});if(pdfReadyF){$('pdfShare').hidden=false;shareBlob(pdfReadyF.blob,pdfReadyF.name).catch(()=>{})}}
+  catch(e){console.error(e);alert('PDF: '+e.message)}finally{pdfO.col=k.col;$('pdfSym').checked=k.sym;bt.disabled=false;pdfWarn()}};
+$('pdfSale').onclick=()=>{if(pdfWarn(),saleIssues().m+saleIssues().u+(saleIssues().p>1?1:0))$('saleBox').open=true;$('saleGo').click()};
+
 {const ap=v=>{if(v)document.documentElement.dataset.theme=v;else delete document.documentElement.dataset.theme;document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()};
  let v='';try{v=localStorage.getItem('theme')||''}catch(e){}$('theme').value=v;ap(v);$('theme').onchange=e=>{try{localStorage.setItem('theme',e.target.value)}catch(_){}ap(e.target.value)}}
 initLang();renderProjects();fillJt($('jtype'),'bracelet');$('jtype').onchange();bstPic();
