@@ -56,7 +56,7 @@ async function run(){const w=document.getElementById('f').contentWindow,$=id=>w.
       ok('PDF dosyası '+E('stName')(s)+': JPEG yok, kayıpsız (Flate), vektör ızgara sayfası',!tx.includes('/DCTDecode')&&(tx.match(/\/Subtype \/Image/g)||[]).length===rr.n&&(E('hasCS')?tx.includes('/FlateDecode'):true));
       ok('PDF dosyası '+E('stName')(s)+': geçerli dosya, '+want+' sayfa',tx.startsWith('%PDF-1.4')&&tx.trimEnd().endsWith('%%EOF')&&np===want&&rr.n===want&&rr.name.endsWith('.pdf'),`sayfa ${np}`)}
     E('grid=window.__g0');
-    await full3(w,$,E);await full4(w,$,E);await full5(w,$,E);await full6(w,$,E);await full7(w,$,E);await full8(w,$,E);await full9(w,$,E);await full10(w,$,E);await full11(w,$,E);await full12(w,$,E);await full13(w,$,E);
+    await full3(w,$,E);await full4(w,$,E);await full5(w,$,E);await full6(w,$,E);await full7(w,$,E);await full8(w,$,E);await full9(w,$,E);await full10(w,$,E);await full11(w,$,E);await full12(w,$,E);await full13(w,$,E);await full14(w,$,E);
     if(FULL){await full(w,$,E);await full2(w,$,E)}
   }catch(e){ok('Beklenmeyen hata',false,e.message+' '+(e.stack||'').split('\n')[1])}
   document.getElementById('sum').textContent=`SONUÇ: ${pass} geçti, ${fail} kaldı${FULL?' (veri testleri dahil)':''}`;document.body.dataset.done=fail?'fail':'pass'}
@@ -619,7 +619,7 @@ async function full12(w,$,E){w.confirm=()=>true;w.detectFaces=async()=>{};
   ok('Mevcut altı desen v48 ile birebir aynı (kimlik, hücreler, boyut, kodlar)',JSON.stringify(got)===JSON.stringify(H),Object.keys(H).filter(k=>JSON.stringify(got&&got[k])!==JSON.stringify(H[k])).map(k=>k+' '+JSON.stringify(got&&got[k])).join(' ; '));
   ok('Mevcut dört eski kart duruyor (old0..old3)',E("dzList().filter(d=>!d.own).map(d=>d.id).join()")==='old0,old1,old2,old3');
   // 20 yeni desen
-  const nw=E("DZ.slice(6).filter(d=>!d.alt&&!d.season).map(d=>({id:d.id,key:d.key,acc:d.acc,stitch:d.stitch,col:d.col}))");
+  const nw=E("DZ.slice(6).filter(d=>!d.alt&&!d.season&&!d.fan).map(d=>({id:d.id,key:d.key,acc:d.acc,stitch:d.stitch,col:d.col}))");
   ok('20 yeni desen (ince kedi ayracı sayılmaz), toplam en az 30 desen',nw.length===20&&E('dzList().length')>=30,String(nw.length)+'/'+E('dzList().length'));
   const by=a=>nw.filter(d=>d.acc===a).length;ok('Beşer küpe, bileklik, kolye ucu, anahtarlık',['earring','bracelet','pendant','keychain'].every(a=>by(a)===5),['earring','bracelet','pendant','keychain'].map(by).join());
   const allIds=E('dzList().map(d=>d.id)');ok('Tüm desen kimlikleri benzersiz',new Set(allIds).size===allIds.length);
@@ -627,7 +627,7 @@ async function full12(w,$,E){w.confirm=()=>true;w.detectFaces=async()=>{};
   ok('Yeni desenlerin teknik dağılımı: brick, loom, peyote ve kareleme hepsi var',['brick','loom','peyote','square'].every(s=>nw.some(d=>d.stitch===s)));
   ok('Her yeni desenin koleksiyonu tanımlı',nw.every(d=>E('COLS').includes(d.col)));
   ok('Altın-siyah püskül, mini ayçiçeği, lavanta dalı, baş harfli bileklik, minik tilki, lacivert hilal-yıldız var',['e1','e2','e3','b1','k1','e4'].every(k=>nw.some(d=>d.key===k)));
-  const all=E("DZ.slice(6).filter(d=>!d.season).map(d=>d.id)"),tplSeen=new Set(),cardsz={};
+  const all=E("DZ.slice(6).filter(d=>!d.season&&!d.fan).map(d=>d.id)"),tplSeen=new Set(),cardsz={};
   for(const id of all){
     await E(`dzOpen('${id}')`);await wait(25);
     const g=E(`({tpl:grid.tpl,cols:grid.cols,rows:grid.rows,st:grid.stitch,n:grid.pal.length,db:grid.db.slice(),mx:Math.max(...grid.cells),mn:Math.min(...grid.cells),len:grid.cells.length,pc:pieceInfo(grid).n,name:curName,fin:finSize(grid,calib),tot:calcData(grid,calib).tot,cnt:grid.cells.reduce((a,v)=>a+(v>=0),0),mul:JT[grid.jt].pair?2:1,jt:grid.jt})`);
@@ -681,8 +681,8 @@ async function full13(w,$,E){w.confirm=()=>true;w.detectFaces=async()=>{};
   const wait=ms=>new Promise(r=>setTimeout(r,ms)),keepP=E('JSON.stringify(loadProjects())');
   E("pdfO.paper='A4';pdfO.col='color';saleSel={};saleVer={};saleOv=null;saleNameBy={};saleShownKey=null;stock.items={};storeProjects([])");
   const se=E("DZ.filter(d=>d.season).map(d=>({id:d.id,key:d.key,acc:d.acc,col:d.col,st:d.stitch}))");
-  ok('12 özgün sezon deseni: 6 Kış + 6 Noel/Yılbaşı, genel 20 desen ayrı ve korunuyor',se.length===12&&se.filter(d=>d.col==='winter').length===6&&se.filter(d=>d.col==='xmas').length===6&&E("DZ.slice(6).filter(d=>!d.alt&&!d.season).length")===20,String(se.length));
-  ok('Sezon desenlerinin kimlikleri benzersiz ve genel desenlerle çakışmıyor',new Set(E('dzList().map(d=>d.id)')).size===E('dzList().length')&&E('dzList().length')===43);
+  ok('12 özgün sezon deseni: 6 Kış + 6 Noel/Yılbaşı, genel 20 desen ayrı ve korunuyor',se.length===12&&se.filter(d=>d.col==='winter').length===6&&se.filter(d=>d.col==='xmas').length===6&&E("DZ.slice(6).filter(d=>!d.alt&&!d.season&&!d.fan).length")===20,String(se.length));
+  ok('Sezon desenlerinin kimlikleri benzersiz ve genel desenlerle çakışmıyor',new Set(E('dzList().map(d=>d.id)')).size===E('dzList().length')&&E('dzList().length')===69);
   ok('Sezon türleri: küpe, bileklik (peyote + tezgâh), dar ayraç, anahtarlık, kolye ucu, düz ağaç süsü',['earring','bracelet','bookmark','keychain','pendant','ornament'].every(a=>se.some(d=>d.acc===a))&&se.filter(d=>d.acc==='bookmark').length===2&&se.filter(d=>d.acc==='ornament').length===2&&se.some(d=>d.st==='peyote'&&d.acc==='bracelet')&&se.some(d=>d.st==='loom'&&d.acc==='bracelet'));
   ok('Dar ayraçlar gerçekten dar (en fazla 20 sütun)',E("DZ.filter(d=>d.season&&d.acc==='bookmark').every(d=>d.cols<=20)"));
   const tpl=new Set();
@@ -712,8 +712,40 @@ async function full13(w,$,E){w.confirm=()=>true;w.detectFaces=async()=>{};
   $('seasonRow').querySelector('[data-s=winter]').click();ok('Kış düğmesi: yalnız 6 kış kartı',$('desGrid').querySelectorAll('.dz').length===6&&$('fCol').value==='winter');
   $('seasonRow').querySelector('[data-s=xmas]').click();ok('Noel düğmesi: yalnız 6 Noel kartı',$('desGrid').querySelectorAll('.dz').length===6&&$('fCol').value==='xmas');
   $('colChips').querySelector('[data-c=winter]').click();$('accChips').querySelector('[data-a=bookmark]').click();ok('Telefon süzgeci: Kış + ayraç = 1 kart, düğmeler basılı görünür',$('desGrid').querySelectorAll('.dz').length===1&&$('colChips').querySelector('[aria-pressed=true]').dataset.c==='winter');
-  $('fReset').click();ok('Süzgeç sıfırlanınca genel liste dönüyor (43 kart)',$('desGrid').querySelectorAll('.dz').length===43);
+  $('fReset').click();ok('Süzgeç sıfırlanınca genel liste dönüyor (69 kart)',$('desGrid').querySelectorAll('.dz').length===69);
   ok('Koleksiyon çipleri dokunmaya uygun (44 px) ve sezon düğmeleri',[...$('colChips').children,...$('seasonRow').children].every(b=>b.getBoundingClientRect().height>=43));
+  E(`storeProjects(JSON.parse(${JSON.stringify(keepP)}))`);E('curId=null');
+}
+
+// Pokémon: ticari olmayan hayran çalışması, canlı uygulamada ayrı koleksiyon; satış PDF'i her zaman TASLAK
+async function full14(w,$,E){w.confirm=()=>true;w.detectFaces=async()=>{};
+  const f0=w.fetch;w.fetch=(u,...a)=>f0.call(w,String(u)==='delica-db.json'?'../delica-db.json':u,...a);await w.loadDB().catch(()=>null);w.fetch=f0;
+  const wait=ms=>new Promise(r=>setTimeout(r,ms)),keepP=E('JSON.stringify(loadProjects())');
+  E("pdfO.paper='A4';pdfO.col='color';saleSel={};saleVer={};saleOv=null;saleNameBy={};saleShownKey=null;stock.items={};storeProjects([])");
+  const pk=E("DZ.filter(d=>d.fan).map(d=>({id:d.id,key:d.key,col:d.col,cols:d.cols}))");
+  ok('Pokémon: 26 desen, ayrı koleksiyon, kimlikleri benzersiz ve pk- ile başlıyor',pk.length===26&&pk.every(d=>d.col==='pokemon'&&/^pk-.*-v1$/.test(d.id))&&new Set(pk.map(d=>d.id)).size===26);
+  ok('Pokémon: genel 20 ve 12 sezon deseni değişmedi',E("DZ.slice(6).filter(d=>!d.alt&&!d.season&&!d.fan).length")===20&&E("DZ.filter(d=>d.season).length")===12);
+  const tpl=new Set();
+  for(const x of pk){
+    await E(`dzOpen('${x.id}')`);await wait(25);
+    const g=E(`({tpl:grid.tpl,cols:grid.cols,rows:grid.rows,n:grid.pal.length,db:grid.db.slice(),mx:Math.max(...grid.cells),mn:Math.min(...grid.cells),len:grid.cells.length,pc:pieceInfo(grid).n,fin:finSize(grid,calib),tot:calcData(grid,calib).tot,cnt:grid.cells.reduce((a,v)=>a+(v>=0),0),mul:JT[grid.jt].pair?2:1,used:new Set(Array.from(grid.cells).filter(v=>v>=0)).size})`);
+    tpl.add(g.tpl);
+    ok(`Pokémon ${x.key}: açılıyor, 26x26, şablon kimliği, her hücre tek palet rengi`,g.tpl===x.id&&g.cols===26&&g.rows===26&&g.len===676&&g.mx<g.n&&g.mn>=-1&&g.used===g.n);
+    ok(`Pokémon ${x.key}: tek parça, gerçek Delica kodları, sayım tutarlı`,g.pc===1&&g.db.every(c=>/^DB-\d{4}/.test(c))&&new Set(g.db).size===g.n&&g.tot===g.cnt*g.mul,String(g.pc));
+    const card=E(`(()=>{const d=dzList().find(x=>x.id==='${x.id}');const f=finSize({cols:d.cols,rows:d.rows,stitch:d.stitch},{});return f.W.toFixed(1)+'x'+f.H.toFixed(1)})()`);
+    await w.makePDF();const pt=$('printArea').textContent;w.document.body.classList.remove('pdf');$('printArea').innerHTML='';
+    ok(`Pokémon ${x.key}: kart ölçüsü ${card} = Stüdyo = PDF ölçüsü`,card===g.fin.W.toFixed(1)+'x'+g.fin.H.toFixed(1)&&pt.includes(E(`T('cSize','${g.fin.W.toFixed(1)}','${g.fin.H.toFixed(1)}')`)));
+    E('saleSel={};saleVer={};saleUI()');E('grid.db.forEach((c,i)=>saleVer[c]=true)');
+    await w.makeSalePDF();ok(`Pokémon ${x.key}: tüm kodlar doğrulanmış olsa bile satış PDF'i TASLAK`,E('window.__saleInfo.draft')===true);
+    const before=E('Array.from(grid.cells).join()+JSON.stringify(grid.pal)');$('saveBtn').click();await wait(250);E(`openProject('${E('curId')}')`);await wait(25);
+    ok(`Pokémon ${x.key}: Kaydet ve yeniden aç aynı`,E('Array.from(grid.cells).join()+JSON.stringify(grid.pal)')===before&&E('grid.tpl')===x.id);
+  }
+  ok('Pokémon: 26 şablon kimliği açılışta benzersiz',tpl.size===26);
+  for(const id of['pk-pikachu-v1','pk-gengar-v1','pk-umbreon-v1']){await E(`dzOpen('${id}')`);await wait(25);const np=await w.makePDFfile();ok(`Pokémon normal PDF (${id}) üretiliyor`,np.n>=3)}
+  w.view('home');E('renderHome()');await wait(30);$('allDes').hidden=false;E('dzRender()');
+  $('colChips').querySelector('[data-c=pokemon]').click();ok('Pokémon çipi: yalnız 26 kart, etiket hayran çalışması diyor',$('desGrid').querySelectorAll('.dz').length===26&&$('colChips').querySelector('[data-c=pokemon]').textContent.includes('hayran'));
+  $('fReset').click();ok('Süzgeç sıfırlanınca genel liste dönüyor (69 kart)',$('desGrid').querySelectorAll('.dz').length===69);
+  ok('Pokémon çipi dokunmaya uygun (44 px)',[...$('colChips').children].every(b=>b.getBoundingClientRect().height>=43));
   E(`storeProjects(JSON.parse(${JSON.stringify(keepP)}))`);E('curId=null');
 }
 
