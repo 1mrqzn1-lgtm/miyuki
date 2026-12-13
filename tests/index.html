@@ -56,7 +56,7 @@ async function run(){const w=document.getElementById('f').contentWindow,$=id=>w.
       ok('PDF dosyası '+E('stName')(s)+': JPEG yok, kayıpsız (Flate), vektör ızgara sayfası',!tx.includes('/DCTDecode')&&(tx.match(/\/Subtype \/Image/g)||[]).length===rr.n&&(E('hasCS')?tx.includes('/FlateDecode'):true));
       ok('PDF dosyası '+E('stName')(s)+': geçerli dosya, '+want+' sayfa',tx.startsWith('%PDF-1.4')&&tx.trimEnd().endsWith('%%EOF')&&np===want&&rr.n===want&&rr.name.endsWith('.pdf'),`sayfa ${np}`)}
     E('grid=window.__g0');
-    await full3(w,$,E);await full4(w,$,E);await full5(w,$,E);await full6(w,$,E);await full7(w,$,E);await full8(w,$,E);await full9(w,$,E);await full10(w,$,E);await full11(w,$,E);
+    await full3(w,$,E);await full4(w,$,E);await full5(w,$,E);await full6(w,$,E);await full7(w,$,E);await full8(w,$,E);await full9(w,$,E);await full10(w,$,E);await full11(w,$,E);await full12(w,$,E);await full13(w,$,E);
     if(FULL){await full(w,$,E);await full2(w,$,E)}
   }catch(e){ok('Beklenmeyen hata',false,e.message+' '+(e.stack||'').split('\n')[1])}
   document.getElementById('sum').textContent=`SONUÇ: ${pass} geçti, ${fail} kaldı${FULL?' (veri testleri dahil)':''}`;document.body.dataset.done=fail?'fail':'pass'}
@@ -520,8 +520,8 @@ async function full11(w,$,E){w.confirm=()=>true;w.detectFaces=async()=>{};
   const wait=ms=>new Promise(r=>setTimeout(r,ms)),keepP=E('JSON.stringify(loadProjects())');
   E("pdfO.paper='A4';pdfO.col='color';saleSel={};saleVer={};saleOv=null;saleNameBy={};saleShownKey=null;stock.items={};");
   // 1) altı özgün desen
-  const ids=E('DZ.map(d=>d.id)');ok('Hazır desen: altı özgün, benzersiz şablon kimliği',ids.length===6&&new Set(ids).size===6&&ids.every(i=>/^ay-.*-v1$/.test(i)),ids.join());
-  const keys=E('DZ.map(d=>d.key)').join();ok('Hazır desen: kedi+ayraç, papatya, kelebek, pati izi, altın geometri, isimli',keys==='cat,daisy,moth,paw,geo,name',keys);
+  const ids=E('DZ.slice(0,6).map(d=>d.id)');ok('Hazır desen: altı özgün, benzersiz şablon kimliği',ids.length===6&&new Set(ids).size===6&&ids.every(i=>/^ay-.*-v1$/.test(i)),ids.join());
+  const keys=E('DZ.slice(0,6).map(d=>d.key)').join();ok('Hazır desen: kedi+ayraç, papatya, kelebek, pati izi, altın geometri, isimli',keys==='cat,daisy,moth,paw,geo,name',keys);
   const want={cat:['brick','bookmark'],daisy:['brick','earring'],moth:['brick','earring'],paw:['loom','bracelet'],geo:['peyote','bracelet'],name:['loom','bracelet']};
   for(const id of ids){
     const d=E(`(()=>{const d=DZ.find(x=>x.id==='${id}');return{key:d.key,stitch:d.stitch,acc:d.acc,cols:d.cols}})()`);
@@ -568,12 +568,12 @@ async function full11(w,$,E){w.confirm=()=>true;w.detectFaces=async()=>{};
   ok('Ana sayfa: kaldığım yerden devam kartı son projenin gerçek önizlemesiyle',!$('contCard').hidden&&/^data:image/.test($('contImg').src)&&$('contName').textContent.length>0);
   E(`storeProjects([])`);E('renderHome()');ok('Ana sayfa: proje yokken devam kartı yok (yanıltıcı kart yok)',$('contCard').hidden);
   E(`storeProjects(JSON.parse(${JSON.stringify(keepP)}))`);E('renderHome()');
-  ok('Ana sayfa: Hazır desen seç ve Tüm tasarımlar düğmeleri',$('pickDes').textContent.length>3&&/\(10\)/.test($('allDesBtn').textContent),$('allDesBtn').textContent);
-  $('allDesBtn').click();ok('Tüm tasarımlar: 10 kart (mevcut dört kart silinmedi)',$('desGrid').querySelectorAll('.dz').length===10);
-  $('fTech').value='loom';$('fTech').dispatchEvent(new w.Event('change'));ok('Süzgeç: teknik=loom iki tasarım',$('desGrid').querySelectorAll('.dz').length===2);
-  $('fTech').value='';$('fAcc').value='earring';$('fAcc').dispatchEvent(new w.Event('change'));const ne=$('desGrid').querySelectorAll('.dz').length;ok('Süzgeç: aksesuar=küpe',ne===3,String(ne));
-  $('fAcc').value='';$('fLvl').value='3';$('fLvl').dispatchEvent(new w.Event('change'));ok('Süzgeç: zorluk=zor',$('desGrid').querySelectorAll('.dz').length===1);$('fLvl').value='';$('fLvl').dispatchEvent(new w.Event('change'));
-  ok('Kartta teknik, ölçü ve renk adedi yazıyor',/Brick.*cm.*renk/.test($('presets').querySelector('.dz small').textContent),$('presets').querySelector('.dz small').textContent);
+  ok('Ana sayfa: Hazır desen seç ve Tüm tasarımlar düğmeleri',$('pickDes').textContent.length>3&&$('allDesBtn').textContent.includes('('+E('dzList().length')+')'),$('allDesBtn').textContent);
+  $('allDesBtn').click();ok('Tüm tasarımlar: tüm kartlar (mevcut dört kart silinmedi)',$('desGrid').querySelectorAll('.dz').length===E('dzList().length')&&E('dzList().length')>=30);
+  $('fTech').value='loom';$('fTech').dispatchEvent(new w.Event('change'));ok('Süzgeç: teknik=loom',$('desGrid').querySelectorAll('.dz').length===E("dzList().filter(d=>d.stitch==='loom').length"));
+  $('fTech').value='';$('fAcc').value='earring';$('fAcc').dispatchEvent(new w.Event('change'));const ne=$('desGrid').querySelectorAll('.dz').length;ok('Süzgeç: aksesuar=küpe',ne===E("dzList().filter(d=>d.acc==='earring').length"),String(ne));
+  $('fAcc').value='';$('fLvl').value='3';$('fLvl').dispatchEvent(new w.Event('change'));ok('Süzgeç: zorluk=zor',$('desGrid').querySelectorAll('.dz').length===E("dzList().filter(d=>d.lvl===3).length"));$('fLvl').value='';$('fLvl').dispatchEvent(new w.Event('change'));
+  ok('Kartta teknik, ölçü ve renk adedi yazıyor',[...$('presets').querySelectorAll('.dz')].every(b=>/^[^·]{3,}·\s*[\d.]+ × [\d.]+ cm\s*·\s*\d+ renk/.test([...b.querySelectorAll('small')].map(x=>x.textContent).find(t=>/cm/.test(t))||'')),$('presets').querySelector('.dz small').textContent);
   ok('Kart önizlemesi gerçek boncuk çizimi (boş değil)',E(`(()=>{const c=document.querySelector('#presets .dz canvas'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let k=0;for(let i=0;i<d.length;i+=4)if(Math.abs(d[i]-239)>30)k++;return k>500})()`));
   // koyu temada plaka açık kalır (siyah boncuk görünür)
   E("document.documentElement.dataset.theme='dark'");ok('Koyu temada önizleme açık plakada çiziliyor (kontrast)',E(`(()=>{const c=document.querySelector('#presets .dz canvas');const p=c.getContext('2d').getImageData(2,2,1,1).data;return p[0]>200&&p[1]>200})()`));E('delete document.documentElement.dataset.theme');
@@ -604,6 +604,114 @@ async function full11(w,$,E){w.confirm=()=>true;w.detectFaces=async()=>{};
   $('pdfWarnB').click();ok('PDF: uyarı düğmesi satış ayarını açıyor',$('saleBox').open===true);
   await w.makeSalePDF();ok('PDF: kod eksikken satış PDF’si TASLAK, tek sayfa tam desen var',E('window.__saleInfo.draft')===true&&E('window.__saleInfo.fullPage')>=1);
   await E("dzOpen('ay-kedi-ayrac-v1')");await wait(40);E('pdfWarn()');ok('PDF: uyarı yokken uyarı satırı gizli',$('pdfWarn').hidden);
+  E(`storeProjects(JSON.parse(${JSON.stringify(keepP)}))`);E('curId=null');
+}
+
+async function full12(w,$,E){w.confirm=()=>true;w.detectFaces=async()=>{};
+  const f0=w.fetch;w.fetch=(u,...a)=>f0.call(w,String(u)==='delica-db.json'?'../delica-db.json':u,...a);await w.loadDB().catch(()=>null);w.fetch=f0;
+  const wait=ms=>new Promise(r=>setTimeout(r,ms)),keepP=E('JSON.stringify(loadProjects())');
+  E("pdfO.paper='A4';pdfO.col='color';saleSel={};saleVer={};saleOv=null;saleNameBy={};saleShownKey=null;stock.items={};storeProjects([])");
+  // mevcut 10 desen: kimlik ve içerik aynen (v48 karma değerleri)
+  const H={'ay-kedi-ayrac-v1':[115877660,56,72,'DB-0025|DB-1287|DB-0778|DB-0651|DB-1208'],'ay-papatya-kupe-v1':[808845496,17,36,'DB-2402|DB-1562|DB-0688|DB-0665'],'ay-gece-kelebegi-v1':[693369819,31,30,'DB-0183|DB-0756|DB-0785|DB-2285|DB-1284'],'ay-pati-izi-v1':[58892844,15,120,'DB-0463|DB-1906|DB-0665'],'ay-altin-geometri-v1':[576621522,96,13,'DB-0001|DB-0665|DB-2101|DB-0919'],'ay-isimli-bileklik-v1':[672069384,13,131,'DB-2144|DB-0665']};
+  const got=await E(`(async()=>{const h=a=>{let x=7;for(let i=0;i<a.length;i++)x=(x*31+(a[i]+2)*(i%97+1))%1000000007;return x};const o={};for(const d of DZ.slice(0,6)){const g=await dzGrid(d);o[d.id]=[h(g.cells),g.cols,g.rows,g.db.join('|')]}return o})()`);
+  ok('Mevcut altı desen v48 ile birebir aynı (kimlik, hücreler, boyut, kodlar)',JSON.stringify(got)===JSON.stringify(H));
+  ok('Mevcut dört eski kart duruyor (old0..old3)',E("dzList().filter(d=>!d.own).map(d=>d.id).join()")==='old0,old1,old2,old3');
+  // 20 yeni desen
+  const nw=E("DZ.slice(6).filter(d=>!d.alt&&!d.season).map(d=>({id:d.id,key:d.key,acc:d.acc,stitch:d.stitch,col:d.col}))");
+  ok('20 yeni desen (ince kedi ayracı sayılmaz), toplam en az 30 desen',nw.length===20&&E('dzList().length')>=30,String(nw.length)+'/'+E('dzList().length'));
+  const by=a=>nw.filter(d=>d.acc===a).length;ok('Beşer küpe, bileklik, kolye ucu, anahtarlık',['earring','bracelet','pendant','keychain'].every(a=>by(a)===5),['earring','bracelet','pendant','keychain'].map(by).join());
+  const allIds=E('dzList().map(d=>d.id)');ok('Tüm desen kimlikleri benzersiz',new Set(allIds).size===allIds.length);
+  const names=E('DZ.map(d=>d.name||tn("d")[d.key])');ok('Tüm özgün desen adları benzersiz (renk varyantı ayrı desen sayılmıyor)',new Set(names).size===names.length);
+  ok('Yeni desenlerin teknik dağılımı: brick, loom, peyote ve kareleme hepsi var',['brick','loom','peyote','square'].every(s=>nw.some(d=>d.stitch===s)));
+  ok('Her yeni desenin koleksiyonu tanımlı',nw.every(d=>E('COLS').includes(d.col)));
+  ok('Altın-siyah püskül, mini ayçiçeği, lavanta dalı, baş harfli bileklik, minik tilki, lacivert hilal-yıldız var',['e1','e2','e3','b1','k1','e4'].every(k=>nw.some(d=>d.key===k)));
+  const all=E("DZ.slice(6).filter(d=>!d.season).map(d=>d.id)"),tplSeen=new Set(),cardsz={};
+  for(const id of all){
+    await E(`dzOpen('${id}')`);await wait(25);
+    const g=E(`({tpl:grid.tpl,cols:grid.cols,rows:grid.rows,st:grid.stitch,n:grid.pal.length,db:grid.db.slice(),mx:Math.max(...grid.cells),mn:Math.min(...grid.cells),len:grid.cells.length,pc:pieceInfo(grid).n,name:curName,fin:finSize(grid,calib),tot:calcData(grid,calib).tot,cnt:grid.cells.reduce((a,v)=>a+(v>=0),0),mul:JT[grid.jt].pair?2:1,jt:grid.jt})`);
+    const k=E(`DZ.find(d=>d.id==='${id}').key`);
+    tplSeen.add(g.tpl);
+    ok(`Yeni ${k}: açılıyor, şablon kimliği=${id}, hücre sayısı=sütun×sıra, her hücre palet içinde tek renk`,g.tpl===id&&g.len===g.cols*g.rows&&g.mx<g.n&&g.mn>=-1&&g.name.length>3,JSON.stringify([g.tpl,g.len,g.cols,g.rows,g.mx,g.n]));
+    ok(`Yeni ${k}: tek parça, bağlantı uygulanabilir (ayrık ada yok)`,g.pc===1,String(g.pc));
+    ok(`Yeni ${k}: gerçek Delica kodları, lejant sayımı = hücre sayısı`,g.db.every(c=>/^DB-\d{4}/.test(c))&&g.tot===g.cnt*g.mul);
+    // kart ölçüsü = stüdyo = PDF ölçüsü
+    const card=E(`(()=>{const d=dzList().find(x=>x.id==='${id}');const f=finSize({cols:d.cols,rows:d.rows,stitch:d.stitch},{});return f.W.toFixed(1)+'x'+f.H.toFixed(1)})()`);
+    await w.makePDF();const pt=$('printArea').textContent;w.document.body.classList.remove('pdf');$('printArea').innerHTML='';
+    ok(`Yeni ${k}: kart ölçüsü ${card} = stüdyo = PDF ölçüsü`,card===g.fin.W.toFixed(1)+'x'+g.fin.H.toFixed(1)&&pt.includes(E(`T('cSize','${g.fin.W.toFixed(1)}','${g.fin.H.toFixed(1)}')`)),card);
+    // Kaydet, yeniden aç
+    const before=E('Array.from(grid.cells).join()+JSON.stringify(grid.pal)');E('grid.cur=1');$('saveBtn').click();await wait(250);const pid=E('curId');E(`openProject('${pid}')`);await wait(25);
+    ok(`Yeni ${k}: Kaydet ve yeniden aç, desen/renk/kimlik geri geliyor`,E('Array.from(grid.cells).join()+JSON.stringify(grid.pal)')===before&&E('grid.tpl')===id&&E('grid.cur')===1);
+  }
+  ok('Yeni desenlerin şablon kimlikleri açılışta benzersiz',tplSeen.size===all.length);
+  ok('Kaydedilen proje sayısı = açılan desen sayısı (kopyalar ayrı kayıt, birbirine karışmadı)',E('loadProjects().length')===all.length&&new Set(E('loadProjects().map(p=>p.id)')).size===all.length,String(E('loadProjects().length')));
+  ok('Kopyalar birbirinden bağımsız: her proje kendi şablon kimliğini taşıyor',E('new Set(loadProjects().map(p=>p.tpl)).size')===all.length);
+  // kategori başına örnek satış PDF'i (taslak kuralı dahil)
+  for(const[k,id]of[['küpe','ay-altin-siyah-puskul-v1'],['bileklik','ay-zikzak-bileklik-v1'],['kolye ucu','ay-nazar-gozu-v1'],['anahtarlık','ay-minik-tilki-v1'],['ince kedi ayracı','ay-kedi-ayrac-ince-v1']]){
+    await E(`dzOpen('${id}')`);await wait(25);E('saleSel={};saleVer={};saleUI()');
+    const sp=await w.makeSalePDF(),I=E('window.__saleInfo');ok(`Satış PDF (${k}): geçerli, tam desen sayfası var, kodlar tam: TASLAK değil`,sp.n>=3&&I.fullPage===I.textPages+1&&I.draft===false&&I.pieces===1,JSON.stringify([sp.n,I.fullPage,I.draft,I.pieces]));
+    E('grid.db[0]=""');const sd=await w.makeSalePDF();ok(`Satış PDF (${k}): bir kod eksikse TASLAK kalıyor`,E('window.__saleInfo.draft')===true);E('grid.db[0]=nearDB(grid.pal[0],1)[0][1].code');
+    const np=await w.makePDFfile();ok(`Normal PDF (${k}): üretiliyor`,np.n>=3);
+  }
+  // stok kuralı: yeni desen için stok eksikse rezervasyon/düşme korunuyor
+  await E("dzOpen('ay-mini-aycicegi-v1')");await wait(25);E('saveProj()');await wait(100);const need=E('needs().m'),code0=Object.keys(need)[0];
+  E(`stock.items={'${code0}':1}`);ok('Stok: yeni desen için yetersiz stok yetersiz sayılıyor (kod eşlemesi gerçek koddan)',E(`avail('${code0}',curId)`)<need[code0],code0+':'+need[code0]);E('stock.items={}');
+  // koleksiyonlar, süzgeçler, ana sayfa
+  w.view('home');E('renderHome()');await wait(30);
+  const fa=E("[...$('presets').querySelectorAll('.dz')].map(b=>dzList().find(d=>d.id===b.dataset.d).acc)");
+  ok('Ana sayfada dört farklı tür öne çıkıyor (küpe, bileklik, kolye ucu, anahtarlık)',fa.length===4&&new Set(fa).size===4&&['earring','bracelet','pendant','keychain'].every(a=>fa.includes(a)),fa.join());
+  $('allDesBtn').click();const tot=E('dzList().length');ok('Tüm tasarımlar: tüm kartlar listeleniyor, sayaç doğru',$('desGrid').querySelectorAll('.dz').length===tot&&new RegExp('^'+tot+' / '+tot).test($('desCount').textContent),$('desCount').textContent);
+  for(const[sel,val]of[['fAcc','keychain'],['fAcc','pendant'],['fCol','nature'],['fCol','animal'],['fTech','square'],['fTech','peyote'],['fLvl','1']]){
+    $(sel).value=val;$(sel).dispatchEvent(new w.Event('change'));
+    const exp=E(`dzList().filter(d=>${sel==='fAcc'?`d.acc==='${val}'`:sel==='fCol'?`d.col==='${val}'`:sel==='fTech'?`d.stitch==='${val}'`:`String(d.lvl)==='${val}'`}).length`);
+    ok(`Süzgeç ${sel}=${val}: ${exp} kart`,$('desGrid').querySelectorAll('.dz').length===exp&&exp>=2,String(exp));
+    $(sel).value='';$(sel).dispatchEvent(new w.Event('change'))}
+  $('allDes').hidden=false;$('accChips').querySelector('[data-a="bracelet"]').click();ok('Telefon süzgeci: tür düğmesi (çip) çalışıyor, sıfırla düğmesi görünüyor',$('fAcc').value==='bracelet'&&!$('fReset').hidden&&$('accChips').querySelector('[aria-pressed=true]').dataset.a==='bracelet');
+  $('fReset').click();ok('Süzgeçleri temizle düğmesi hepsini sıfırlıyor',$('fAcc').value===''&&$('desGrid').querySelectorAll('.dz').length===tot&&$('fReset').hidden);
+  ok('Çip düğmeleri dokunmaya uygun (en az 44 px)',[...$('accChips').children].every(b=>b.getBoundingClientRect().height>=43));
+  ok('Kartta gerçek şablondan önizleme, ölçü, teknik, zorluk yazıyor',[...$('desGrid').querySelectorAll('.dz')].every(b=>/cm/.test(b.querySelector('small').textContent)&&/Kolay|Orta|Zor/.test(b.textContent)&&b.querySelector('canvas')));
+  ok('Kartlar küçük ekranda taşmıyor',(()=>{const g=$('desGrid');return g.scrollWidth<=g.clientWidth+1&&[...g.children].every(c=>c.scrollWidth<=c.clientWidth+1)})());
+  ok('Kedi ayracı: özgün kedi (56 sütun) aynen, ince alternatif ayrı kimlikle ve 20 yeni desene sayılmıyor',E("DZ.find(d=>d.id==='ay-kedi-ayrac-v1').cols")===56&&E("DZ.find(d=>d.id==='ay-kedi-ayrac-ince-v1').cols")<=30&&E("dzList().filter(d=>d.acc==='bookmark'&&!d.season).length")===2);
+  E(`storeProjects(JSON.parse(${JSON.stringify(keepP)}))`);E('curId=null');
+}
+
+async function full13(w,$,E){w.confirm=()=>true;w.detectFaces=async()=>{};
+  const f0=w.fetch;w.fetch=(u,...a)=>f0.call(w,String(u)==='delica-db.json'?'../delica-db.json':u,...a);await w.loadDB().catch(()=>null);w.fetch=f0;
+  const wait=ms=>new Promise(r=>setTimeout(r,ms)),keepP=E('JSON.stringify(loadProjects())');
+  E("pdfO.paper='A4';pdfO.col='color';saleSel={};saleVer={};saleOv=null;saleNameBy={};saleShownKey=null;stock.items={};storeProjects([])");
+  const se=E("DZ.filter(d=>d.season).map(d=>({id:d.id,key:d.key,acc:d.acc,col:d.col,st:d.stitch}))");
+  ok('12 özgün sezon deseni: 6 Kış + 6 Noel/Yılbaşı, genel 20 desen ayrı ve korunuyor',se.length===12&&se.filter(d=>d.col==='winter').length===6&&se.filter(d=>d.col==='xmas').length===6&&E("DZ.slice(6).filter(d=>!d.alt&&!d.season).length")===20,String(se.length));
+  ok('Sezon desenlerinin kimlikleri benzersiz ve genel desenlerle çakışmıyor',new Set(E('dzList().map(d=>d.id)')).size===E('dzList().length')&&E('dzList().length')===43);
+  ok('Sezon türleri: küpe, bileklik (peyote + tezgâh), dar ayraç, anahtarlık, kolye ucu, düz ağaç süsü',['earring','bracelet','bookmark','keychain','pendant','ornament'].every(a=>se.some(d=>d.acc===a))&&se.filter(d=>d.acc==='bookmark').length===2&&se.filter(d=>d.acc==='ornament').length===2&&se.some(d=>d.st==='peyote'&&d.acc==='bracelet')&&se.some(d=>d.st==='loom'&&d.acc==='bracelet'));
+  ok('Dar ayraçlar gerçekten dar (en fazla 20 sütun)',E("DZ.filter(d=>d.season&&d.acc==='bookmark').every(d=>d.cols<=20)"));
+  const tpl=new Set();
+  for(const x of se){
+    await E(`dzOpen('${x.id}')`);await wait(25);
+    const g=E(`({tpl:grid.tpl,cols:grid.cols,rows:grid.rows,n:grid.pal.length,db:grid.db.slice(),mx:Math.max(...grid.cells),mn:Math.min(...grid.cells),len:grid.cells.length,pc:pieceInfo(grid).n,fin:finSize(grid,calib),tot:calcData(grid,calib).tot,cnt:grid.cells.reduce((a,v)=>a+(v>=0),0),mul:JT[grid.jt].pair?2:1,hole:grid.cells.reduce((a,v)=>a+(v<0),0)})`);
+    tpl.add(g.tpl);
+    ok(`Sezon ${x.key}: açılıyor, şablon kimliği, her hücre tek palet rengi`,g.tpl===x.id&&g.len===g.cols*g.rows&&g.mx<g.n&&g.mn>=-1);
+    ok(`Sezon ${x.key}: tek parça, bağlantılar doğrulandı (kar tanesi kolları dış halkayla, çelenk halka)`,g.pc===1,String(g.pc));
+    ok(`Sezon ${x.key}: gerçek Delica kodları, sayım tutarlı`,g.db.every(c=>/^DB-\d{4}/.test(c))&&new Set(g.db).size===g.n&&g.tot===g.cnt*g.mul);
+    const card=E(`(()=>{const d=dzList().find(x=>x.id==='${x.id}');const f=finSize({cols:d.cols,rows:d.rows,stitch:d.stitch},{});return f.W.toFixed(1)+'x'+f.H.toFixed(1)})()`);
+    await w.makePDF();const pt=$('printArea').textContent;w.document.body.classList.remove('pdf');$('printArea').innerHTML='';
+    ok(`Sezon ${x.key}: kart ölçüsü ${card} = Stüdyo = PDF ölçüsü`,card===g.fin.W.toFixed(1)+'x'+g.fin.H.toFixed(1)&&pt.includes(E(`T('cSize','${g.fin.W.toFixed(1)}','${g.fin.H.toFixed(1)}')`)));
+    const before=E('Array.from(grid.cells).join()+JSON.stringify(grid.pal)');$('saveBtn').click();await wait(250);E(`openProject('${E('curId')}')`);await wait(25);
+    ok(`Sezon ${x.key}: Kaydet ve yeniden aç aynı`,E('Array.from(grid.cells).join()+JSON.stringify(grid.pal)')===before&&E('grid.tpl')===x.id);
+  }
+  ok('12 sezon deseninin şablon kimlikleri açılışta benzersiz',tpl.size===12);
+  ok('Çelenkte kontrollü boşluk var ve tek parça (iç boşluk bilinçli)',(await E("dzOpen('ay-yilbasi-celengi-susu-v1').then(()=>grid.cells.reduce((a,v)=>a+(v<0),0)>80&&pieceInfo(grid).n===1)"))===true);
+  for(const[k,id]of[['Kış / kar tanesi küpe','ay-buz-kristali-kupe-v1'],['Kış / peyote bileklik','ay-kuzey-isigi-bileklik-v1'],['Kış / dar ayraç','ay-karli-cam-ayrac-v1'],['Noel / geyik kolye','ay-kirmizi-burunlu-geyik-kolye-v1'],['Noel / ağaç süsü','ay-altin-yildiz-susu-v1'],['Noel / dar ayraç','ay-ataturk-cicegi-ayrac-v1']]){
+    await E(`dzOpen('${id}')`);await wait(25);E('saleSel={};saleVer={};saleUI()');
+    const sp=await w.makeSalePDF(),I=E('window.__saleInfo');ok(`Satış PDF (${k}): tam desen sayfası var, TASLAK değil, tek parça`,sp.n>=3&&I.fullPage===I.textPages+1&&I.draft===false&&I.pieces===1,JSON.stringify([sp.n,I.fullPage,I.draft]));
+    E('grid.db[0]=""');await w.makeSalePDF();ok(`Satış PDF (${k}): eksik kod varsa TASLAK`,E('window.__saleInfo.draft')===true);E('grid.db[0]=nearDB(grid.pal[0],1)[0][1].code');
+    const np=await w.makePDFfile();ok(`Normal PDF (${k}) üretiliyor`,np.n>=3);
+  }
+  w.view('home');E('renderHome()');await wait(30);$('allDes').hidden=false;E('dzRender()');
+  ok('Ana sayfada Kış ve Noel/Yılbaşı koleksiyon düğmeleri ayrı, sayılar 6 ve 6',[...$('seasonRow').querySelectorAll('button')].map(b=>b.textContent).join().match(/\(6\)/g)?.length===2&&$('seasonRow').querySelectorAll('button').length===2,$('seasonRow').textContent);
+  $('seasonRow').querySelector('[data-s=winter]').click();ok('Kış düğmesi: yalnız 6 kış kartı',$('desGrid').querySelectorAll('.dz').length===6&&$('fCol').value==='winter');
+  $('seasonRow').querySelector('[data-s=xmas]').click();ok('Noel düğmesi: yalnız 6 Noel kartı',$('desGrid').querySelectorAll('.dz').length===6&&$('fCol').value==='xmas');
+  $('colChips').querySelector('[data-c=winter]').click();$('accChips').querySelector('[data-a=bookmark]').click();ok('Telefon süzgeci: Kış + ayraç = 1 kart, düğmeler basılı görünür',$('desGrid').querySelectorAll('.dz').length===1&&$('colChips').querySelector('[aria-pressed=true]').dataset.c==='winter');
+  $('fReset').click();ok('Süzgeç sıfırlanınca genel liste dönüyor (43 kart)',$('desGrid').querySelectorAll('.dz').length===43);
+  ok('Koleksiyon çipleri dokunmaya uygun (44 px) ve sezon düğmeleri',[...$('colChips').children,...$('seasonRow').children].every(b=>b.getBoundingClientRect().height>=43));
   E(`storeProjects(JSON.parse(${JSON.stringify(keepP)}))`);E('curId=null');
 }
 
