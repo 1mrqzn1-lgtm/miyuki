@@ -56,7 +56,7 @@ async function run(){const w=document.getElementById('f').contentWindow,$=id=>w.
       ok('PDF dosyası '+E('stName')(s)+': JPEG yok, kayıpsız (Flate), vektör ızgara sayfası',!tx.includes('/DCTDecode')&&(tx.match(/\/Subtype \/Image/g)||[]).length===rr.n&&(E('hasCS')?tx.includes('/FlateDecode'):true));
       ok('PDF dosyası '+E('stName')(s)+': geçerli dosya, '+want+' sayfa',tx.startsWith('%PDF-1.4')&&tx.trimEnd().endsWith('%%EOF')&&np===want&&rr.n===want&&rr.name.endsWith('.pdf'),`sayfa ${np}`)}
     E('grid=window.__g0');
-    await full3(w,$,E);await full4(w,$,E);await full5(w,$,E);await full6(w,$,E);await full7(w,$,E);await full8(w,$,E);await full9(w,$,E);await full10(w,$,E);await full11(w,$,E);await full12(w,$,E);await full13(w,$,E);
+    await full3(w,$,E);await full4(w,$,E);await full5(w,$,E);await full6(w,$,E);await full7(w,$,E);await full8(w,$,E);await full9(w,$,E);await full10(w,$,E);await full11(w,$,E);await full12(w,$,E);await full13(w,$,E);await full14(w,$,E);
     if(FULL){await full(w,$,E);await full2(w,$,E)}
   }catch(e){ok('Beklenmeyen hata',false,e.message+' '+(e.stack||'').split('\n')[1])}
   document.getElementById('sum').textContent=`SONUÇ: ${pass} geçti, ${fail} kaldı${FULL?' (veri testleri dahil)':''}`;document.body.dataset.done=fail?'fail':'pass'}
@@ -714,6 +714,25 @@ async function full13(w,$,E){w.confirm=()=>true;w.detectFaces=async()=>{};
   $('colChips').querySelector('[data-c=winter]').click();$('accChips').querySelector('[data-a=bookmark]').click();ok('Telefon süzgeci: Kış + ayraç = 1 kart, düğmeler basılı görünür',$('desGrid').querySelectorAll('.dz').length===1&&$('colChips').querySelector('[aria-pressed=true]').dataset.c==='winter');
   $('fReset').click();ok('Süzgeç sıfırlanınca genel liste dönüyor (43 kart)',$('desGrid').querySelectorAll('.dz').length===43);
   ok('Koleksiyon çipleri dokunmaya uygun (44 px) ve sezon düğmeleri',[...$('colChips').children,...$('seasonRow').children].every(b=>b.getBoundingClientRect().height>=43));
+  E(`storeProjects(JSON.parse(${JSON.stringify(keepP)}))`);E('curId=null');
+}
+
+// Satış PDF paftaları: dengeli bölme, dolu hücre kaybı/tekrarı yok; geyik kökü ve yıldız askısı güçlü
+async function full14(w,$,E){w.confirm=()=>true;w.detectFaces=async()=>{};
+  const f0=w.fetch;w.fetch=(u,...a)=>f0.call(w,String(u)==='delica-db.json'?'../delica-db.json':u,...a);await w.loadDB().catch(()=>null);w.fetch=f0;
+  const keepP=E('JSON.stringify(loadProjects())');
+  ok('Pafta bölme: 62 sütun, 53 sığar: 31+31 (53+9 artığı yok)',JSON.stringify(E('pageSplit(62,53)'))==='[[0,30],[31,61]]');
+  ok('Pafta bölme: 75 satır, 74 sığar: 38+37 (74+1 artığı yok)',JSON.stringify(E('pageSplit(75,74)'))==='[[0,37],[38,74]]');
+  ok('Pafta bölme: sığan desen tek pafta, ofset asıl numarayı korur',JSON.stringify(E('pageSplit(20,53)'))==='[[0,19]]'&&JSON.stringify(E('pageSplit(10,53,5)'))==='[[5,14]]');
+  ok('Pafta bölme: hiçbir sayı için boşluk/çakışma yok, pafta boyları en fazla 1 fark eder',E('(()=>{for(let n=1;n<=300;n++)for(const per of[5,13,40,53,74]){const a=pageSplit(n,per);let e=0;for(const[x,y]of a){if(x!==e||y-x+1>per)return false;e=y+1}if(e!==n)return false;const sz=a.map(([x,y])=>y-x+1);if(Math.max(...sz)-Math.min(...sz)>1)return false}return true})()'));
+  const cases=[['peyote',62,75],['loom',62,75],['brick',20,30],['peyote',80,150]];
+  for(const[st,cols,rows]of cases){
+    const r=await E(`(async()=>{await loadDB();const cols=${cols},rows=${rows},cells=new Int16Array(cols*rows).fill(-1);for(let r=2;r<rows-3;r++)for(let q=0;q<cols;q++)cells[r*cols+q]=((q>>2)+(r>>3))%3;const pal=[[18,24,48],[236,200,90],[70,90,170]];grid={cols,rows,stitch:'${st}',cells,pal,db:pal.map(c=>nearDB(c,1)[0][1].code),lock:[],done:[],bd:[],cur:0,jt:'custom',notes:'',tpl:'x'};curName='t';saleSel={};saleVer={};saleOv=null;await makeSalePDF();const I=window.__saleInfo,cov=new Int16Array(cols*rows);for(const[r0,r1,q0,q1]of I.tiles)for(let r=r0;r<=r1;r++)for(let q=q0;q<=q1;q++)cov[r*cols+q]++;let lost=0,dup=0;for(let i=0;i<cells.length;i++){if(cells[i]>=0&&cov[i]===0)lost++;if(cov[i]>1)dup++}const rs=[...new Set(I.tiles.map(t=>t[1]-t[0]+1))],cs=[...new Set(I.tiles.map(t=>t[3]-t[2]+1))];return {lost,dup,rs,cs,tiles:I.tiles.length}})()`);
+    ok(`Satış PDF ${st} ${cols}x${rows}: dolu hücre kaybı 0, tekrar 0, pafta boyları dengeli`,r.lost===0&&r.dup===0&&Math.max(...r.rs)-Math.min(...r.rs)<=1&&Math.max(...r.cs)-Math.min(...r.cs)<=1,JSON.stringify(r));
+  }
+  for(const id of['ay-kirmizi-burunlu-geyik-kolye-v1','ay-altin-yildiz-susu-v1']){await E(`dzOpen('${id}')`);await new Promise(r=>setTimeout(r,30));
+    const g=E(`(()=>{const C=grid.cols,R=grid.rows,c=grid.cells,nb=(r,q)=>{const o=[[r,q-1],[r,q+1]];for(const dr of[-1,1])o.push([r+dr,q],[r+dr,q+(r%2?1:-1)]);return o.filter(([y,x])=>y>=0&&x>=0&&y<R&&x<C)};let min=1e9;for(let r=0;r<R-1;r++){let n=0;for(let q=0;q<C;q++)if(c[r*C+q]>=0)for(const[y,x]of nb(r,q))if(y===r+1&&c[y*C+x]>=0)n++;if(n>0)min=Math.min(min,n)}return{pc:pieceInfo(grid).n,min,mx:Math.max(...c),n:grid.pal.length}})()`);
+    ok(`${id}: tek parça, her satır geçişinde en az 3 bağ, tek boncuk tek renk`,g.pc===1&&g.min>=3&&g.mx<g.n,JSON.stringify(g))}
   E(`storeProjects(JSON.parse(${JSON.stringify(keepP)}))`);E('curId=null');
 }
 
