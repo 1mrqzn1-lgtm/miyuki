@@ -311,6 +311,11 @@ input[type=range]{accent-color:var(--champ)}
 .pdfwarn{color:#b00020;font-size:.88rem;margin:0 0 10px}
 @media (max-width:430px){.stacts{gap:2px}.stacts .ib:not(.txtb){width:34px;height:40px}.txtb{padding:0 9px!important;font-size:.8rem!important;border:1px solid #bf9a57!important;color:#e1c383}.stbar .txtb{border-color:#bf9a57}}
 .txtb{border:1px solid #bf9a57!important}
+
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}.chips button{flex:none;min-height:44px;padding:0 16px;border-radius:22px;scroll-snap-align:start}
+#seasonRow button{min-height:44px;padding:0 16px;border-radius:22px}
+.chips button[aria-pressed=true]{background:#bf9a57;color:#1b1710;border-color:#bf9a57;font-weight:700}
+.dzf{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.dzf select{min-height:44px;width:100%;min-width:0}
 </style>
 </head>
 <body data-v="home">
@@ -343,7 +348,8 @@ input[type=range]{accent-color:var(--champ)}
     <div class="sechead"><h2 data-i18n="presetsH">Hazır tasarımlar</h2><button class="link" data-go="learn" data-i18n="learnB"></button></div>
     <div id="presets" class="presets"></div>
     <div class="row" style="margin:8px 0"><button id="allDesBtn"></button></div>
-    <div id="allDes" hidden><div class="row dzf"><select id="fAcc" aria-label="Aksesuar"></select><select id="fTech" aria-label="Teknik"></select><select id="fLvl" aria-label="Zorluk"></select></div><div id="desGrid" class="presets"></div></div>
+    <div id="seasonRow" class="row" style="margin:0 0 8px;gap:8px;flex-wrap:wrap"></div>
+    <div id="allDes" hidden><div id="accChips" class="chips" role="group"></div><div id="colChips" class="chips" role="group"></div><div class="dzf"><select id="fAcc" aria-label="Aksesuar"></select><select id="fTech" aria-label="Teknik"></select><select id="fLvl" aria-label="Zorluk"></select><select id="fCol" aria-label="Koleksiyon"></select></div><div class="row" style="justify-content:space-between;align-items:center"><span id="desCount" class="muted"></span><button id="fReset" type="button" hidden></button></div><div id="desGrid" class="presets"></div></div>
     <div class="sechead" id="recentHead"><h2 data-i18n="recentH">Son projeler</h2><button class="link" data-go="proj" data-i18n="seeAll"></button></div>
     <div id="recent" class="recent"></div>
     <div id="bkNag" class="card nag" hidden><p id="bkNagT"></p><button id="bkNagB" class="primary" data-i18n="backup"></button></div>
@@ -2683,7 +2689,7 @@ $('recent').onclick=e=>{const b=e.target.closest('[data-open]');if(b)openProject
 // ===== v48: özgün hazır desenler, tüm tasarımlar, ana sayfa, Kaydet, dört boy karşılaştırma, örgü modu, PDF düğmeleri =====
 // Bu bölümün metinleri tr/en'dir (diğer diller İngilizceye düşer). Çekirdek desen/çizim kodu değişmedi.
 const NT={tr:{saveB:'Kaydet',saved:'Kaydedildi',cont:'Kaldığım yerden devam et',contD:'Son proje',fromPhoto:'Fotoğraftan desen oluştur',pickDes:'Hazır desen seç',allDes:'Tüm tasarımlar',fAcc:'Aksesuar',fTech:'Teknik',fLvl:'Zorluk',all:'Hepsi',lv1:'Kolay',lv2:'Orta',lv3:'Zor',copyOpen:'Kopyala ve Stüdyo’da aç',nCol:n=>n+' renk',noRes:'Bu süzgeçle tasarım yok.',own:'Özgün tasarım · fiziksel olarak örülmedi, satışa hazır değil',
-  aEar:'Küpe',aPen:'Kolye ucu',aBra:'Bileklik',aBook:'Kitap ayracı',aTas:'Püskül',aAny:'Diğer',
+  aEar:'Küpe',aPen:'Kolye ucu',aBra:'Bileklik',aBook:'Kitap ayracı',aTas:'Püskül',aKey:'Anahtarlık',aOrn:'Ağaç süsü',aAny:'Diğer',fCol:'Koleksiyon',fReset:'Süzgeçleri temizle',nShow:(a,b)=>a+' / '+b+' tasarım',colN:{nature:'Doğa',animal:'Hayvanlar',geo:'Geometri',symbol:'Semboller',letter:'Harf ve kitap',love:'Sevgi',winter:'Kış',xmas:'Noel / Yılbaşı'},
   cmpB:'Dört boyu karşılaştır',cmpWait:'Hesaplanıyor…',cmpPick:'Bu boyu seç',cmpNoStock:'stok girilmemiş',cmpMiss:n=>n+' renkte stok eksik (yaklaşık kod eşlemesi)',cmpOk:'stok yeterli (yaklaşık kod eşlemesi)',cmpSmall:'Küçük yazı: bu boyda harfler okunaksız olabilir.',cmpTip:'Dört boy aynı üretim algoritmasıyla ve aynı sabit boncuk ölçüsüyle hesaplanır.',cmpName:{30:'Küçük',50:'Orta',70:'Büyük',100:'Çok büyük'},
   asGo:'Sıraya git',asGoL:'Sıra no',asDirUnv:'Başlangıç yönü bu teknik için uygulamada fiziksel olarak doğrulanmadı; yalnız sıra numarasına göre ilerle.',asColors:'Bu sıradaki renkler',
   pdfSelf:'Kendim öreceğim',pdfSelfD:'Sade, az mürekkepli çalışma şeması',pdfSale:'Satış için',pdfSaleD:'Kapak + tek sayfa tam desen + detay',wMiss:n=>n+' renkte Miyuki kodu yok',wUnv:n=>n+' kod gerçek boncukla karşılaştırılmadı',wPcs:n=>'desen '+n+' ayrı parça',wFix:'Ayarı aç',wNote:'Bu uyarılar varken satış PDF’si TASLAK çıkar.',pdfH:'PDF',
@@ -2691,7 +2697,7 @@ const NT={tr:{saveB:'Kaydet',saved:'Kaydedildi',cont:'Kaldığım yerden devam e
   dd:{cat:'Tek parça kedi, altında kitap ayracı. Yazısız, düzenlenebilir.',daisy:'Papatyalı küpe, altta püskül.',moth:'Simetrik gece kelebeği, küpe ya da kolye ucu.',paw:'Tekrarlayan pati izleri, loom bileklik.',geo:'Altın elmas dizisi, peyote bileklik.',name:'Harfleri düzenleyebileceğin isimli bileklik.'},
   def:{heart:'Kalp',star:'Yıldız',text:'İsimli bileklik (yazı)',circle:'Daire'}},
  en:{saveB:'Save',saved:'Saved',cont:'Continue where I left off',contD:'Latest project',fromPhoto:'Make a pattern from a photo',pickDes:'Pick a ready design',allDes:'All designs',fAcc:'Accessory',fTech:'Technique',fLvl:'Difficulty',all:'All',lv1:'Easy',lv2:'Medium',lv3:'Hard',copyOpen:'Copy and open in Studio',nCol:n=>n+' colours',noRes:'No design matches this filter.',own:'Original design · not physically woven, not ready for sale',
-  aEar:'Earring',aPen:'Pendant',aBra:'Bracelet',aBook:'Bookmark',aTas:'Tassel',aAny:'Other',
+  aEar:'Earring',aPen:'Pendant',aBra:'Bracelet',aBook:'Bookmark',aTas:'Tassel',aKey:'Keychain',aOrn:'Tree ornament',aAny:'Other',fCol:'Collection',fReset:'Clear filters',nShow:(a,b)=>a+' / '+b+' designs',colN:{nature:'Nature',animal:'Animals',geo:'Geometry',symbol:'Symbols',letter:'Letters and books',love:'Love',winter:'Winter',xmas:'Christmas / New Year'},
   cmpB:'Compare four sizes',cmpWait:'Calculating…',cmpPick:'Choose this size',cmpNoStock:'no stock entered',cmpMiss:n=>'stock missing for '+n+' colours (approximate code match)',cmpOk:'stock sufficient (approximate code match)',cmpSmall:'Small text: letters may be hard to read at this size.',cmpTip:'All four sizes use the same conversion algorithm and the same fixed bead size.',cmpName:{30:'Small',50:'Medium',70:'Large',100:'Extra large'},
   asGo:'Go to row',asGoL:'Row no.',asDirUnv:'The starting direction is not physically verified for this technique in the app; follow the row numbers only.',asColors:'Colours in this row',
   pdfSelf:'I will weave it myself',pdfSelfD:'Plain, low-ink working chart',pdfSale:'For sale',pdfSaleD:'Cover + one-page full pattern + detail',wMiss:n=>n+' colours have no Miyuki code',wUnv:n=>n+' codes not compared with a real bead',wPcs:n=>'pattern has '+n+' separate pieces',wFix:'Open setting',wNote:'With these warnings the sales PDF is stamped DRAFT.',pdfH:'PDF',
@@ -2710,27 +2716,135 @@ function dzNew(C,R){const c=new Int16Array(C*R).fill(-1);
   return{c,P,ell,rect,poly,brush,mirror,outline,C,R}}
 // Her desen: sabit boncuk ölçüsü, her hücre tek renk; renkler gerçek Delica kataloğuna en yakın koda oturtulur (kod ile renk aynı boncuk).
 const DZ=[
- {id:'ay-kedi-ayrac-v1',cols:56,key:'cat',acc:'bookmark',jt:'custom',stitch:'brick',lvl:3,feat:1,hex:['#232328','#f2e4cc','#e59aa6','#e2b13c','#2e8088'],
+ {id:'ay-kedi-ayrac-v1',cols:56,key:'cat',acc:'bookmark',jt:'custom',stitch:'brick',lvl:3,feat:0,col:'animal',hex:['#232328','#f2e4cc','#e59aa6','#e2b13c','#2e8088'],
   build(){const d=dzNew(56,72);d.rect(44,22,71,33,4);d.poly([[65,27.5],[72.5,21],[72.5,34]],-1);d.rect(52,22,53,33,3);
    d.ell(34,27.5,12.5,17,0);d.brush([[40,42],[34,49],[26,51],[19,49]],2.2,0);d.ell(19,27.5,11,15.5,0);
    d.poly([[10,14],[1,14.5],[10,25]],0);d.poly([[10,41],[1,40.5],[10,30]],0);d.poly([[9,16.5],[4,16.5],[9,22]],2);d.poly([[9,38.5],[4,38.5],[9,33]],2);
    d.ell(23,27.5,5,8,1);d.ell(37,27.5,7,6,1);d.ell(44,21,2.5,3.5,1);d.ell(44,34,2.5,3.5,1);
    d.ell(17,21,2,3,3);d.ell(17,34,2,3,3);for(const q of[21,34])for(let r=16;r<=18;r++)d.P(r,q,0);d.P(21,27,2);d.P(21,28,2);d.P(23,26,0);d.P(23,29,0);return d.c}},
- {id:'ay-papatya-kupe-v1',cols:17,key:'daisy',acc:'earring',jt:'earring',stitch:'brick',lvl:2,feat:1,hex:['#f7f3ea','#f2c230','#4b8b50','#c9a24a'],
+ {id:'ay-papatya-kupe-v1',cols:17,key:'daisy',acc:'earring',jt:'earring',stitch:'brick',lvl:2,feat:0,col:'nature',hex:['#f7f3ea','#f2c230','#4b8b50','#c9a24a'],
   build(){const d=dzNew(17,36);for(let k=0;k<8;k++){const a=k*Math.PI/4;d.ell(8.5+5.3*Math.sin(a),8+5.3*Math.cos(a),2.2,2.2,0)}d.ell(8.5,8,3.4,3.4,1);
    d.rect(15,7,27,8,2);d.ell(21,11.5,1.8,2.6,2);d.ell(23.5,4.5,1.8,2.6,2);d.poly([[26,6],[26,10],[35.5,11],[35.5,5]],3);d.rect(26,7,27,8,2);return d.c}},
- {id:'ay-gece-kelebegi-v1',cols:31,key:'moth',acc:'earring',jt:'earring',stitch:'brick',lvl:2,feat:0,hex:['#1d1b34','#3558b8','#7a4fb0','#e8c15a','#9fd6f2'],
+ {id:'ay-gece-kelebegi-v1',cols:31,key:'moth',acc:'earring',jt:'earring',stitch:'brick',lvl:2,feat:0,col:'animal',hex:['#1d1b34','#3558b8','#7a4fb0','#e8c15a','#9fd6f2'],
   build(){const d=dzNew(31,30);d.ell(9,8.5,8,7.5,1);d.ell(20.5,10,6.5,6,2);d.outline(0);d.ell(8,8,1.6,1.6,3);d.ell(20,9.5,1.8,1.8,4);d.ell(14,11,1,1,4);d.mirror();
    d.rect(6,14,27,16,0);d.ell(5,15,2.2,2.2,0);for(const[r,q]of[[3,13],[2,13],[1,12],[0,12]]){d.P(r,q,0);d.P(r,30-q,0)}return d.c}},
- {id:'ay-pati-izi-v1',cols:15,key:'paw',acc:'bracelet',jt:'bracelet',stitch:'loom',lvl:1,feat:1,hex:['#4b2f55','#f4c9d2','#d4a853'],
+ {id:'ay-pati-izi-v1',cols:15,key:'paw',acc:'bracelet',jt:'bracelet',stitch:'loom',lvl:1,feat:0,col:'animal',hex:['#4b2f55','#f4c9d2','#d4a853'],
   build(){const C=15,R=120,d=dzNew(C,R);d.rect(0,0,R-1,C-1,0);d.rect(0,0,R-1,0,2);d.rect(0,C-1,R-1,C-1,2);
    for(let k=0;k<6;k++){const r=14+20*k,q=k%2?9:6;d.ell(r+1.6,q,3,3.6,1);d.ell(r-3.4,q-4.4,1.5,1.5,1);d.ell(r-5,q-1.5,1.5,1.5,1);d.ell(r-5,q+1.5,1.5,1.5,1);d.ell(r-3.4,q+4.4,1.5,1.5,1)}return d.c}},
- {id:'ay-altin-geometri-v1',cols:96,key:'geo',acc:'bracelet',jt:'bracelet',stitch:'peyote',lvl:2,feat:1,hex:['#15141a','#d4a853','#f1e6c8','#1f6068'],
+ {id:'ay-altin-geometri-v1',cols:96,key:'geo',acc:'bracelet',jt:'bracelet',stitch:'peyote',lvl:2,feat:1,col:'geo',hex:['#15141a','#d4a853','#f1e6c8','#1f6068'],
   build(){const C=96,R=13,d=dzNew(C,R);d.rect(0,0,R-1,C-1,0);for(let q=0;q<C;q++){const k=q%12;for(let r=0;r<R;r++){const dd=Math.abs(r-6)+Math.abs(k-5.5);if(dd<=5.5)d.P(r,q,dd>4?1:dd>2?2:3)}d.P(0,q,1);d.P(R-1,q,1)}return d.c}},
- {id:'ay-isimli-bileklik-v1',cols:13,key:'name',acc:'bracelet',jt:'bracelet',stitch:'loom',lvl:1,feat:0,hex:['#1f2a44','#d4a853'],
+ {id:'ay-isimli-bileklik-v1',cols:13,key:'name',acc:'bracelet',jt:'bracelet',stitch:'loom',lvl:1,feat:0,col:'letter',hex:['#1f2a44','#d4a853'],
   build(){const C=13,R=131,m=shapeCells('text',C,R,'loom','MAYA',1);return Int16Array.from(m,v=>v<0?0:1)}}];
+
+// ===== v49: 20 yeni özgün desen + ince kedi ayracı (mevcut 10 desen ve kimlikleri aynen kalır) =====
+const dzLine=(d,r0,q0,r1,q1,v)=>{const n=Math.max(Math.abs(r1-r0),Math.abs(q1-q0))*2+1;for(let k=0;k<=n;k++){const t=k/n;d.P(r0+(r1-r0)*t,q0+(q1-q0)*t,v)}};
+const dzStar=(cy,cx,R,r)=>Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,m=i%2?r:R;return[cy+m*Math.sin(a),cx+m*Math.cos(a)]});
+const DZF={A:['...#...','..#.#..','.#...#.','.#...#.','#######','#.....#','#.....#','#.....#','#.....#'],M:['#.....#','##...##','#.#.#.#','#.#.#.#','#..#..#','#.....#','#.....#','#.....#','#.....#']};
+const dzLetter=(C,R,L,r0,q0,v,bg)=>{const c=new Int16Array(C*R).fill(bg);DZF[L].forEach((row,i)=>[...row].forEach((ch,j)=>{if(ch==='#')c[(r0+i)*C+q0+j]=v}));return c};
+const DZ2=[
+ {id:'ay-altin-siyah-puskul-v1',feat:1,key:'e1',cols:13,acc:'earring',jt:'earring',stitch:'brick',lvl:2,col:'geo',hex:['#15141a','#d4a853','#f1e6c8'],
+  build(){const d=dzNew(13,38);for(let r=0;r<13;r++)for(let q=0;q<13;q++){const m=Math.abs(r-6)+Math.abs(q-6);if(m<=6)d.P(r,q,m>=5?1:m>=3?0:2)}
+   d.rect(13,5,16,7,0);d.rect(16,4,17,8,1);for(let r=17;r<38;r++){const hw=1.5+(r-17)*.22;for(let q=0;q<13;q++)if(Math.abs(q-6)<=hw)d.P(r,q,(r-17)%5===4?1:0)}
+   for(let r=34;r<38;r++)for(let q=0;q<13;q+=2)d.P(r,q,-1);return d.c}},
+ {id:'ay-mini-aycicegi-v1',key:'e2',cols:17,acc:'earring',jt:'earring',stitch:'brick',lvl:2,col:'nature',hex:['#f2c230','#e08a1e','#5a3a1e','#b07a3a','#4b8b50'],
+  build(){const d=dzNew(17,24);d.ell(8,8,7.6,7.6,0);d.outline(1);d.ell(8,8,3.6,3.6,2);for(let k=0;k<8;k++){const a=k*Math.PI/4;d.P(8+5.3*Math.sin(a),8+5.3*Math.cos(a),1);d.P(8+2.3*Math.sin(a+.4),8+2.3*Math.cos(a+.4),3)}
+   d.rect(15,7,23,8,4);d.ell(19,11.5,1.7,2.6,4);return d.c}},
+ {id:'ay-lavanta-dali-v1',key:'e3',cols:10,acc:'earring',jt:'earring',stitch:'brick',lvl:2,col:'nature',hex:['#4b8b50','#7b4fa8','#b69bd6'],
+  build(){const d=dzNew(10,38);d.rect(4,4,37,5,0);d.ell(1.5,4.5,2,1.7,1);for(let k=0;k<8;k++){const r=4+4*k;d.ell(r,2.2,1.9,1.9,1);d.ell(r+2,7.8,1.9,1.9,1);d.P(r,2,2);d.P(r+2,8,2)}return d.c}},
+ {id:'ay-hilal-yildiz-kupe-v1',key:'e4',cols:18,acc:'earring',jt:'earring',stitch:'brick',lvl:2,col:'symbol',hex:['#1b2a5c','#f3ead2','#d4a853'],
+  build(){const d=dzNew(18,22);d.ell(10.5,8.5,10.2,8.8,0);d.outline(2);d.ell(10.5,7.5,6.6,6.2,1);d.ell(10.5,10,5.6,5.2,0);d.poly(dzStar(10.5,12,4.5,1.9),2);return d.c}},
+ {id:'ay-turkuaz-damla-v1',key:'e5',cols:12,acc:'earring',jt:'earring',stitch:'peyote',lvl:3,col:'geo',hex:['#1fa8a0','#d4a853','#12403f'],
+  build(){const d=dzNew(12,28);d.poly([[0,6],[13,0.2],[13,11.8]],0);d.ell(19,6,8.8,5.8,0);d.outline(2);for(let r=0;r<28;r++)for(let q=0;q<12;q++){const i=r*12+q;if(d.c[i]===0&&((Math.round(r-Math.abs(q-5.5))%4)+4)%4===0)d.c[i]=1}return d.c}},
+ {id:'ay-bas-harfli-bileklik-v1',key:'b1',cols:13,acc:'bracelet',jt:'bracelet',stitch:'loom',lvl:1,col:'letter',hex:['#5a1f3a','#d4a853','#f1e6c8'],build(){const c=dzLetter(13,131,'A',61,3,2,0);for(let r=0;r<131;r++){c[r*13]=1;c[r*13+12]=1;if(r%12===6&&Math.abs(r-65)>8){c[r*13+6]=1;c[r*13+5]=1;c[r*13+7]=1}}return c}},
+ {id:'ay-cicek-bahcesi-v1',key:'b2',cols:98,acc:'bracelet',jt:'bracelet',stitch:'peyote',lvl:2,col:'nature',hex:['#2f5d3a','#f6f2e8','#f2c230','#e27fa8'],
+  build(){const d=dzNew(98,13);d.rect(0,0,12,97,0);for(let k=0;k<7;k++){const q=7+14*k;d.ell(6,q,3.2,3.4,1);d.ell(6,q,1.3,1.3,2);if(k<6)d.ell(6,q+7,1.2,1.2,3)}return d.c}},
+ {id:'ay-zikzak-bileklik-v1',key:'b3',cols:13,acc:'bracelet',jt:'bracelet',stitch:'loom',lvl:1,col:'geo',hex:['#1f8a8a','#e8715a','#f1e6c8','#1f2a44'],
+  build(){const C=13,R=120,c=new Int16Array(C*R);for(let r=0;r<R;r++)for(let q=0;q<C;q++)c[r*C+q]=Math.floor(((r+Math.abs(q-6))%16)/4);return c}},
+ {id:'ay-kilim-bileklik-v1',key:'b4',cols:12,acc:'bracelet',jt:'bracelet',stitch:'brick',lvl:3,col:'geo',hex:['#b3282d','#efe3c6','#1a1a1a','#d4a853'],
+  build(){const C=12,R=130,c=new Int16Array(C*R);for(let r=0;r<R;r++)for(let q=0;q<C;q++){const p=r%16,dd=Math.abs(p-8)+Math.abs(q-5.5);let v=0;if(dd<=5.5)v=dd>=4?1:dd>=2?0:3;if(q===0||q===C-1)v=2;c[r*C+q]=v}return c}},
+ {id:'ay-kalpli-bileklik-v1',key:'b5',cols:11,acc:'bracelet',jt:'bracelet',stitch:'square',lvl:2,col:'love',hex:['#f6efe2','#d94f70'],
+  build(){const C=11,R=100,c=new Int16Array(C*R),H=['.##.##.','#######','#######','.#####.','..###..','...#...'];for(let r=0;r<R;r++){c[r*C]=1;c[r*C+C-1]=1}for(let k=0;k<8;k++)H.forEach((row,i)=>[...row].forEach((ch,j)=>{if(ch==='#'){const r=4+12*k+i;if(r<R)c[r*C+2+j]=1}}));return c}},
+ {id:'ay-nazar-gozu-v1',feat:1,key:'p1',cols:21,acc:'pendant',jt:'pendant',stitch:'brick',lvl:2,col:'symbol',hex:['#1d4fa3','#f5f5f0','#4fa8e0','#15141a','#d4a853'],
+  build(){const d=dzNew(21,26);d.ell(14.5,10,10.5,10.2,0);d.ell(14.5,10,7.4,7.2,1);d.ell(14.5,10,4.6,4.4,2);d.ell(14.5,10,2.3,2.2,3);d.rect(0,8,5,12,4);d.rect(1,9,2,11,-1);return d.c}},
+ {id:'ay-yaprak-kolye-v1',key:'p2',cols:15,acc:'pendant',jt:'pendant',stitch:'brick',lvl:2,col:'nature',hex:['#3f8a4f','#8fcf8a','#6b4a2b'],
+  build(){const d=dzNew(15,32);for(let r=0;r<28;r++){const hw=6.6*Math.pow(Math.sin(Math.PI*(r+.5)/28),.8);for(let q=0;q<15;q++)if(Math.abs(q-7)<=hw)d.P(r,q,0)}
+   d.rect(3,7,27,7,1);for(let r=6;r<=24;r+=4)for(let k=1;k<=3;k++){d.P(r+k,7-k,1);d.P(r+k,7+k,1)}d.rect(27,7,31,7,2);return d.c}},
+ {id:'ay-gunes-kolye-v1',key:'p3',cols:25,acc:'pendant',jt:'pendant',stitch:'brick',lvl:2,col:'symbol',hex:['#f2c230','#e8832a','#b8561a'],
+  build(){const d=dzNew(25,25);d.ell(12,12,5.8,5.8,0);d.outline(2);for(let k=0;k<8;k++){const a=k*Math.PI/4,L=k%2?9.5:11.5;d.brush([[12+4.6*Math.sin(a),12+4.6*Math.cos(a)],[12+L*Math.sin(a),12+L*Math.cos(a)]],k%2?.9:1.1,1)}return d.c}},
+ {id:'ay-lotus-kolye-v1',key:'p4',cols:23,acc:'pendant',jt:'pendant',stitch:'peyote',lvl:3,col:'nature',hex:['#e27fa8','#f3b9cf','#fbe3ec','#4b8b50'],
+  build(){const d=dzNew(23,17);d.ell(10,4.3,6.5,2.9,0);d.ell(10,18.7,6.5,2.9,0);d.ell(8.5,7.6,7.8,3,1);d.ell(8.5,15.4,7.8,3,1);d.ell(7.5,11.5,7.8,3.1,2);d.rect(15,3,16,19,3);return d.c}},
+ {id:'ay-elmas-kolye-v1',key:'p5',cols:19,acc:'pendant',jt:'pendant',stitch:'brick',lvl:3,col:'geo',hex:['#6ec1e4','#2d6fb8','#f5f5f0'],
+  build(){const d=dzNew(19,23);d.poly([[1,4],[1,14],[8,18],[8,0]],0);d.poly([[8.5,0],[8.5,18],[22,9]],1);dzLine(d,1,4,8,8,2);dzLine(d,1,14,8,10,2);dzLine(d,1,9,8,9,2);dzLine(d,9,3,20,9,2);dzLine(d,9,15,20,9,2);return d.c}},
+ {id:'ay-minik-tilki-v1',feat:1,key:'k1',cols:25,acc:'keychain',jt:'custom',stitch:'brick',lvl:3,col:'animal',hex:['#e8761f','#f6f0e6','#1b1b1b'],
+  build(){const d=dzNew(25,30);d.poly([[11,2],[0,1.5],[10,10]],0);d.poly([[11,22],[0,22.5],[10,14]],0);d.poly([[10,3.5],[3,3],[9,8]],2);d.poly([[10,21.5],[3,22],[9,17]],2);
+   d.ell(17,12,10,11.8,0);d.poly([[16,1],[16,23],[29.5,12]],1);d.ell(14,7,1.4,1.3,2);d.ell(14,17,1.4,1.3,2);d.rect(25,11,26,13,2);return d.c}},
+ {id:'ay-baykus-anahtarlik-v1',key:'k2',cols:21,acc:'keychain',jt:'custom',stitch:'brick',lvl:3,col:'animal',hex:['#6b4a2b','#f1e6c8','#e8a33a','#15141a'],
+  build(){const d=dzNew(21,27);d.ell(14,10,12,9.6,0);d.poly([[6,2],[0,3],[7,7]],0);d.poly([[6,18],[0,17],[7,13]],0);d.ell(19,10,5.5,6,1);d.ell(9,6.3,4.3,4.2,1);d.ell(9,13.7,4.3,4.2,1);d.ell(9,6.3,2,2,3);d.ell(9,13.7,2,2,3);d.poly([[11,9],[11,11.5],[15,10]],2);
+   for(let r=17;r<=22;r+=2)for(let q=6;q<=14;q+=3)d.P(r,q+(r%4?0:1),0);return d.c}},
+ {id:'ay-kalp-anahtarlik-v1',key:'k3',cols:15,acc:'keychain',jt:'custom',stitch:'square',lvl:1,col:'love',hex:['#c8283c','#f7e6e8'],
+  build(){const C=15,R=15,c=new Int16Array(C*R).fill(-1);for(let r=0;r<R;r++)for(let q=0;q<C;q++){const x=(q-7)/7.4,y=-(r-6.6)/6.6+.25,a=x*x+y*y-1;if(a*a*a-x*x*y*y*y<=0)c[r*C+q]=0}c[3*C+3]=1;c[3*C+4]=1;c[4*C+3]=1;return c}},
+ {id:'ay-bas-harfli-anahtarlik-v1',key:'k4',cols:12,acc:'keychain',jt:'custom',stitch:'loom',lvl:1,col:'letter',hex:['#1f6f78','#f1e6c8','#d4a853'],build(){const c=dzLetter(12,16,'M',3,2,1,0);for(let q=0;q<12;q++){c[q]=2;c[15*12+q]=2}return c}},
+ {id:'ay-mini-kitap-v1',key:'k5',cols:17,acc:'keychain',jt:'custom',stitch:'brick',lvl:2,col:'letter',hex:['#1b2a5c','#d4a853','#f1e6c8','#a8323e'],
+  build(){const d=dzNew(17,21);d.rect(0,0,20,16,0);for(const[r,q]of[[0,0],[0,16],[20,0],[20,16]])d.P(r,q,-1);d.rect(0,0,20,1,1);d.rect(5,4,7,13,1);d.rect(18,3,20,15,2);d.rect(14,10,20,11,3);return d.c}},
+ {id:'ay-kedi-ayrac-ince-v1',key:'cat2',cols:27,acc:'bookmark',jt:'custom',stitch:'brick',lvl:2,col:'animal',alt:1,hex:['#232328','#f2e4cc','#e59aa6','#e2b13c','#2e8088'],
+  build(){const d=dzNew(27,84);d.rect(26,9,83,17,4);d.poly([[77,13],[84.5,8],[84.5,18]],-1);d.rect(34,9,35,17,3);d.rect(48,9,49,17,3);
+   d.ell(14,13,12.5,12.5,0);d.poly([[7,2],[0,2.5],[7,10]],0);d.poly([[7,24],[0,23.5],[7,16]],0);d.poly([[6,4],[2,4],[6,8]],2);d.poly([[6,22],[2,22],[6,18]],2);
+   d.ell(17,13,5,7,1);d.ell(12,7,1.8,2.4,3);d.ell(12,19,1.8,2.4,3);d.P(11,7,0);d.P(12,7,0);d.P(11,19,0);d.P(12,19,0);d.P(15,12,2);d.P(15,13,2);d.ell(26,9.5,2.6,3,1);d.ell(26,16.5,2.6,3,1);return d.c}}];
+DZ.push(...DZ2);
+Object.assign(NT.tr.d,{e1:'Altın-siyah püskül küpe',e2:'Mini ayçiçeği küpe',e3:'Lavanta dalı küpe',e4:'Lacivert hilal-yıldız küpe',e5:'Turkuaz damla küpe',b1:'Baş harfli bileklik',b2:'Çiçek bahçesi bileklik',b3:'Zikzak bileklik',b4:'Kilim bileklik',b5:'Kalpli bileklik',p1:'Nazar gözü kolye ucu',p2:'Yaprak kolye ucu',p3:'Güneş kolye ucu',p4:'Lotus kolye ucu',p5:'Elmas kolye ucu',k1:'Minik tilki anahtarlık',k2:'Baykuş anahtarlık',k3:'Kalp anahtarlık',k4:'Baş harfli anahtarlık',k5:'Mini kitap anahtarlık',cat2:'Kedi ayracı (ince, uzun)'});
+Object.assign(NT.en.d,{e1:'Gold and black tassel earring',e2:'Mini sunflower earring',e3:'Lavender sprig earring',e4:'Navy crescent and star earring',e5:'Turquoise drop earring',b1:'Initial bracelet',b2:'Flower garden bracelet',b3:'Zigzag bracelet',b4:'Kilim bracelet',b5:'Heart bracelet',p1:'Evil eye pendant',p2:'Leaf pendant',p3:'Sun pendant',p4:'Lotus pendant',p5:'Gem pendant',k1:'Little fox keychain',k2:'Owl keychain',k3:'Heart keychain',k4:'Initial keychain',k5:'Mini book keychain',cat2:'Cat bookmark (slim, long)'});
+
+// ===== v49b: Kış ve Noel/Yılbaşı koleksiyonları (12 özgün sezon deseni; genel 20 desene ek) =====
+const dzSnow=(d,cy,cx,R,ring,arm,mid)=>{d.ell(cy,cx,R+2.2,R+2.2,ring);d.ell(cy,cx,R+.6,R+.6,-1);
+ for(let k=0;k<6;k++){const a=k*Math.PI/3,s=Math.sin(a),c=Math.cos(a);d.brush([[cy,cx],[cy+(R+1.4)*s,cx+(R+1.4)*c]],1,arm);
+  for(const f of[.45,.72]){const br=[cy+f*R*s,cx+f*R*c],l=R*.3,b1=a+Math.PI/3.2,b2=a-Math.PI/3.2;d.brush([br,[br[0]+l*Math.sin(b1),br[1]+l*Math.cos(b1)]],.8,arm);d.brush([br,[br[0]+l*Math.sin(b2),br[1]+l*Math.cos(b2)]],.8,arm)}}
+ d.ell(cy,cx,1.6,1.6,mid)};
+const DZ3=[
+ {id:'ay-buz-kristali-kupe-v1',key:'w1',cols:23,acc:'earring',jt:'earring',stitch:'brick',lvl:3,col:'winter',season:1,hex:['#9bd3f0','#2d6fb8','#ffffff'],
+  build(){const d=dzNew(23,24);dzSnow(d,11.5,11,8.3,0,1,2);return d.c}},
+ {id:'ay-kuzey-isigi-bileklik-v1',key:'w2',cols:96,acc:'bracelet',jt:'bracelet',stitch:'peyote',lvl:2,col:'winter',season:1,hex:['#14213d','#3ddc97','#1f9aa8','#8a5fd1','#f5f5f0'],
+  build(){const C=96,R=13,c=new Int16Array(C*R);for(let r=0;r<R;r++)for(let q=0;q<C;q++){const dy=r-(6+3*Math.sin(q*.2)),a=Math.abs(dy);let v=0;if(a<1.3)v=1;else if(dy<0&&dy>-3.6)v=2;else if(dy>0&&dy<3.4)v=3;else if((q*7+r*13)%31===0)v=4;c[r*C+q]=v}return c}},
+ {id:'ay-karli-cam-ayrac-v1',key:'w3',cols:19,acc:'bookmark',jt:'custom',stitch:'brick',lvl:2,col:'winter',season:1,hex:['#16284a','#2f7a4a','#f6f6f2','#6b4a2b','#8fcf8a'],
+  build(){const d=dzNew(19,78);d.rect(0,0,77,18,0);d.poly([[70,9],[78.5,5],[78.5,13]],-1);
+   for(const[t,b,w]of[[6,24,6],[18,38,8],[32,52,9]]){d.poly([[t,9],[b,9-w],[b,9+w]],1);for(let r=t+2;r<=b;r+=5){const hw=(r-t)/(b-t)*w;for(let q=0;q<19;q++)if(Math.abs(q-9)<hw*.55&&((r-t)%5===2))d.P(r,q,2)}}
+   d.rect(53,8,58,10,3);for(const[r,q]of[[3,3],[9,15],[2,14],[15,2],[28,2],[26,16],[44,15],[40,3],[62,4],[66,14]])d.P(r,q,2);d.P(3,9,4);d.P(4,9,4);d.P(5,9,4);
+   d.rect(62,0,63,18,2);return d.c}},
+ {id:'ay-atkili-penguen-anahtarlik-v1',key:'w4',cols:21,acc:'keychain',jt:'custom',stitch:'brick',lvl:3,col:'winter',season:1,hex:['#1d2233','#f5f5f0','#e8761f','#c8283c'],
+  build(){const d=dzNew(21,28);d.ell(15,10,11,8.4,0);d.ell(8,10,6.2,6.2,0);d.ell(18,10,8,5.2,1);d.ell(8,6.8,1.6,1.4,1);d.ell(8,13.2,1.6,1.4,1);d.P(8,7,0);d.P(8,13,0);
+   d.poly([[10,8.2],[10,11.8],[13,10]],2);d.rect(14,3,15,17,3);d.rect(16,13,20,15,3);d.rect(17,14,19,14,1);d.P(14,6,1);d.P(14,10,1);d.P(14,14,1);d.ell(26,5,1.4,2.8,2);d.ell(26,15,1.4,2.8,2);d.ell(14,1.8,4,1.7,0);d.ell(14,18.2,4,1.7,0);return d.c}},
+ {id:'ay-kuzey-eldiveni-kolye-v1',key:'w5',cols:17,acc:'pendant',jt:'pendant',stitch:'brick',lvl:2,col:'winter',season:1,hex:['#c8283c','#f6f2e8','#1f4f8a'],
+  build(){const d=dzNew(17,27);d.rect(0,6,2,10,0);d.rect(1,7,1,9,-1);d.ell(12,8,8,6.4,2);d.ell(13,1.5,3.6,2.2,2);d.rect(18,2,19,14,2);d.rect(19,2,26,14,1);d.rect(21,2,22,14,0);d.rect(24,2,25,14,0);d.rect(3,5,4,11,2);
+   for(const[r,q]of[[7,6],[7,10],[11,4],[11,12],[14,8],[9,8],[15,5],[15,11]])d.P(r,q,1);d.P(5,8,1);return d.c}},
+ {id:'ay-karli-dag-bileklik-v1',key:'w6',cols:13,acc:'bracelet',jt:'bracelet',stitch:'loom',lvl:2,col:'winter',season:1,hex:['#16284a','#5a6f8f','#f6f6f2','#f2d36b'],
+  build(){const C=13,R=120,c=new Int16Array(C*R);for(let r=0;r<R;r++)for(let q=0;q<C;q++){const p=r%30,h=Math.max(0,11-Math.abs(p-15)*.75),top=12-h;let v=0;if(q>=top&&h>0)v=q<=top+2.2?2:1;else if((r*5+q*11)%37===0&&q<7)v=3;c[r*C+q]=v}return c}},
+ {id:'ay-minik-cam-kupe-v1',key:'x1',cols:15,acc:'earring',jt:'earring',stitch:'brick',lvl:2,col:'xmas',season:1,hex:['#1f7a43','#d4a853','#c8283c','#6b4a2b'],
+  build(){const d=dzNew(15,31);d.poly([[0,7],[1,2],[1,12]],1);d.poly([[2,7],[11,1],[11,13]],0);d.poly([[8,7],[18,.2],[18,13.8]],0);d.poly([[15,7],[25,-.5],[25,14.5]],0);d.rect(25,6,30,8,3);
+   d.rect(0,7,3,7,1);for(const[r,q]of[[7,6],[13,5],[13,9],[17,7],[21,4],[21,10],[22,7]])if(d.c[r*15+q]>=0)d.P(r,q,r%2?2:1);for(const[r,q]of[[10,7],[16,4],[16,10]])if(d.c[r*15+q]>=0)d.P(r,q,1);return d.c}},
+ {id:'ay-zencefilli-kurabiye-anahtarlik-v1',key:'x2',cols:19,acc:'keychain',jt:'custom',stitch:'brick',lvl:2,col:'xmas',season:1,hex:['#b5703a','#f6f0e6','#c8283c','#2b1a10'],
+  build(){const d=dzNew(19,26);d.ell(4.5,9,4.6,4.4,0);d.rect(8,5,16,13,0);d.brush([[9,6],[11,1.2]],1.6,0);d.brush([[9,12],[11,16.8]],1.6,0);d.brush([[16,6],[23,3]],1.9,0);d.brush([[16,12],[23,15]],1.9,0);d.rect(8,5,17,13,0);
+   d.P(3,7,3);d.P(3,11,3);d.P(6,8,2);d.P(6,9,2);d.P(6,10,2);d.P(7,9,2);d.P(10,9,2);d.P(12,9,2);d.P(14,9,2);d.P(10,9,2);d.P(12,9,2);d.P(14,9,2);
+   for(const[r,q]of[[1,6],[1,12]])d.P(r,q,-1);d.P(1,9,2);d.P(1,8,2);d.P(1,10,2);d.rect(10,0,10,1,1);d.rect(10,17,10,18,1);d.rect(23,1,24,2,1);d.rect(23,16,24,17,1);d.rect(16,5,16,13,1);return d.c}},
+ {id:'ay-kirmizi-burunlu-geyik-kolye-v1',key:'x3',cols:23,acc:'pendant',jt:'pendant',stitch:'brick',lvl:3,col:'xmas',season:1,hex:['#8a5a34','#c8a06a','#c8283c','#1a1a1a','#f6f0e6'],
+  build(){const d=dzNew(23,26);d.rect(0,10,1,12,1);d.rect(1,11,1,11,-1);d.rect(2,10,5,12,0);d.brush([[8,6],[4,3],[1,3]],1.1,1);d.brush([[5,3.5],[4,7]],1,1);d.brush([[6,5],[7,1.5]],1,1);d.brush([[8,17],[4,20],[1,20]],1.1,1);d.brush([[5,19.5],[4,16]],1,1);d.brush([[6,18],[7,21.5]],1,1);
+   d.ell(11,11.5,5.4,6.6,0);d.ell(17,11.5,6,5.2,0);d.brush([[10,6],[13,2]],1.8,0);d.brush([[10,17],[13,21]],1.8,0);d.ell(20,11.5,2.2,3.6,4);d.ell(21.5,11.5,2.6,2.6,2);d.ell(14,7.5,1.3,1.3,3);d.ell(14,15.5,1.3,1.3,3);d.P(13,7,4);d.P(13,16,4);return d.c}},
+ {id:'ay-altin-yildiz-susu-v1',key:'x4',cols:25,acc:'ornament',jt:'custom',stitch:'brick',lvl:2,col:'xmas',season:1,hex:['#d4a853','#f3dc8e','#a8782c'],
+  build(){const d=dzNew(25,28);d.rect(0,11,2,13,0);d.rect(1,12,1,12,-1);d.poly(dzStar(15,12,12.4,5.2).map(([r,q])=>[r,q]),0);d.poly(dzStar(15,12,8.2,3.4),1);d.poly(dzStar(15,12,3.6,1.8),2);return d.c}},
+ {id:'ay-yilbasi-celengi-susu-v1',key:'x5',cols:25,acc:'ornament',jt:'custom',stitch:'brick',lvl:3,col:'xmas',season:1,hex:['#1f7a43','#c8283c','#5fae6e','#d4a853'],
+  build(){const d=dzNew(25,29);d.rect(0,11,2,13,3);d.rect(1,12,1,12,-1);d.ell(14.5,12,12,12,0);d.ell(14.5,12,6.2,6.2,-1);
+   for(let k=0;k<14;k++){const a=k*Math.PI*2/14;d.P(14.5+9.1*Math.sin(a)*1.0,12+9.1*Math.cos(a),k%3?2:0)}
+   for(const[r,q]of[[5,8],[6,17],[12,2],[12,22],[18,4],[19,20],[8,12]])d.ell(r,q,1.1,1.1,1);
+   d.poly([[22,12],[28,5],[28,10]],1);d.poly([[22,12],[28,19],[28,14]],1);d.rect(21,11,24,13,3);return d.c}},
+ {id:'ay-ataturk-cicegi-ayrac-v1',key:'x6',cols:19,acc:'bookmark',jt:'custom',stitch:'brick',lvl:3,col:'xmas',season:1,hex:['#1f4a2e','#c8283c','#4b9a58','#f2c230','#e04f5f'],
+  build(){const d=dzNew(19,80);d.rect(0,0,79,18,0);d.poly([[73,9],[80.5,5],[80.5,13]],-1);
+   for(let k=0;k<8;k++){const a=k*Math.PI/4,s=Math.sin(a),c=Math.cos(a);d.brush([[11,9],[11+8*s,9+8*c]],1.9,k%2?4:1)}
+   d.ell(11,9,2.4,2.4,3);d.brush([[19,9],[50,9]],.6,2);d.ell(28,5.5,2.2,3.4,2);d.ell(36,13,2.2,3.4,2);d.ell(44,5.5,2.2,3.4,2);d.ell(52,13,2.2,3.4,2);d.rect(62,0,63,18,1);d.rect(66,0,66,18,3);return d.c}}];
+DZ.push(...DZ3);
+Object.assign(NT.tr.d,{w1:'Buz Kristali küpe',w2:'Kuzey Işığı peyote bileklik',w3:'Karlı Çam dar ayraç',w4:'Atkılı Penguen anahtarlık',w5:'Kuzey Eldiveni kolye',w6:'Karlı Dağ tezgâh bilekliği',x1:'Minik Çam küpe',x2:'Zencefilli Kurabiye anahtarlık',x3:'Kırmızı Burunlu Geyik kolye',x4:'Altın Yıldız ağaç süsü',x5:'Yılbaşı Çelengi ağaç süsü',x6:'Atatürk Çiçeği dar ayraç'});
+Object.assign(NT.en.d,{w1:'Ice Crystal earring',w2:'Northern Lights peyote bracelet',w3:'Snowy Pine slim bookmark',w4:'Scarf Penguin keychain',w5:'Northern Mitten pendant',w6:'Snowy Mountain loom bracelet',x1:'Mini Pine earring',x2:'Gingerbread keychain',x3:'Red-Nosed Reindeer pendant',x4:'Gold Star flat ornament',x5:'New Year Wreath flat ornament',x6:'Poinsettia slim bookmark'});
+
 const OLDD=[['heart','pendant',2,'pHeart'],['star','earring',3,'pStar'],['text','bracelet',-1,'pName'],['circle','tassel',4,'pCircle']];
-const ACCS=['earring','pendant','bracelet','bookmark','tassel'],ACCN={earring:'aEar',pendant:'aPen',bracelet:'aBra',bookmark:'aBook',tassel:'aTas'};
+const ACCS=['earring','bracelet','pendant','keychain','ornament','bookmark','tassel'],ACCN={earring:'aEar',pendant:'aPen',bracelet:'aBra',bookmark:'aBook',tassel:'aTas',keychain:'aKey',ornament:'aOrn'};
+const COLS=['nature','animal','geo','symbol','letter','love','winter','xmas'];
 const LVN=['','lv1','lv2','lv3'];
 let dzMap=null;async function dzPal(d){await loadDB().catch(()=>null);return d.hex.map(h=>{const rgb=unhex(h),n=DB&&DB.length?nearDB(rgb,1)[0][1]:null;return n?{rgb:n.rgb.slice(),code:n.code}:{rgb,code:''}})}
 async function dzGrid(d){const pal=await dzPal(d),cells=d.build();return{jt:d.jt,cols:dzDims(d).cols,rows:dzDims(d).rows,stitch:d.stitch,cells,pal:pal.map(p=>p.rgb),db:pal.map(p=>p.code),lock:[],bd:[],done:[],cur:0,sk:0,notes:'',tpl:d.id}}
@@ -2740,17 +2854,18 @@ function dzDraw(cv,cells,cols,rows,stitch,rgb){const x=cv.getContext('2d'),b=BEA
   x.fillStyle='#efe7d8';x.fillRect(0,0,cv.width,cv.height);
   for(let i=0;i<cells.length;i++){const p=cells[i];if(p<0)continue;const r=Math.floor(i/cols),q=i%cols,u=(q+.5+(stitch==='brick'&&r%2?.5:0))*b.w*k,v=(r+.5+(stitch==='peyote'&&q%2?.5:0))*b.h*k,cx=tr?ox+v:ox+u,cy=tr?oy+H*k-u:oy+v,rx=(tr?b.h:b.w)*k*.46,ry=(tr?b.w:b.h)*k*.46;
     x.fillStyle='rgb('+rgb[p].join()+')';x.beginPath();x.ellipse(cx,cy,rx,ry,0,0,7);x.fill();x.lineWidth=Math.max(.4,k*.12);x.strokeStyle='rgba(0,0,0,.45)';x.stroke()}}
-function dzList(){const o=[];for(const d of DZ){const m=dzDims(d);o.push({id:d.id,own:1,key:d.key,name:tn('d')[d.key],acc:d.acc,stitch:d.stitch,lvl:d.lvl,feat:d.feat,cols:m.cols,rows:m.rows,cells:m.cells,rgb:d.hex.map(unhex),n:d.hex.length})}
-  OLDD.forEach(([s,jt,f,k],i)=>{const[cols,rows]=jtDims(jt,'brick'),cells=shapeCells(s,cols,rows,'brick','Ada',f),acc=jt==='tassel'?'tassel':jt;o.push({id:'old'+i,own:0,old:i,name:T(k),acc,stitch:'brick',lvl:1,feat:0,cols,rows,cells,rgb:DEFPAL,n:new Set(Array.from(cells).filter(v=>v>=0)).size})});return o}
+function dzList(){const o=[];for(const d of DZ){const m=dzDims(d);o.push({id:d.id,own:1,key:d.key,name:tn('d')[d.key],acc:d.acc,stitch:d.stitch,lvl:d.lvl,feat:d.feat,col:d.col,alt:d.alt,season:d.season,cols:m.cols,rows:m.rows,cells:m.cells,rgb:d.hex.map(unhex),n:d.hex.length})}
+  OLDD.forEach(([s,jt,f,k],i)=>{const[cols,rows]=jtDims(jt,'brick'),cells=shapeCells(s,cols,rows,'brick','Ada',f),acc=jt==='tassel'?'tassel':jt;o.push({id:'old'+i,own:0,old:i,name:T(k),acc,stitch:'brick',lvl:1,feat:0,col:['love','symbol','letter','geo'][i],cols,rows,cells,rgb:DEFPAL,n:new Set(Array.from(cells).filter(v=>v>=0)).size})});return o}
 function dzCard(d){const fs=finSize({cols:d.cols,rows:d.rows,stitch:d.stitch},{}),tech=stName(d.stitch);
   return`<button class="pre dz" data-d="${d.id}" aria-label="${esc(d.name)}"><canvas width="240" height="150"></canvas><b>${esc(d.name)}</b><small>${tech} · ${fs.W.toFixed(1)} × ${fs.H.toFixed(1)} cm · ${tn('nCol',d.n)}</small><small>${tn(ACCN[d.acc]||'aAny')} · ${tn(LVN[d.lvl])}</small></button>`}
 function dzPaint(box,list){box.querySelectorAll('.dz').forEach(b=>{const d=list.find(x=>x.id===b.dataset.d);if(d)dzDraw(b.querySelector('canvas'),d.cells,d.cols,d.rows,d.stitch,d.rgb)})}
 function dzRender(){const all=dzList(),feat=all.filter(d=>d.feat).slice(0,4);$('presets').innerHTML=feat.map(dzCard).join('');dzPaint($('presets'),feat);
-  const fa=$('fAcc').value,ft=$('fTech').value,fl=$('fLvl').value,sh=all.filter(d=>(!fa||d.acc===fa)&&(!ft||d.stitch===ft)&&(!fl||String(d.lvl)===fl));
+  const fa=$('fAcc').value,ft=$('fTech').value,fl=$('fLvl').value,fc=$('fCol').value,sh=all.filter(d=>(!fa||d.acc===fa)&&(!ft||d.stitch===ft)&&(!fl||String(d.lvl)===fl)&&(!fc||d.col===fc));$('desCount').textContent=tn('nShow',sh.length,all.length);$('fReset').hidden=!(fa||ft||fl||fc);[...$('accChips').children].forEach(b=>b.setAttribute('aria-pressed',(b.dataset.a||'')===fa));[...$('colChips').children].forEach(b=>b.setAttribute('aria-pressed',(b.dataset.c||'')===fc));$('seasonRow').innerHTML=['winter','xmas'].map(k=>`<button type="button" data-s="${k}">${tn('colN')[k]} (${all.filter(d=>d.col===k).length})</button>`).join('');
   $('desGrid').innerHTML=sh.length?sh.map(dzCard).join(''):'<p class="muted">'+tn('noRes')+'</p>';dzPaint($('desGrid'),sh);$('allDesBtn').textContent=tn('allDes')+' ('+all.length+')'}
-function dzFilters(){const keep=['fAcc','fTech','fLvl'].map(i=>$(i).value),op=(v,t)=>`<option value="${v}">${t}</option>`;
-  $('fAcc').innerHTML=op('',tn('fAcc')+': '+tn('all'))+ACCS.map(a=>op(a,tn(ACCN[a]))).join('');$('fTech').innerHTML=op('',tn('fTech')+': '+tn('all'))+STITCHES.map(s=>op(s,stName(s))).join('');$('fLvl').innerHTML=op('',tn('fLvl')+': '+tn('all'))+[1,2,3].map(l=>op(l,tn(LVN[l]))).join('');
-  ['fAcc','fTech','fLvl'].forEach((i,k)=>$(i).value=keep[k]||'')}
+function dzFilters(){const keep=['fAcc','fTech','fLvl','fCol'].map(i=>$(i).value),op=(v,t)=>`<option value="${v}">${t}</option>`;
+  $('fAcc').innerHTML=op('',tn('fAcc')+': '+tn('all'))+ACCS.map(a=>op(a,tn(ACCN[a]))).join('');$('fTech').innerHTML=op('',tn('fTech')+': '+tn('all'))+STITCHES.map(s=>op(s,stName(s))).join('');$('fLvl').innerHTML=op('',tn('fLvl')+': '+tn('all'))+[1,2,3].map(l=>op(l,tn(LVN[l]))).join('');$('fCol').innerHTML=op('',tn('fCol')+': '+tn('all'))+COLS.map(c=>op(c,tn('colN')[c])).join('');
+  ['fAcc','fTech','fLvl','fCol'].forEach((i,k)=>$(i).value=keep[k]||'');
+  $('accChips').innerHTML=['',...ACCS.filter(a=>a!=='tassel'&&a!=='bookmark'||1)].map(a=>`<button type="button" data-a="${a}" aria-pressed="false">${a?tn(ACCN[a]):tn('all')}</button>`).join('');$('colChips').innerHTML=['',...COLS].map(c=>`<button type="button" data-c="${c}" aria-pressed="false">${c?tn('colN')[c]:tn('fCol')+': '+tn('all')}</button>`).join('');$('fReset').textContent=tn('fReset')}
 // Tek dokunuşla kopya: her açılış yeni bir proje (curId boş) ve yeni bir grid; başka projeye bilgi sızmaz
 async function dzOpen(id){const o=dzList().find(x=>x.id===id);if(!o)return;
   if(!o.own){presetFill=OLDD[o.old][2];$('jtype').value=OLDD[o.old][1];$('jtype').onchange();$('shape').value=OLDD[o.old][0];$('shape').onchange();
@@ -2762,7 +2877,11 @@ async function dzOpen(id){const o=dzList().find(x=>x.id===id);if(!o)return;
   v3.model=JT[grid.jt].m;go('studio');setTool('tap');fitZoom();renderAll();autosave()}
 $('presets').onclick=$('desGrid').onclick=e=>{const b=e.target.closest('[data-d]');if(b)dzOpen(b.dataset.d)};
 $('allDesBtn').onclick=()=>{const bx=$('allDes');bx.hidden=!bx.hidden;if(!bx.hidden)dzRender()};
-['fAcc','fTech','fLvl'].forEach(i=>$(i).onchange=dzRender);
+['fAcc','fTech','fLvl','fCol'].forEach(i=>$(i).onchange=dzRender);
+$('accChips').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;$('fAcc').value=b.dataset.a;dzRender()};
+$('colChips').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;$('fCol').value=b.dataset.c;dzRender()};
+$('seasonRow').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;$('allDes').hidden=false;['fAcc','fTech','fLvl'].forEach(i=>$(i).value='');$('fCol').value=b.dataset.s;dzRender();$('allDes').scrollIntoView({block:'start'})};
+$('fReset').onclick=()=>{['fAcc','fTech','fLvl','fCol'].forEach(i=>$(i).value='');dzRender()};
 $('pickDes').onclick=()=>$('presets').scrollIntoView({behavior:'smooth',block:'center'});
 // Ana sayfa: kaldığım yerden devam et (son projenin gerçek küçük resmi); proje yoksa kart hiç görünmez
 function newHome(a){try{dzFilters();dzRender();$('pickDes').textContent=tn('pickDes');$('contBtn').textContent=tn('cont');
