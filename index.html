@@ -2456,7 +2456,6 @@ async function makePDFfile(onProg,sale){if(!windowGrid())return null;if(!sale)aw
     const connection=saleConnection(kind);
     wrap(sT('connectionH'),11,SAN,true);wrap(sT(connection),9);wrap(sT('connectionCheck'),8);
     if(connection!=='connectUnknown')wrap(sT('connectionSource'),8);gap(4);
-    if(sale.bw){wrap(sT('bwNote'),8);gap(1)}
     wrap(sT('recipeH'),11,SAN,true);saleRecipe(sT).forEach(l=>{if(/\{p\}/.test(l))lateLine(()=>l.replace('{p}',instrPage||'?'),l.replace(/,? (sayfa|page) \{p\}/,''));else wrap(l,10)});
     if(sale.rows)lateLine(()=>sT('rowsRef').replace('{p}',rowsPage||'?'),sT('rowsRef').replace(/,? (sayfa|page) \{p\}/,''));if(o.nl)wrap(sT('legendRef'),9);gap(6)}
   else{
@@ -2484,13 +2483,21 @@ async function makePDFfile(onProg,sale){if(!windowGrid())return null;if(!sale)aw
   cell(hd,true);for(const v of c.cols){cell([{sy:v.j},{sw:hex(grid.pal[v.j])},v.j+1,dbOf(v.j)||(sale?'—':''),fin(dbOf(v.j)),v.k,v.kw,`${v.packs} × ${v.pg} g`]);if(fq.length)await drain()}
   if(sale){gap(4);
     if(sale.issues.missing)wrap(sT('noCode'),9);
-    if(sale.issues.unverified)wrap(sT('unvNote'),9)}
+    else if(sale.issues.unverified)wrap(sT('unvNote'),9)}
   if(grid.notes){gap(6);wrap(T('notesL')+': '+grid.notes,10)}gap(4);wrap(T('pdfEst'),8);if(sale){gap(2);wrap(sT('digital'),8);{const pc=pieceInfo(grid);if(pc.n>1){gap(2);wrap(T('pieceW',pc.n,pc.big,pc.tot),8)}}}if(sale&&tlp.length>1)saleMap();
   await endText();T0=tpc;
   // şablon sayfaları: vektör. Başlık yazısı (her dilde) küçük, kayıpsız bir resim şeridi.
   const n=tlp.length;let i=0;const pn0=tpc+1;if(sale)await saleFull(pn0);
   for(const{r0,r1,q0,q1}of tlp){i++;if(onProg)onProg(i,n);const P=pdfPainter(PHm);tileDraw(P,r0,q0,r1,q1,o,Mm,Mm+9,CWm);P.line(Mm,Mm+8,Mm+CWm,Mm+8,.2,'#000000');
-    const HK=12,hc=document.createElement('canvas');hc.width=Math.round(CWm*HK);hc.height=7*HK;{const hx=hc.getContext('2d'),fp=8*.3528*HK;hx.fillStyle='#fff';hx.fillRect(0,0,hc.width,hc.height);hx.textBaseline='middle';hx.font=`${fp}px ${SAN}`;hx.fillStyle='#555';hx.textAlign='left';hx.fillText(nm,0,hc.height/2,hc.width*.42);hx.textAlign='right';hx.fillText((sale?dtag:'')+T('pdfPage',i,n,r0+1,r1+1,q0+1,q1+1)+(sale?' · '+sT('pdfNo')+' '+(pn0+i):''),hc.width,hc.height/2,hc.width*.55)}
+    const HK=12,hc=document.createElement('canvas');hc.width=Math.round(CWm*HK);hc.height=7*HK;
+    const hx=hc.getContext('2d'),fp=8*.3528*HK,headerY=hc.height*(sale ? .27 : .5);
+    hx.fillStyle='#fff';hx.fillRect(0,0,hc.width,hc.height);hx.textBaseline='middle';hx.font=`${fp}px ${SAN}`;hx.fillStyle='#555';
+    hx.textAlign='left';hx.fillText(nm,0,headerY,hc.width*.42);
+    hx.textAlign='right';hx.fillText((sale?dtag:'')+T('pdfPage',i,n,r0+1,r1+1,q0+1,q1+1)+(sale?' · '+sT('pdfNo')+' '+(pn0+i):''),hc.width,headerY,hc.width*.55);
+    if(sale?.bw){
+      // Both sales modes use the same fixed header bounds and chart position.
+      hx.textAlign='left';hx.fillText(sT('bwNote'),0,hc.height*.75,hc.width);
+    }
     const rgb=rgbOf(hc),hw=hc.width,hh=hc.height;hc.width=hc.height=0;await doc.addPage(String(P),[{rgb,w:hw,h:hh,x:Mm,y:Mm,wmm:CWm,hmm:7}]);await tick()}
   pageOffset=tlp.length+Number(!!sale);
   // sıra sıra okuma
@@ -2550,7 +2557,7 @@ async function makePDFfile(onProg,sale){if(!windowGrid())return null;if(!sale)aw
 // SATIŞ PDF'si: yalnız uygulamada tanımlı/doğrulanmış bilgiler yazılır (yön yalnız kareleme için; diğer tekniklerde çalışma yönü uydurulmaz)
 const SALE_PDF_RELEASE='v56';
 const SALE_T={tr:{sum:'Satış PDF’si',nameL:'Ürün adı',photoL:'Bitmiş iş fotoğrafı (isteğe bağlı)',go:'Satış PDF’si oluştur',note:'Normal PDF’ten ayrıdır. Renkli, sembollü A4 şema ve gerçek boncuk kodları kullanılır.',
- oneBead:'her kare tek boncuk, tek renk',startH:'Başlangıç noktası ve sıra yönü',recipeH:'Kısa yapım tarifi',noCode:'“—” ile gösterilen renklerde Miyuki kodu eşleşmedi; kod uydurulmadı, şablondaki renk numarası geçerlidir.',
+ oneBead:'her kare tek boncuk, tek renk',startH:'Başlangıç noktası ve sıra yönü',recipeH:'Kısa yapım tarifi',noCode:'Tire (—) kesinleşmemiş kodu gösterir. Kod uydurulmadı. Şemadaki renk numarası geçerlidir.',
  stBrick:'Şablonun ilk dolu 2 sırası aşağıda büyütülmüş, numaralı yakın plan olarak gösterilir. Sıralar yukarıdan aşağı, boncuklar soldan sağa numaralanır. Bu yalnızca şema gösterimidir: örmeye giriş noktası ve çalışma yönü bu uygulamada fiziksel olarak doğrulanmadığı için yazılmamıştır.',
  stPeyote:'Şablonun ilk 3 dolu sütunu aşağıda büyütülmüş, numaralı yakın plan olarak gösterilir. Sütunlar soldan sağa, boncuklar yukarıdan aşağı numaralanır. Bu yalnızca şema gösterimidir: örmeye giriş noktası ve çalışma yönü bu uygulamada fiziksel olarak doğrulanmadığı için yazılmamıştır.',
  stSquare:'Başlangıç: şablonun 1. sırası. Sıra yönleri (→ sağa, ← sola): ',
@@ -2564,7 +2571,7 @@ const SALE_T={tr:{sum:'Satış PDF’si',nameL:'Ürün adı',photoL:'Bitmiş iş
  r6:'Brick, loom ve peyote için doğrulanmış sıra sıra çalışma tarifi bu sürümde yoktur (fiziksel doğrulama yapılmadı); bu yüzden tarif uydurulmadı.',
  codesH:'Kodu eksik renkler',closeH:'Şema yakın planı',closeCap:'Yakın plan · {a}',rowW:'sıra',colW:'sütun',bwOpt:'Az mürekkepli (siyah-beyaz) çalışma şeması',bwNote:'Çalışma paftaları az mürekkepli (siyah-beyaz); ızgara, numara, sembol, kod ve ölçek aynı.', sugBtn:'Önerileri onayla',sugOk:'öneri uygun',sugHigh:'fark yüksek, elle seç',sugAmb:'belirsiz (iki aday çok yakın), elle seç',sugDup:'aynı koda düşüyor, elle seç',sugSel:'seçildi:',none:'seçilmedi',readyOk:'Tüm renklerde Miyuki kodu var: satışa hazır.',readyVer:'Satışa hazır değil: {n} renk kodu gerçek boncukla karşılaştırılmalı veya çakışma giderilmeli. Taslak PDF oluşturulabilir.',verL:'Gerçek boncukla karşılaştırdım',draftVer:'TASLAK: bazı kodlar gerçek boncukla karşılaştırılmadı, satışa hazır değil.',unvNote:'TASLAK: Çakışan veya doğrulaması tamamlanmamış kodlar çizgiyle gösterilir.',readyNo:'Satışa hazır değil: {n} renkte Miyuki kodu yok. Aşağıdan en yakın katalog rengini seçebilirsin; seçmezsen PDF TASLAK damgalı çıkar.',pickNote:'Seçim yalnız PDF’deki kod etiketidir; şablonun rengi ve deseni değişmez.'},
  en:{sum:'Sales PDF',nameL:'Product name',photoL:'Photo of the finished piece (optional)',go:'Create sales PDF',note:'Separate from the normal PDF. Uses a colour, symbol A4 chart and real bead codes.',
- oneBead:'each square is one bead, one colour',startH:'Starting point and row direction',recipeH:'Short making guide',noCode:'Colours shown as "—" had no Miyuki code match; no code was invented, use the colour number in the chart.',
+ oneBead:'each square is one bead, one colour',startH:'Starting point and row direction',recipeH:'Short making guide',noCode:'A dash marks an unconfirmed sale code. Use the colour number in the chart.',
  stBrick:'The first 2 filled rows of the chart are shown enlarged below as a numbered close-up. Rows are numbered top to bottom and beads left to right. This is a chart view only: the entry point and working direction are not stated because they are not physically verified in the app.',
  stPeyote:'The first 3 filled columns of the chart are shown enlarged below as a numbered close-up. Columns are numbered left to right and beads top to bottom. This is a chart view only: the entry point and working direction are not stated because they are not physically verified in the app.',
  stSquare:'Start: row 1 of the chart. Row directions (→ right, ← left): ',
