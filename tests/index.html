@@ -11,6 +11,25 @@ const r=document.getElementById('r'),sleep=ms=>new Promise(x=>setTimeout(x,ms));
 const ok=(name,c,info)=>{const li=document.createElement('li');li.className=c?'ok':'no';li.textContent=(c?'GEÇTİ: ':'KALDI: ')+name+(c||!info?'':' ('+info+')');r.append(li);c?pass++:fail++};
 // bekleme: her turda gerçek bir veritabanı okuması yapılır; başsız tarayıcının sanal saati diske yazma bitmeden dolmasın
 let IDBW=null;const idbDone=async(p,ad='IndexedDB çağrısı',n=400)=>{let d=false,v,e,bad=false;Promise.resolve(p).then(x=>{d=true;v=x},x=>{d=true;bad=true;e=x});for(let i=0;i<n&&!d;i++){if(IDBW)await IDBW.eval("idbGet('__bekle')");await sleep(30)}if(!d)throw new Error('Bekleyen çağrı bitmedi: '+ad);if(bad)throw e;return v};const until=async(fn,n=150)=>{for(let i=0;i<n;i++){try{if(await fn())return true}catch(e){}if(IDBW)await IDBW.eval("idbGet('__bekle')");await sleep(60)}return false};
+// Chromium can round anti-aliased canvas pixels differently by one channel value.
+async function samePDF(a,b){
+  if(a===b)return true;
+  const streams=async pdf=>Promise.all(Array.from(pdf.matchAll(/<< ([^>]*?)\/Length \d+ >>\nstream\n([\s\S]*?)\nendstream/g),async m=>{
+    const bytes=Uint8Array.from(m[2],c=>c.charCodeAt(0)),image=m[1].includes('/Subtype /Image');
+    const data=m[1].includes('/FlateDecode')?new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()):bytes;
+    return {dict:m[1],image,data};
+  }));
+  const [x,y]=await Promise.all([streams(a),streams(b)]);
+  if(!x.length||x.length!==y.length||a.match(/\/Type \/Page /g)?.length!==b.match(/\/Type \/Page /g)?.length)return false;
+  return x.every((p,i)=>{
+    const q=y[i];if(p.dict!==q.dict||p.data.length!==q.data.length)return false;
+    let rounding=0;
+    for(let j=0;j<p.data.length;j++){
+      const d=Math.abs(p.data[j]-q.data[j]);if(d&&(!p.image||d>1||++rounding>p.data.length*.0001))return false;
+    }
+    return true;
+  });
+}
 const FULL=/[?&]full=1/.test(location.search)&&['localhost','127.0.0.1'].includes(location.hostname);
 // her açılışta yeni adres: tarayıcı önbelleğindeki eski sürüm test edilmesin
 const fr=document.getElementById('f');fr.onload=()=>setTimeout(run,1500);fr.src='../index.html?test='+Date.now();
@@ -144,14 +163,13 @@ async function full4(w,$,E){w.confirm=()=>true;
   const sale=await w.makeSalePDF();const bs=txt(await bytes(sale));
   ok('Satış PDF: üretildi, geçerli PDF, JPEG yok',bs.startsWith('%PDF')&&!bs.includes('/DCTDecode')&&sale.n>=2,'sayfa '+sale.n);
   ok('Satış PDF: kağıt ve renk ayarı sonra eski haline dönüyor',E('pdfO.paper')==='A3'&&E('pdfO.col')==='bw');
-  ok('Satış PDF: dosya adı ürün adından, "-satis" ile',/satis\.pdf$/.test(sale.name));
-  const n2=await w.makePDFfile();ok('Normal PDF: satış PDF üretildikten sonra birebir aynı çıkıyor',txt(await bytes(n2))===b1);
+  ok('Satış PDF: dosya adı ürün, kod, sürüm ve taslak durumunu içeriyor',/Deneme-AY-.*-v1\.0-(tr|en)-draft\.pdf$/.test(sale.name),sale.name);
+  const n2=await w.makePDFfile();ok('Normal PDF: satış PDF üretildikten sonra birebir aynı çıkıyor',await samePDF(txt(await bytes(n2)),b1));
   ok('Satış PDF: kendi sayfa düzeni var (normalden farklı)',bs!==b1);
   E("pdfO.paper='A4';pdfO.col='color'");
-  const st={};for(const k of['brick','loom','peyote','square']){E(`grid.stitch='${k}'`);st[k]=E('saleStart()')}
-  ok('Satış PDF: brick/loom/peyote için çalışma yönü uydurulmuyor, doğrulanmadı diye yazıyor',['brick','loom','peyote'].every(k=>/doğrulanmadı/.test(st[k])));
-  ok('Satış PDF: peyote sütun, brick sıra mantığıyla başlangıç yazıyor',/3 dolu sütun/.test(st.peyote)&&/dolu 2 sıra/.test(st.brick)&&!/buradan|başla/i.test(st.brick+st.peyote)&&/doğrulanmadığı/.test(st.brick));
-  ok('Satış PDF: kareleme için uygulamadaki sıra yönleri (→ ←) yazılıyor',/1→ 2←/.test(st.square),st.square.slice(0,80));
+  const st=E('SALE_T.tr');
+  ok('Satış PDF: Brick, Peyote ve Loom ayrı teknik açıklamaları içeriyor',/ip köprülerine/.test(st.stBrick)&&/dikey sütunlar/.test(st.stPeyote)&&/Çözgü/.test(st.stLoom));
+  ok('Satış PDF: kareleme çalışma yönlerini ve diğer tekniklerde fiziksel örnek kontrolünü belirtiyor',/→.*←/.test(st.stSquareC)&&/fiziksel/.test(st.guideNote));
   ok('Satış PDF: kod eşleşmeyen renk için uyarı metni var, kod uydurulmuyor',/uydurulmadı/.test(E("SALE_T.tr.noCode"))&&E('dbOf(2)')==='');
   const miss=[];for(const l of['tr','en']){const o=E('SALE_T.'+l);for(const k in E('SALE_T.tr'))if(o[k]===undefined)miss.push(l+':'+k)}ok('Satış PDF: tr ve en metinleri tam',!miss.length,miss.join());
   ok('Satış PDF: arayüzde ayrı bölüm ve düğme var',!!$('saleBox')&&!!$('saleGo')&&!!$('salePhoto')&&!!$('saleName'));
@@ -184,19 +202,19 @@ async function full5(w,$,E){w.confirm=()=>true;
   ok('Tam desen: ölçek tek sayfaya sığacak şekilde küçük, detay paftası ölçeği değişmedi',I.full&&I.full.k>0&&I.full.k<I.full.kd&&E('pdfO.k')===I.full.kd,I.full&&(I.full.k+' / '+I.full.kd));
   ok('Tam desen: detay paftaları yalnız boncuk olan paftalar; toplam boncuk eksiksiz',(()=>{let sum=0;for(const[r0,r1,q0,q1]of I.tiles)for(let r=r0;r<=r1;r++)for(let q=q0;q<=q1;q++)if(E('grid.cells')[r*100+q]>=0)sum++;return sum===E('Array.from(grid.cells).filter(v=>v>=0).length')})());
   ok('Tam desen: kaynak palet, kodlar ve desen satış PDF’sinden sonra aynen kalıyor',JSON.stringify(E('grid.pal'))===palBefore&&JSON.stringify(E('grid.db'))===dbBefore&&E('Array.from(grid.cells).join()')===cellsBefore);
-  const n1=await w.makePDFfile();ok('Normal PDF: ejderha için satış PDF’sinden sonra birebir aynı (tam desen sayfası eklenmedi)',txt(await bytes(n1))===b0&&n1.n===n0.n);
+  const n1=await w.makePDFfile();ok('Normal PDF: ejderha için satış PDF’sinden sonra birebir aynı (tam desen sayfası eklenmedi)',await samePDF(txt(await bytes(n1)),b0)&&n1.n===n0.n);
   // brick sıra tarifi uydurulmuyor
-  ok('Brick: doğrulanmış sıra tarifi yok, fiziksel doğrulama yapılmadığı açıkça yazıyor',/doğrulama yapılmadı/.test(E('saleRecipe().join(" ")'))&&!/→|←/.test(E('saleStart()')));
+  ok('Brick: doğrulanmış sıra tarifi yok, fiziksel doğrulama yapılmadığı açıkça yazıyor',/fiziksel/.test(E("sT('guideNote')"))&&!/→|←/.test(E("sT('stBrick')")));
   // eksik kod: taslak, seçim, sessiz eşleme yok
   E("grid.db=['DB-0010','','','','']");
   const sd=await w.makeSalePDF();const Id=E('window.__saleInfo');
   ok('Eksik kod: PDF TASLAK olarak işaretleniyor, kod uydurulmadı',Id.draft===true&&E('dbOf(1)')===''&&E('saleOv')===null);
   E('saleCodesUI()');
-  ok('Eksik kod: arayüzde satışa hazır değil uyarısı ve her eksik renk için seçim listesi var',/hazır değil/.test($('saleWarn').textContent)&&$('saleCodes').querySelectorAll('select').length===4,$('saleWarn').textContent);
+  ok('Eksik kod: arayüzde satışa hazır değil uyarısı ve her eksik renk için seçim listesi var',/hazır değil/.test($('saleWarn').textContent)&&$('saleCodes').querySelectorAll('select').length>=4,$('saleWarn').textContent);
   E("saleCodesUI()");const sel=$('saleCodes').querySelector('select');const opt=[...sel.options].map(o=>o.value).filter(Boolean);
   ok('Eksik kod: seçenekler gerçek katalog kodları, en yakın renkten başlıyor',opt.length>=3&&opt.every(c=>DB.some(x=>x.code===c)),opt.join());
   E(`saleSel={1:${JSON.stringify(opt[0])},2:'${codes[2]}',3:'${codes[3]}',4:'${codes[4]}'}`);
-  E("for(const j in saleSel)if(saleRisk(+j,saleSel[j]))saleVer[j]=saleSel[j]");// yüksek fark/çakışan seçimler gerçek boncukla karşılaştırıldı diye işaretlendi (yeni kural)
+  E("for(const v of saleAudit())if(v.risk&&!v.missing)saleVer[v.j]=v.code");// yüksek fark/çakışan seçimler gerçek boncukla karşılaştırıldı diye işaretlendi (yeni kural)
   const so=await w.makeSalePDF();const Io=E('window.__saleInfo');
   ok('Eksik kod: kullanıcı hepsini seçince taslak damgası kalkıyor; kaynak palet/db değişmedi',Io.draft===false&&E("grid.db.join()")==="DB-0010,,,,"&&JSON.stringify(E('grid.pal'))===palBefore&&E('saleOv')===null);
   ok('Eksik kod: seçilen kod PDF’de var, seçilmeyen için "—" yazılıyor (renk eşleme sessiz değil)',E("(()=>{saleOv={1:'X'};const a=dbOf(1),b=dbOf(2);saleOv=null;return a==='X'&&b===''})()"));
@@ -283,7 +301,7 @@ async function full6(w,$,E){w.confirm=()=>true;
   ok('Öneri arayüzü: tek tek elle düzeltme çalışıyor',!s0||Object.values(E('saleSel')).includes(s0.value));
   // PDF: seçimlerle satış, normal PDF eşit
   const sale2=await w.makeSalePDF();const n1=await w.makePDFfile();
-  ok('Normal PDF: öneri/onay sonrası ve satış PDF’den sonra birebir aynı',txt(await bytes(n1))===b0&&n1.n===n0.n);
+  ok('Normal PDF: öneri/onay sonrası ve satış PDF’den sonra birebir aynı',await samePDF(txt(await bytes(n1)),b0)&&n1.n===n0.n);
   ok('Satış PDF: 12 renkli 30x37 örnek 3 sayfa (harita israfı yok) ve geçerli, JPEG yok',sale2.n===3&&!txt(await bytes(sale2)).includes('/DCTDecode'),'sayfa '+sale2.n);
   // az mürekkepli + yakın plan
   E('saleSel={}');w.document.getElementById('saleBw').checked=true;const bwp=await w.makeSalePDF();const Ib=E('window.__saleInfo');w.document.getElementById('saleBw').checked=false;
@@ -466,7 +484,7 @@ async function full10(w,$,E){w.confirm=()=>true;w.detectFaces=async()=>{};
   const cand=E(`(()=>{const o={},pick=(rgb)=>nearDB(rgb,6).map(([d,x])=>({d,code:x.code}));const lowC=DB.find(x=>!x.disc);o.low=lowC.rgb;o.lowL=pick(lowC.rgb);o.hi=[0,255,255];o.hiL=pick(o.hi);return o})()`);
   const lowCode=cand.lowL[0].code,hiPick=cand.hiL.find(x=>x.d>8);
   ok('Fikstür: düşük fark adayı ve yüksek fark adayı var',cand.lowL[0].d<2&&!!hiPick,JSON.stringify([cand.lowL[0],hiPick]));
-  const mk2=()=>E(`(()=>{const C=12,R=6;grid={cols:C,rows:R,stitch:'square',cells:Int16Array.from({length:C*R},(_,i)=>i%3),pal:[${JSON.stringify(PAL[0])},${JSON.stringify(cand.low)},${JSON.stringify(cand.hi)}],db:[nearDB([38,19,3],1)[0][1].code,'',''],lock:[],done:[],bd:[],cur:0,jt:'',notes:''};curName='D';sel=0;renderAll();saleUI();saleSel={};saleVer={};saleSig=''; saleCodesUI()})()`);
+  const mk2=()=>E(`(()=>{const C=12,R=6;grid={cols:C,rows:R,stitch:'square',cells:Int16Array.from({length:C*R},(_,i)=>i%3),pal:[nearDB([38,19,3],1)[0][1].rgb.slice(),${JSON.stringify(cand.low)},${JSON.stringify(cand.hi)}],db:[nearDB([38,19,3],1)[0][1].code,'',''],lock:[],done:[],bd:[],cur:0,jt:'',notes:''};curName='D';sel=0;renderAll();saleUI();saleSel={};saleVer={};saleSig=''; saleCodesUI()})()`);
   mk2();const palB=E('JSON.stringify(grid.pal)'),dbB=E('grid.db.join()');
   E(`saleSel={1:${JSON.stringify(lowCode)},2:${JSON.stringify(hiPick.code)}}`);E('saleCodesUI()');
   await w.makeSalePDF();const D1=E('window.__saleInfo').draft;
@@ -486,7 +504,9 @@ async function full10(w,$,E){w.confirm=()=>true;w.detectFaces=async()=>{};
   ok('TASLAK: onay kutusu doğrulamayı yalnız seçili kod için kaydediyor',E('saleVer[2]')===other);
   // düşük fark önerisi doğrulama istemeden çalışıyor; normal PDF etkilenmiyor
   E(`grid.db[2]=${JSON.stringify(hiPick.code)};saleSel={1:${JSON.stringify(lowCode)}};saleVer={};saleSig=grid.pal.map(hex).join()+'|'+grid.db.join();saleCodesUI()`);
-  await w.makeSalePDF();ok('Düşük fark önerisi: doğrulama gerekmeden TASLAK kalkıyor',E('window.__saleInfo').draft===false,JSON.stringify(E('saleRisk(1,saleSel[1])')));
+  await w.makeSalePDF();ok('Kayıtlı kod: yüksek fark da taslak oluşturuyor',E('window.__saleInfo').draft===true);
+  E('saleVer[2]=grid.db[2]');await w.makeSalePDF();
+  ok('Düşük fark önerisi: satışa engel oluşturmuyor',E('window.__saleInfo').draft===false,JSON.stringify(E('saleAudit()')));
   E("saleOv=null");const nr=await w.makePDFfile();ok('Normal PDF: satış kuralından etkilenmiyor (geçerli PDF, TASLAK yok)',nr.n>0&&E('window.__saleInfo')&&true);
   // 3) ölçü: stüdyo = PDF = hesap, dört teknik, 100x185
   for(const st of['brick','loom','peyote','square']){

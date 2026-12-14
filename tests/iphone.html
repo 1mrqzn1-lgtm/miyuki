@@ -21,7 +21,9 @@ const L=['Safari\'de aç: ana sayfa düzgün görünüyor, alt menüde 5 öğe v
  'Kareleme bir tasarımda Üretim > Üretime başla: "Adım tamam" ve "Önceki adım" çalışıyor; şablonda sıradaki boncuk altın çerçeveli.',
  'Uygulamayı tamamen kapat (alttan yukarı kaydırıp at), tekrar aç: projeler ve kaldığın adım yerinde.',
  'Ayarlar > Yedekle: paylaş menüsü açılıyor, dosya Dosyalar\'a kaydedilebiliyor; Yedekten yükle ile geri yüklenebiliyor.',
- 'Uçak modunu aç, uygulamayı aç: internet yokken de açılıyor ve projeler görünüyor.'];
+ 'Uçak modunu aç, uygulamayı aç: internet yokken de açılıyor ve projeler görünüyor.',
+ 'Satış PDF’si oluştur. Hazır olunca PDF’yi paylaş ile Dosyalar’a kaydet, sonra PDF’yi indir bağlantısını da dene. Dosyayı açıp Türkçe karakterleri ve detay paftalarını kontrol et.',
+ 'Bir ürün fotoğrafı seçip satış paketi oluştur. ZIP’i Dosyalar’a indirip aç. PDF, ikas metinleri ve Instagram JPG’sinin açıldığını kontrol et.'];
 const list=document.getElementById('list');list.innerHTML=L.map((t,i)=>`<label><input type="checkbox" data-i="${i}" ${st[i]?'checked':''}><span>${i+1}. ${t}</span></label>`).join('');
 list.onchange=e=>{st[e.target.dataset.i]=e.target.checked;localStorage.setItem(K,JSON.stringify(st))};
 const env=[];const row=(n,v,good)=>env.push(`<div class="${good===undefined?'':good?'y':'n'}">${n}: <b>${v}</b></div>`);

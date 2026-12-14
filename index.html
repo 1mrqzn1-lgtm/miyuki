@@ -557,12 +557,32 @@ input[type=range]{accent-color:var(--champ)}
         <p class="muted" data-i18n="pdfHint2"></p>
         <details id="saleBox" style="margin-top:10px"><summary id="saleSum">Satış PDF’si</summary>
           <label for="saleName" id="saleNameL" class="muted">Ürün adı</label><input id="saleName" type="text" maxlength="60" style="width:100%">
+          <div class="row">
+            <label><span id="saleCodeL"></span> <input id="saleCode" maxlength="24" size="16" pattern="[A-Za-z0-9_\-]+"></label>
+            <label><span id="saleVersionL"></span> <input id="saleVersion" maxlength="16" size="8"></label>
+            <label><span id="saleLanguageL"></span> <select id="saleLanguage"><option value="tr">Türkçe</option><option value="en">English</option></select></label>
+          </div>
+          <label for="saleLicense" id="saleLicenseL" class="muted"></label>
+          <textarea id="saleLicense" maxlength="2000" rows="3" style="width:100%"></textarea>
           <label for="salePhoto" id="salePhotoL" class="muted">Bitmiş iş fotoğrafı (isteğe bağlı)</label><input id="salePhoto" type="file" accept="image/*">
           <p id="saleNote" class="muted"></p>
           <label class="inline" style="margin-top:6px"><input id="saleBw" type="checkbox"> <span id="saleBwL"></span></label>
           <label class="inline" style="margin-top:6px"><input id="saleRows" type="checkbox"> <span id="saleRowsL"></span></label>
           <p id="saleWarn" class="muted"></p><div id="saleCodes"></div>
-          <div class="row"><button id="saleGo" class="primary">Satış PDF’si oluştur</button></div>
+          <div class="row"><button id="saleGo" class="primary">Satış PDF’si oluştur</button><button id="saleShare" hidden></button><a id="saleDownload" hidden></a></div><p id="saleStatus" class="muted" role="status"></p>
+          <details id="packageBox">
+            <summary id="packageTitle"></summary>
+            <div class="row">
+              <label><span id="packageCategoryL"></span> <input id="packageCategory" maxlength="60"></label>
+              <label><span id="packagePriceL"></span> <input id="packagePrice" inputmode="decimal" maxlength="12"></label>
+            </div>
+            <label for="packageTr" id="packageTrL"></label>
+            <textarea id="packageTr" maxlength="4000" rows="3" style="width:100%"></textarea>
+            <label for="packageEn" id="packageEnL"></label>
+            <textarea id="packageEn" maxlength="4000" rows="3" style="width:100%"></textarea>
+            <div class="row"><button id="packageGo" type="button" class="primary"></button><a id="packageDownload" hidden></a></div>
+            <p id="packageStatus" class="muted" role="status"></p>
+          </details>
         </details>
       </div>
       <p id="outHint" class="muted" hidden data-i18n="saveHint">Açılan menüde "Resmi Kaydet"e dokun. Menü açılmazsa aşağıdaki resme basılı tutup "Fotoğraflara Ekle" de.</p>
@@ -576,6 +596,7 @@ input[type=range]{accent-color:var(--champ)}
 <div id="sheetBg" hidden></div>
 <div id="toast" role="status" hidden></div>
 <div id="printArea"></div>
+<script src="sale-package.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 // Diller: telefonun diline göre açılır, başlıktaki seçiciyle değişir. Eksik metin İngilizceye düşer.
@@ -1348,7 +1369,7 @@ function renderPal(){
   // Renk şeridi: tuvalin hemen altında büyük, dokunması kolay renk kutucukları
   $('palStrip').innerHTML=grid.pal.map((c,j)=>`<button class="psw" data-j="${j}" aria-pressed="${sel===j}" aria-label="${j+1} ${dbOf(j)} ${cnt[j]} ${T('pcs')}" style="--c:${hex(c)}"><span>${j+1}</span></button>`).join('')+
     `<button class="psw er" data-j="-1" aria-pressed="${sel<0}" aria-label="${T('eraser')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 20h12M5 15l9-9 5 5-8 8H8z"/></svg></button><button class="psw add" data-j="add" aria-label="${T('addcol')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button>`;
-  if(sel>=0)$('recolor').value=hex(grid.pal[sel]);
+  if(grid.pal[sel])$('recolor').value=hex(grid.pal[sel]);
   if(DB)renderNear();else if(grid)loadDB().then(renderNear).catch(()=>{});
   const b=BEAD[grid.stitch],tot=cnt.reduce((a,v)=>a+v,0);
   $('total').textContent=T('total',tot,cnt.filter(v=>v).length);
@@ -1364,7 +1385,7 @@ function renderRows(){
     const dn=done.includes(a);out.push(`<div class="r${dn?' done':''}"><button class="rb" data-a="${a}">${dn?'✓ ':''}${T(br?'row':'col')} ${a+1}</button>`+runs.map(([p,k])=>p<0?`<span class="muted">${T('empty',k)}</span>`:`<span class="chip"><span class="dot" style="background:${hex(grid.pal[p])}"></span>${k}×(${p+1})</span>`).join(' ')+'</div>')}
   $('rows').innerHTML=out.join('');
 }
-function renderAll(){if(typeof saleUI==='function')saleUI();if(document.activeElement!==$('notes'))$('notes').value=grid.notes||'';if($('jtCur').value!==(grid.jt||'custom')&&!jtPend)fillJt($('jtCur'),grid.jt||'custom');[...$('v3Model').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===v3.model));draw($('cv'),st.zoom,st.nums);updSel();v3Req();renderAsst();renderNeed();[...$('convSt').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===grid.stitch));renderPal();renderRows();renderCalc()}
+function renderAll(){if(typeof saleUI==='function'){if(saleFilePattern&&!sameSalePattern(saleFilePattern))clearSaleFile();saleUI()}if(document.activeElement!==$('notes'))$('notes').value=grid.notes||'';if($('jtCur').value!==(grid.jt||'custom')&&!jtPend)fillJt($('jtCur'),grid.jt||'custom');[...$('v3Model').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===v3.model));draw($('cv'),st.zoom,st.nums);updSel();v3Req();renderAsst();renderNeed();[...$('convSt').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===grid.stitch));renderPal();renderRows();renderCalc()}
 // Miyuki Delica DB kataloğu: kodlar resmi listeden, renk resmi numune kartı fotoğrafından (yaklaşık). Uydurma kod yok.
 let DB=null,catFam='';const FAM=['red','orange','yellow','green','blue','purple','pink','brown','black','gray','white'];
 function famOf(c){const[r,g,b]=c.map(v=>v/255),mx=Math.max(r,g,b),mn=Math.min(r,g,b),s=mx?(mx-mn)/mx:0;let h=0;
@@ -1643,7 +1664,7 @@ $('v3Model').onclick=e=>{const m=e.target.closest('[data-m]')?.dataset.m;if(!m)r
 // Takı türleri: önerilen fiziksel ölçü (mm, en × boy), teknikler (ilki varsayılan), 3D modeli, çift mi (küpe)
 const JT={bracelet:{mm:[20,170],st:['brick','peyote','loom','square'],m:'bracelet'},necklace:{mm:[12,380],st:['peyote','brick','loom','square'],m:'necklace'},earring:{mm:[22,36],st:['brick','peyote','square'],m:'earring',pair:1},
   tassel:{mm:[20,22],st:['brick'],m:'earring',pair:1},ring:{mm:[7,56],st:['peyote','loom','brick','square'],m:'ring'},pendant:{mm:[28,38],st:['brick','peyote','square'],m:'pendant'},anklet:{mm:[12,240],st:['loom','peyote','brick','square'],m:'bracelet'},custom:{mm:null,st:['brick','peyote','loom'],m:'pendant'}};
-const jtName=k=>T({bracelet:'mBracelet',necklace:'mNecklace',earring:'mEarring',tassel:'mTassel',ring:'mRing',pendant:'mPendant',anklet:'mAnklet',custom:'mCustom'}[k]);
+const jtName=(k,translate=T)=>translate({bracelet:'mBracelet',necklace:'mNecklace',earring:'mEarring',tassel:'mTassel',ring:'mRing',pendant:'mPendant',anklet:'mAnklet',custom:'mCustom'}[k]);
 const stName=s=>s==='loom'?T('loom'):s==='square'?T('square'):s[0].toUpperCase()+s.slice(1);
 // mm ölçüden boncuk sayısı (seçili teknik ve kullanıcının boncuk ölçüsüyle değil, şablon geometrisiyle)
 const jtDims=(k,s)=>{const b=BEAD[s],m=JT[k].mm;return m?[Math.max(3,Math.round(m[0]/b.w)),Math.max(3,Math.round(m[1]/b.h))]:null};
@@ -1683,7 +1704,7 @@ function pieceInfo(g){const C=g.cols,R=g.rows,cl=g.cells,id=new Int32Array(C*R).
     else o.push([r,q-1],[r,q+1],[r-1,q],[r+1,q]);return o};
   for(let r=0;r<R;r++)for(let q=0;q<C;q++){const i=r*C+q;if(cl[i]<0||id[i]>=0)continue;const k=sizes.length;let n=0;const stk=[[r,q]];id[i]=k;
     while(stk.length){const[a,b]=stk.pop();n++;for(const[y,x]of nb(a,b)){if(y<0||x<0||y>=R||x>=C)continue;const j=y*C+x;if(cl[j]>=0&&id[j]<0){id[j]=k;stk.push([y,x])}}}sizes.push(n)}
-  const tot=sizes.reduce((a,v)=>a+v,0);return{n:sizes.length,big:sizes.length?Math.max(...sizes):0,tot,sizes}}
+  const tot=sizes.reduce((a,v)=>a+v,0);return{n:sizes.length,big:sizes.reduce((max,value)=>Math.max(max,value),0),tot,sizes}}
 function pieceUI(){const el=$('pieceWarn');if(!el)return;if(!grid){el.hidden=true;return}const p=pieceInfo(grid);el.hidden=p.n<2;el.textContent=p.n<2?'':T('pieceW',p.n,p.big,p.tot)}
 function finSize(g,c){const bw=+c.w||1.6,bh=+c.h||1.3,w=g.stitch==='peyote'||g.stitch==='square'?[bh,bw]:[bw,bh];
   return{W:(g.cols*w[0]+(g.stitch==='brick'?w[0]/2:0))/10,H:(g.rows*w[1]+(g.stitch==='peyote'?w[1]/2:0))/10}}
@@ -1720,7 +1741,7 @@ $('cSrc').onclick=e=>{const v=e.target.dataset.v;if(!v)return;calib.src=v;try{lo
 $('calcBox').ontoggle=renderCalc;
 
 // Olaylar
-function loadImg(s){const im=new Image();im.onload=()=>{img=im;mask=null;textReset();faces=null;curId=null;curName='';delete saleNameBy['_'];saleShownKey=null;$('cutCard').hidden=false;$('app').hidden=false;$('flipBar').hidden=true;tool='tap';go('studio');drawLasso();makeSrc()};im.src=s}
+function loadImg(s){const im=new Image();im.onload=()=>{img=im;mask=null;textReset();faces=null;curId=null;curName='';delete saleNameBy['_'];saleShownKey=null;resetSaleDraft();$('cutCard').hidden=false;$('app').hidden=false;$('flipBar').hidden=true;tool='tap';go('studio');drawLasso();makeSrc()};im.src=s}
 let faceDet=null,mpP=null;
 function getMP(){const u='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/';
   return mpP||(mpP=import(u+'vision_bundle.mjs').then(mp=>({mp,fs:{wasmLoaderPath:u+'wasm/vision_wasm_internal.js',wasmBinaryPath:u+'wasm/vision_wasm_internal.wasm'}})))}
@@ -2000,7 +2021,7 @@ $('blank').onclick=()=>{$('blankForm').hidden=!$('blankForm').hidden};
 $('shape').onchange=()=>{$('shapeTxt').hidden=$('shape').value!=='text'};
 $('bst').onclick=e=>{const v=e.target.dataset.v;if(!v)return;bst=v;[...$('bst').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))};
 $('blankGo').onclick=()=>{const c=Math.max(3,Math.min(150,Math.round(+$('bw').value)||25)),r=Math.max(3,Math.min(400,Math.round(+$('bh').value)||90));
-  img=null;src=null;full=null;mask=null;faces=null;curId=null;curName='';delete saleNameBy['_'];saleShownKey=null;hist=[];fut=[];selR=null;$('undo').disabled=true;$('redo').disabled=true;st.stitch=bst;
+  img=null;src=null;full=null;mask=null;faces=null;curId=null;curName='';delete saleNameBy['_'];saleShownKey=null;resetSaleDraft();hist=[];fut=[];selR=null;$('undo').disabled=true;$('redo').disabled=true;st.stitch=bst;
   grid={jt:$('jtype').value,cols:c,rows:r,stitch:bst,cells:$('shape').value?shapeCells($('shape').value,c,r,bst,$('shapeTxt').value,presetFill):new Int16Array(c*r).fill(-1),pal:DEFPAL.map(x=>x.slice()),done:[]};sel=1;
   $('cutCard').hidden=true;$('setCard').hidden=true;$('app').hidden=false;$('out').hidden=true;$('outHint').hidden=true;$('blankForm').hidden=true;
   v3.model=JT[grid.jt].m;go('studio');setTool('draw');fitZoom();renderAll();autosave();if($('shape').value==='text'&&!grid.cells.some(c=>c>=0))alert(T('txtNone'))};
@@ -2082,6 +2103,7 @@ function cleanProject(p){try{if(!p||typeof p!=='object'||typeof p.id!=='string'|
     &&typeof v.cells==='string'&&/^[-\d*,]*$/.test(v.cells)&&v.cells.length<4e6&&unrle(v.cells).length===v.cols*v.rows&&unrle(v.cells).every(q=>INT(q,-1,v.pal.length-1))).slice(-HN).map(v=>({date:+v.date||0,cols:v.cols,rows:v.rows,stitch:v.stitch,jt:JT[v.jt]?v.jt:'',pal:v.pal,db:Array.isArray(v.db)?v.db.map(d=>DBC.test(d)?d:''):[],cells:v.cells}));
   const out={v:+p.v||1,id:p.id,name:str(p.name,40),folder:str(p.folder,30),fav:!!p.fav,notes:str(p.notes,5000),hist,date:Number.isFinite(p.date)?p.date:Date.now(),cols,rows,stitch:p.stitch,cells,pal,
     db:Array.from({length:n},(_,j)=>DBC.test((p.db||[])[j])?p.db[j]:''),lock:ints(p.lock,n-1),jt:JT[p.jt]?p.jt:'',bd:ints(p.bd,cols*rows-1),cur:INT(p.cur,0,2000)?p.cur:0,sk:INT(p.sk,0,1e6)?p.sk:0,done:ints(p.done,2000)};
+  if(typeof p.saleName==='string')out.saleName=str(p.saleName,60);out.saleMeta=cleanSaleMeta(p.saleMeta);
   out.thumb=typeof p.thumb==='string'&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(p.thumb)&&p.thumb.length<3e5?p.thumb:verImg({cols,rows,pal,cells:rle(cells)});
   return migrate(out)}catch(e){return null}}
 // Yedekteki stok: yalnız geçerli DB kodları ve makul adetler
@@ -2114,7 +2136,7 @@ function flushSave(){if(savePend&&grid){clearTimeout(saveT);saveProj()}}
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushSave()});addEventListener('pagehide',flushSave);
 function saveProj(){savePend=false;if(!grid)return;const th=thumb();
   const id=curId||(curId=Date.now().toString(36)),old=loadProjects().find(x=>x.id===id)||{};
-  const p={v:PV,id,name:curName,saleName:old.saleName!==undefined?old.saleName:(saleNameBy[id]!==undefined?saleNameBy[id]:undefined),folder:old.folder||'',fav:!!old.fav,notes:grid.notes||'',hist:old.hist||[],date:Date.now(),cols:grid.cols,rows:grid.rows,stitch:grid.stitch,cells:Array.from(grid.cells),pal:grid.pal,db:grid.db||[],lock:grid.lock||[],jt:grid.jt||'',bd:grid.bd||[],tpl:grid.tpl||'',cur:grid.cur||0,sk:grid.sk||0,done:grid.done||[],thumb:th.toDataURL('image/png')};
+  const p={v:PV,id,name:curName,saleName:old.saleName!==undefined?old.saleName:(saleNameBy[id]!==undefined?saleNameBy[id]:undefined),saleMeta:old.saleMeta||saleMetaBy[id]||(saleMetaKey===null?saleMetaBy.null:undefined),folder:old.folder||'',fav:!!old.fav,notes:grid.notes||'',hist:old.hist||[],date:Date.now(),cols:grid.cols,rows:grid.rows,stitch:grid.stitch,cells:Array.from(grid.cells),pal:grid.pal,db:grid.db||[],lock:grid.lock||[],jt:grid.jt||'',bd:grid.bd||[],tpl:grid.tpl||'',cur:grid.cur||0,sk:grid.sk||0,done:grid.done||[],thumb:th.toDataURL('image/png')};
   // Sürüm geçmişi: önceki kayıt 30 dakikadan eskiyse onun kopyası saklanır (son 10, sıkıştırılmış)
   if(old.cells&&(!p.hist.length||Date.now()-p.hist.at(-1).date>18e5)&&old.cells.join()!==p.cells.join()){p.hist.push(verOf(old));p.hist=p.hist.slice(-HN)}
   let a=loadProjects().filter(x=>x.id!==p.id);a.unshift(p);
@@ -2201,7 +2223,7 @@ const pdfO={col:'color',paper:'A4',k:2.5};
 // Dengeli bölme: en az sayıda pafta, paftalar aynı boyda (62 sütun: 53+9 değil 31+31). Numaralar asıl satır/sütun numaralarıdır (off: ilk dolu satır/sütun).
 function pageSplit(n,per,off=0){const k=Math.max(1,Math.ceil(n/per)),base=Math.floor(n/k),ex=n%k,o=[];let a=0;for(let i=0;i<k;i++){const sz=base+(i<ex?1:0);o.push([off+a,off+a+sz-1]);a+=sz}return o}
 // Dolu hücrelerin sınır kutusu (satış PDF'inde boş kenar satır/sütunlar için pafta harcanmaz)
-function usedBox(){let r0=1e9,r1=-1,q0=1e9,q1=-1;for(let r=0;r<grid.rows;r++)for(let q=0;q<grid.cols;q++)if(grid.cells[r*grid.cols+q]>=0){if(r<r0)r0=r;if(r>r1)r1=r;if(q<q0)q0=q;if(q>q1)q1=q}return r1<0?[0,grid.rows-1,0,grid.cols-1]:[r0,r1,q0,q1]}
+function usedBox(grid=windowGrid()){let r0=1e9,r1=-1,q0=1e9,q1=-1;for(let r=0;r<grid.rows;r++)for(let q=0;q<grid.cols;q++)if(grid.cells[r*grid.cols+q]>=0){if(r<r0)r0=r;if(r>r1)r1=r;if(q<q0)q0=q;if(q>q1)q1=q}return r1<0?[0,grid.rows-1,0,grid.cols-1]:[r0,r1,q0,q1]}
 // ===== Baskı: benzersiz semboller + vektör çizim (SVG ve PDF) =====
 // Her renk için tek bir sembol: ilk 16 şekil (çizilir, yazı tipine bağlı değil), sonra 22 harf ve 8 rakam (toplam 46),
 // daha fazla renkte iki karakterli (harf+rakam) kısa kodlar. Hiçbir sembol tekrar etmez; desen ve lejant aynı işlevi kullanır.
@@ -2257,24 +2279,25 @@ const lumRel=c=>{const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1
 const symInk=c=>lumRel(c)>.179?'#000000':'#ffffff';// zemine göre siyah ya da beyaz: her zaman en az 4,5:1 karşıtlık
 const LEG_W=24,LEG_H=5.6;
 const legendInfo=(n,CW)=>{const per=Math.max(1,Math.floor(CW/LEG_W));return{per,h:n?2+Math.ceil(n/per)*LEG_H:0}};
-function gridMetrics(){const b=BEAD[grid.stitch],k=pdfO.k;return{cw:b.w*k,ch:b.h*k,br:grid.stitch==='brick',pey:grid.stitch==='peyote'}}
-function usedIn(r0,q0,r1,q1){const s=new Set();for(let r=r0;r<=r1;r++)for(let q=q0;q<=q1;q++){const p=grid.cells[r*grid.cols+q];if(p>=0)s.add(p)}return[...s].sort((a,b)=>a-b)}
-function pdfPlan(sale){const m=gridMetrics(),[GW,GH]=pdfO.paper==='A3'?[277,400]:[190,277],n=usedIn(0,0,grid.rows-1,grid.cols-1).length,L=legendInfo(n,GW),
+const windowGrid=()=>grid;
+function gridMetrics(grid=windowGrid(),k=pdfO.k){const b=BEAD[grid.stitch];return{cw:b.w*k,ch:b.h*k,br:grid.stitch==='brick',pey:grid.stitch==='peyote'}}
+function usedIn(r0,q0,r1,q1,grid=windowGrid()){const s=new Set();for(let r=r0;r<=r1;r++)for(let q=q0;q<=q1;q++){const p=grid.cells[r*grid.cols+q];if(p>=0)s.add(p)}return[...s].sort((a,b)=>a-b)}
+function pdfPlan(sale,grid=windowGrid(),opts=pdfO){const m=gridMetrics(grid,opts.k),[GW,GH]=opts.paper==='A3'?[277,400]:[190,277],n=usedIn(0,0,grid.rows-1,grid.cols-1,grid).length,L=legendInfo(sale&&n>80?0:n,GW),
   cp=Math.max(5,Math.floor((GW-2*NUMM-(m.br?m.cw/2:0))/m.cw)),rp=Math.max(5,Math.floor((GH-2*NUMM-10-L.h-(m.pey?m.ch/2:0))/m.ch));
-  const[b0,b1,b2,b3]=sale?usedBox():[0,grid.rows-1,0,grid.cols-1];return{GW,GH,cp,rp,cs:pageSplit(b3-b2+1,cp,b2),rs:pageSplit(b1-b0+1,rp,b0),L}}
+  const[b0,b1,b2,b3]=sale?usedBox(grid):[0,grid.rows-1,0,grid.cols-1];return{GW,GH,cp,rp,cs:pageSplit(b3-b2+1,cp,b2),rs:pageSplit(b1-b0+1,rp,b0),L}}
 // P: çizim yüzeyi; (ox,oy): sol üst köşe (mm); o: {bw, sym}. Dönen değer: çizimin kapladığı genişlik/yükseklik (mm)
-function tileDraw(P,r0,q0,r1,q1,o,ox,oy,CW){const{cw,ch,br,pey}=gridMetrics(),Mg=NUMM,Wd=(q1-q0+1)*cw+(br?cw/2:0),Hd=(r1-r0+1)*ch+(pey?ch/2:0),fsN=Math.max(2.3,Math.min(cw,ch)*.5),byP=new Map(),empt=[];
+function tileDraw(P,r0,q0,r1,q1,o,ox,oy,CW){const grid=o.grid||windowGrid(),codeOf=o.codeOf||dbOf,{cw,ch,br,pey}=gridMetrics(grid,o.k),Mg=NUMM,Wd=(q1-q0+1)*cw+(br?cw/2:0),Hd=(r1-r0+1)*ch+(pey?ch/2:0),fsN=Math.max(2.3,Math.min(cw,ch)*.5),byP=new Map(),empt=[];
   for(let r=r0;r<=r1;r++)for(let q=q0;q<=q1;q++){const p=grid.cells[r*grid.cols+q],X=ox+Mg+(q-q0)*cw+(br&&r%2?cw/2:0),Y=oy+Mg+(r-r0)*ch+(pey&&q%2?ch/2:0);
     if(p<0){empt.push([X,Y,cw,ch]);continue}let l=byP.get(p);if(!l)byP.set(p,l=[]);l.push([X,Y,cw,ch])}
   P.strokeRects(empt,.1,'#bbbbbb');if(!o.bw)for(const[p,l]of byP)P.fillRects(l,hex(grid.pal[p]));
   P.strokeRects([...byP.values()].flat(),.12,'#444444');
   if(o.bw||o.sym)for(const[p,l]of byP){const d=symDef(p),ink=o.bw?'#000000':symInk(grid.pal[p]);for(const[X,Y]of l)symDraw(P,d,X+cw/2,Y+ch/2,Math.min(cw,ch)*.72,ink,cw)}
-  if(!pey)for(let r=r0;r<=r1;r++){if(o.ne&&(r+1)%o.ne&&r!==r0)continue;const y=oy+Mg+(r-r0)*ch+ch/2+fsN*.36;P.text(String(r+1),ox+Mg-1.2,y,fsN,'#000000',false,'e');P.text(String(r+1),ox+Mg+Wd+1.2,y,fsN,'#000000',false,'s')}
+  for(let r=r0;r<=r1;r++){if(o.ne&&(r+1)%o.ne&&r!==r0)continue;const y=oy+Mg+(r-r0)*ch+ch/2+fsN*.36;P.text(String(r+1),ox+Mg-1.2,y,fsN,'#000000',false,'e');P.text(String(r+1),ox+Mg+Wd+1.2,y,fsN,'#000000',false,'s')}
   const every=o.ne||(afmW(String(q1+1),fsN)<cw-.35?1:5);
   for(let q=q0;q<=q1;q++)if(every===1||(q+1)%(every===1?5:every)===0||q===q0){const cx=ox+Mg+(q-q0)*cw+cw/2;P.text(String(q+1),cx,oy+Mg/2+fsN*.36,fsN,'#000000');P.text(String(q+1),cx,oy+Mg+Hd+Mg/2+fsN*.36,fsN,'#000000')}
-  const used=usedIn(r0,q0,r1,q1),L=legendInfo(o.nl?0:used.length,CW),ly=oy+2*Mg+Hd+2;
+  const used=usedIn(r0,q0,r1,q1,grid),L=legendInfo(o.nl?0:used.length,CW),ly=oy+2*Mg+Hd+2;
   if(!o.nl)used.forEach((j,i)=>{const bx=ox+(i%L.per)*LEG_W,by=ly+Math.floor(i/L.per)*LEG_H;if(!o.bw)P.fillRects([[bx,by,4.6,4.6]],hex(grid.pal[j]));P.strokeRects([[bx,by,4.6,4.6]],.15,'#444444');
-    if(o.bw||o.sym)symDraw(P,symDef(j),bx+2.3,by+2.3,3.3,o.bw?'#000000':symInk(grid.pal[j]),4.4);P.text((j+1)+(dbOf(j)?' '+dbOf(j):''),bx+5.6,by+3.4,2.7,'#000000',false,'s')});
+    if(o.bw||o.sym)symDraw(P,symDef(j),bx+2.3,by+2.3,3.3,o.bw?'#000000':symInk(grid.pal[j]),4.4);P.text((j+1)+(codeOf(j)?' '+codeOf(j):''),bx+5.6,by+3.4,2.3,'#000000',false,'s')});
   return{w:Math.max(Wd+2*Mg,Math.min(used.length,L.per)*LEG_W),h:Hd+2*Mg+L.h}}
 // metin içinde küçük sembol (SVG): yazdırma PDF'indeki tablo ve sıra listesi için
 function symIcon(j,em=1.1){const P=svgPainter();symDraw(P,symDef(j),0,0,3.2,'#000000',4);return`<svg xmlns="http://www.w3.org/2000/svg" width="${em}em" height="${em}em" viewBox="-2.2 -2.2 4.4 4.4" style="vertical-align:-.2em;font-family:Helvetica,Arial,sans-serif">${P}</svg>`}
@@ -2328,26 +2351,36 @@ function pdfDoc(wmm,hmm){const enc=new TextEncoder(),blobs=[],offs=[],kids=[],W=
   return{addPage,finish,get count(){return kids.length}}}
 // metin içinde şekil sembolü: özel karakter (U+E000+şekil no) yazı akışında küçük çizim olarak yerleşir
 const rtSym=j=>{const d=symDef(j);return d.s!==undefined?String.fromCharCode(0xE000+d.s):d.t};
-async function makePDFfile(onProg,sale){if(!grid)return null;await loadDB().catch(()=>{});
-  const o=sale?{bw:!!sale.bw,sym:true}:{bw:pdfO.col==='bw',sym:$('pdfSym').checked},[PWm,PHm]=pdfO.paper==='A3'?[297,420]:[210,297],Mm=10,CWm=PWm-2*Mm,K=hasCS?8:6,PW=PWm*K,PH=PHm*K,M=Mm*K,CW=PW-2*M;
-  const b=BEAD[grid.stitch],pl=pdfPlan(!!sale),{cs,rs}=pl,c=calcData(grid,calib),nm=sale?sale.name:(curName||'Atelier Yasmin'),fin=k=>{const x=DB&&DB.find(y=>y.code===k);return x?x.fin:''},doc=pdfDoc(PWm,PHm);
-  const pt=v=>Math.round(v*K*.3528),SER='Lora,Georgia,serif',SAN='system-ui,-apple-system,Segoe UI,Roboto,sans-serif',tick=()=>new Promise(r=>setTimeout(r,0));
-  const tl=[];for(const[r0,r1]of rs)for(const[q0,q1]of cs)tl.push({r0,r1,q0,q1,has:usedIn(r0,q0,r1,q1).length>0});const tlp=sale?tl.filter(t=>t.has):tl,draft=!!sale&&(c.cols.some(v=>!dbOf(v.j)||saleNeedVer(v.j))),dtag=draft?sT('draft')+' · ':'';
-  let cv=null,x,y,tpc=0,mapBase=0,fullInfo=null,hold=null,heldCv=null,instrPage=0,rowsPage=0,T0=0;const fq=[],late=[];
-  const page=()=>{tpc++;if(cv){if(cv===hold)heldCv=cv;else fq.push(cv)}cv=document.createElement('canvas');cv.width=PW;cv.height=PH;x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,PW,PH);x.fillStyle='#000';x.textBaseline='top';y=M};
+async function makePDFfile(onProg,sale){if(!windowGrid())return null;if(!sale)await loadDB().catch(()=>{});
+  const active=windowGrid();
+  if(!active)return null;
+  const grid={...active,cells:active.cells.slice(),pal:active.pal.map(c=>c.slice()),db:(active.db||[]).slice()};
+  const opts={...pdfO,...(sale?{paper:'A4'}:{})},lang=sale?sale.meta.lang:L;
+  const T=(k,...a)=>{const v=I18N[lang][k]??I18N.en[k];return typeof v==='function'?v(...a):v};
+  const sT=k=>saleText(lang,k),dbOf=j=>sale?sale.codes[j]||'':grid.db[j]||'';
+  const usedInChart=(r0,q0,r1,q1)=>usedIn(r0,q0,r1,q1,grid);
+  const o={grid,k:opts.k,codeOf:dbOf,bw:sale?!!sale.bw:opts.col==='bw',sym:sale||$('pdfSym').checked, nl:!!sale&&usedInChart(0,0,grid.rows-1,grid.cols-1).length>80},[PWm,PHm]=opts.paper==='A3'?[297,420]:[210,297],Mm=10,CWm=PWm-2*Mm,K=hasCS?8:6,PW=PWm*K,PH=PHm*K,M=Mm*K,CW=PW-2*M;
+  const b=BEAD[grid.stitch],pl=pdfPlan(!!sale,grid,opts),{cs,rs}=pl,c=calcData(grid,calib),nm=sale?sale.name:(curName||'Atelier Yasmin'),fin=k=>{const x=DB&&DB.find(y=>y.code===k);return x?x.fin:''},doc=pdfDoc(PWm,PHm);
+  const pt=v=>Math.round(v*K*.3528),SER='Georgia,serif',SAN='system-ui,-apple-system,Segoe UI,Roboto,sans-serif',tick=()=>new Promise(r=>setTimeout(r,0));
+  const tl=[];for(const[r0,r1]of rs)for(const[q0,q1]of cs)tl.push({r0,r1,q0,q1,has:usedInChart(r0,q0,r1,q1).length>0});const tlp=sale?tl.filter(t=>t.has):tl,draft=!!sale&&Object.values(sale.issues).some(Boolean),dtag=draft?sT('draft')+' · ':'';
+  let cv=null,x,y,tpc=0,mapBase=0,fullInfo=null,hold=null,heldCv=null,instrPage=0,rowsPage=0,T0=0,pageOffset=0;const fq=[],late=[];
+  const page=()=>{tpc++;if(cv){if(cv===hold)heldCv=cv;else fq.push(cv)}cv=document.createElement('canvas');cv.width=PW;cv.height=PH;x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,PW,PH);x.fillStyle='#000';x.textBaseline='top';y=M;
+    if(sale){x.font=`${pt(8)}px ${SAN}`;x.fillStyle=draft?'#b00020':'#555';x.fillText(dtag+sale.meta.code+' · '+(tpc+pageOffset),M,PH-M+pt(4),CW);x.fillStyle='#000'}};
   const drain=async()=>{while(fq.length){const q=fq.shift(),rgb=rgbOf(q);q.width=q.height=0;await doc.addPage('',[{rgb,w:PW,h:PH,x:0,y:0,wmm:PWm,hmm:PHm}]);await tick()}};
   const endText=async()=>{if(cv){if(cv===hold)heldCv=cv;else fq.push(cv);cv=null}await drain()};
   // sayfa numarası sonradan bilinen tek satır: kapak tutulur, sonda üzerine yazılır (kapak sayfası yine 1. sayfa olur)
   const lateLine=(fn,fb)=>{const lh=pt(10)*1.35;if(y+lh>PH-M){page();head('')}if(cv===hold){late.push({y0:y,lh,fn});wrap(fn(),10)}else wrap(fb,10)};
-  const head=r=>{x.font=`${pt(8)}px ${SAN}`;x.fillStyle='#555';x.textAlign='left';x.fillText(nm,M,y);x.textAlign='right';x.fillText(r,PW-M,y);x.textAlign='left';x.fillStyle='#000';y+=pt(8)*1.6;x.fillRect(M,y,CW,1);y+=pt(8)};
+  const head=r=>{x.font=`${pt(8)}px ${SAN}`;x.fillStyle='#555';x.textAlign='left';x.fillText(nm,M,y,CW*.56);x.textAlign='right';if(r)x.fillText(r,PW-M,y,CW*.40);x.textAlign='left';x.fillStyle='#000';y+=pt(8)*1.6;x.fillRect(M,y,CW,1);y+=pt(8)};
   // yazı akışı: şekil sembolleri (özel karakter) çizilir, diğer her şey yazı
   const fsPx=()=>+/(\d+(?:\.\d+)?)px/.exec(x.font)[1],rtW=s=>{let w=0,seg='';const ic=fsPx()*.95;for(const ch of s){const k=ch.charCodeAt(0);if(k>=0xE000&&k<0xE020){w+=x.measureText(seg).width+ic;seg=''}else seg+=ch}return w+x.measureText(seg).width};
   const rtDraw=(s,px,py)=>{const fp=fsPx(),cp=canvasPainter(x,1);let seg='',cx=px;const flush=()=>{if(seg){x.fillText(seg,cx,py);cx+=x.measureText(seg).width;seg=''}};
     for(const ch of s){const k=ch.charCodeAt(0);if(k>=0xE000&&k<0xE020){flush();symDraw(cp,{s:k-0xE000},cx+fp*.47,py+fp*.52,fp*.8,'#000000',fp);cx+=fp*.95}else seg+=ch}flush()};
-  const wrap=(s,size,font=SAN,bold)=>{x.font=`${bold?'600 ':''}${pt(size)}px ${font}`;const lh=pt(size)*1.35,out=[];for(const para of String(s).split('\n')){let ln='';for(const w of para.split(' ')){const tr=ln?ln+' '+w:w;if(rtW(tr)>CW&&ln){out.push(ln);ln=w}else ln=tr}out.push(ln)}
+  const wrap=(s,size,font=SAN,bold)=>{x.font=`${bold?'600 ':''}${pt(size)}px ${font}`;const lh=pt(size)*1.35,out=[];for(const para of String(s).split('\n')){let ln='';for(const w of para.split(' ')){const tr=ln?ln+' '+w:w;if(rtW(tr)<=CW){ln=tr;continue}
+      if(ln)out.push(ln);ln='';
+      for(const ch of w){if(rtW(ln+ch)>CW&&ln){out.push(ln);ln=''}ln+=ch}}out.push(ln)}
     for(const l of out){if(y+lh>PH-M){page();head('');x.font=`${bold?'600 ':''}${pt(size)}px ${font}`}rtDraw(l,M,y);y+=lh}};
   const gap=v=>{y+=pt(v)};
-  const saleClose=()=>{const pey=grid.stitch==='peyote',b2=BEAD[grid.stitch],kd=pdfO.k,sq=grid.stitch==='square',gx=sq?8:0,nr=pey?Math.min(grid.rows,6):Math.min(grid.rows,sq?3:2),k=pey?2.6:4.5,br=grid.stitch==='brick';
+  const saleClose=()=>{const pey=grid.stitch==='peyote',b2=BEAD[grid.stitch],kd=opts.k,sq=grid.stitch==='square',gx=sq?8:0,nr=pey?Math.min(grid.rows,6):Math.min(grid.rows,sq?3:2),k=pey?2.6:4.5,br=grid.stitch==='brick';
     // ilk dolu 2 sıra (peyote: 3 sütun) ve o aralıktaki ilk dolu boncuktan başlayan pencere; numaralar gerçek sıra/sütun numaralarıdır
     const has=(r,q)=>grid.cells[r*grid.cols+q]>=0;let r0=0,q0=0;
     if(pey){const nc3=Math.min(grid.cols,3);while(q0+nc3<grid.cols&&!Array.from({length:grid.rows},(_,r)=>has(r,q0)).some(Boolean))q0++;let mn=grid.rows;for(let q=q0;q<Math.min(grid.cols,q0+nc3);q++)for(let r=0;r<grid.rows;r++)if(has(r,q)){mn=Math.min(mn,r);break}r0=Math.max(0,Math.min(mn-1,grid.rows-nr))}
@@ -2356,7 +2389,7 @@ async function makePDFfile(onProg,sale){if(!grid)return null;await loadDB().catc
     if(!pey){let mn=grid.cols;for(let r=r0;r<r0+nr&&r<grid.rows;r++)for(let q=0;q<grid.cols;q++)if(has(r,q)){mn=Math.min(mn,q);break}q0=Math.max(0,Math.min(mn-1,grid.cols-nc))}
     const r1=Math.min(grid.rows,r0+nr)-1,q1=Math.min(grid.cols,q0+nc)-1;
     const need=((r1-r0+1)*b2.h*k+2*NUMM+(pey?b2.h*k/2:0)+6)*K;if(y+need>PH-M){page();head('')}
-    const P=canvasPainter(x,K,M+gx*K,y);pdfO.k=k;let d;try{d=tileDraw(P,r0,q0,r1,q1,{bw:false,sym:true,nl:true},0,0,CWm)}finally{pdfO.k=kd}
+    const P=canvasPainter(x,K,M+gx*K,y),d=tileDraw(P,r0,q0,r1,q1,{...o,k,bw:false,sym:true,nl:true},0,0,CWm);
     if(sq){x.strokeStyle='#000';x.fillStyle='#000';x.lineWidth=Math.max(1,K*.25);for(let r=r0;r<=r1;r++){const yy=y+(NUMM+(r-r0)*b2.h*k+b2.h*k/2)*K,d1=sqDir(grid,r)>0,xa=M+1*K,xb=M+6.5*K,s0=d1?xa:xb,s1=d1?xb:xa,hd=1.4*K*(d1?-1:1);x.beginPath();x.moveTo(s0,yy);x.lineTo(s1,yy);x.stroke();x.beginPath();x.moveTo(s1,yy);x.lineTo(s1+hd,yy-.9*K);x.lineTo(s1+hd,yy+.9*K);x.closePath();x.fill()}x.fillStyle='#000'}
     x.textAlign='left';x.textBaseline='top';
     y+=d.h*K;x.font=`${pt(8)}px ${SAN}`;x.fillStyle='#555';x.fillText(sT('closeCap').replace('{a}',pey?`${sT('colW')} ${q0+1}-${q1+1} · ${sT('rowW')} ${r0+1}-${r1+1}`:`${sT('rowW')} ${r0+1}-${r1+1} · ${sT('colW')} ${q0+1}-${q1+1}`),M,y);x.fillStyle='#000';y+=pt(8)*1.5;
@@ -2367,56 +2400,60 @@ async function makePDFfile(onProg,sale){if(!grid)return null;await loadDB().catc
     gap(4);const base=tpc+1;wrap(sT('mapH')+': '+sT('mapFull').replace('{n}',base),9);gap(2);
     const y0=y;let pi=0;mapBase=base;x.textAlign='center';const oy=[];{let a=0;for(let ri=0;ri<nR;ri++){oy.push(a);a+=hOf(ri,bh)}oy.push(a)}
     tl.forEach((t,idx)=>{const ri=Math.floor(idx/nC),hh=hOf(ri,bh),bx=M+(idx%nC)*bw,by=y0+oy[ri];x.fillStyle=t.has?'#f4efe6':'#fff';x.fillRect(bx,by,bw,hh);x.strokeStyle=t.has?'#555':'#bbb';x.lineWidth=Math.max(1,K*.2);x.strokeRect(bx,by,bw,hh);
-      if(t.has){pi++;x.fillStyle='#000';x.font=`700 ${pt(12)}px ${SAN}`;x.fillText(String(base+pi),bx+bw/2,by+hh*(hh>14*K?.18:.07));x.font=`${pt(6.5)}px ${SAN}`;x.fillText(`${sT('mapRow')} ${t.r0+1}-${t.r1+1} · ${sT('mapCol')} ${t.q0+1}-${t.q1+1}`,bx+bw/2,by+hh*(hh>14*K?.66:.62))}
-      else{x.fillStyle='#999';x.font=`${pt(6.5)}px ${SAN}`;x.fillText(sT('mapEmpty'),bx+bw/2,by+hh*.3)}});
+      if(t.has){pi++;x.fillStyle='#000';x.font=`700 ${Math.min(pt(12),hh*.53)}px ${SAN}`;x.fillText(String(base+pi),bx+bw/2,by+hh*.12,bw-2);x.font=`${pt(6.5)}px ${SAN}`;if(hh>=10*K)x.fillText(`${sT('mapRow')} ${t.r0+1}-${t.r1+1} · ${sT('mapCol')} ${t.q0+1}-${t.q1+1}`,bx+bw/2,by+hh*(hh>14*K?.66:.62),bw-2)}
+      else if(hh>=4*K){x.fillStyle='#777';x.font=`${pt(6.5)}px ${SAN}`;x.fillText(sT('mapEmpty'),bx+bw/2,by+hh*.3,bw-2)}});
     x.textAlign='left';x.fillStyle='#000';y=y0+oy[nR]+pt(3);wrap(sT('mapNote'),8)};
-  const saleFull=async pn=>{const nR=grid.rows,nC=grid.cols,br=grid.stitch==='brick',pey=grid.stitch==='peyote',used=usedIn(0,0,nR-1,nC-1).length,hdr=9,noteH=14,availH=PHm-2*Mm-hdr-noteH,kd=pdfO.k,fo={bw:false,sym:false,ne:Math.max(nR,nC)>60?10:5};
+  const saleFull=async pn=>{const nR=grid.rows,nC=grid.cols,br=grid.stitch==='brick',pey=grid.stitch==='peyote',used=o.nl?0:usedInChart(0,0,nR-1,nC-1).length,hdr=9,noteH=14,availH=PHm-2*Mm-hdr-noteH,kd=opts.k,fo={...o,bw:false,sym:false,ne:Math.max(nR,nC)>60?10:5};
     let Lh=legendInfo(used,CWm).h,k=1,CWp=CWm;
     for(let it=0;it<6;it++){k=Math.max(.05,Math.min(6,(CWm-2*NUMM)/(b.w*(nC+(br?.5:0))),(availH-2*NUMM-Lh)/(b.h*(nR+(pey?.5:0)))));const Wt=b.w*k*(nC+(br?.5:0))+2*NUMM;CWp=Math.max(Wt,Math.min(CWm,110));const L2=legendInfo(used,CWp).h;if(L2<=Lh)break;Lh=L2}
-    const P=pdfPainter(PHm);pdfO.k=k;let dd;try{dd=tileDraw(P,0,0,nR-1,nC-1,fo,Mm+(CWm-CWp)/2,Mm+hdr,CWp)}finally{pdfO.k=kd}fullInfo={k,kd,right:Mm+(CWm-CWp)/2+dd.w,bottom:Mm+hdr+dd.h,limitB:PHm-Mm-noteH,limitR:Mm+CWm};
-    const strip=(l,r,hmm,y0)=>{const HK=12,hc=document.createElement('canvas');hc.width=Math.round(CWm*HK);hc.height=Math.round(hmm*HK);const hx=hc.getContext('2d'),fp=8*.3528*HK;hx.fillStyle='#fff';hx.fillRect(0,0,hc.width,hc.height);hx.textBaseline='middle';hx.font=`${fp}px ${SAN}`;hx.fillStyle='#555';hx.textAlign='left';hx.fillText(l,0,hc.height/2);if(r){hx.textAlign='right';hx.fillText(r,hc.width,hc.height/2)}const rgb=rgbOf(hc),w=hc.width,h=hc.height;hc.width=hc.height=0;return{rgb,w,h,x:Mm,y:y0,wmm:CWm,hmm}};
+    const P=pdfPainter(PHm),dd=tileDraw(P,0,0,nR-1,nC-1,{...fo,k},Mm+(CWm-CWp)/2,Mm+hdr,CWp);fullInfo={k,kd,right:Mm+(CWm-CWp)/2+dd.w,bottom:Mm+hdr+dd.h,limitB:PHm-Mm-noteH,limitR:Mm+CWm};
+    const strip=(l,r,hmm,y0)=>{const HK=12,hc=document.createElement('canvas');hc.width=Math.round(CWm*HK);hc.height=Math.round(hmm*HK);const hx=hc.getContext('2d'),fp=8*.3528*HK;hx.fillStyle='#fff';hx.fillRect(0,0,hc.width,hc.height);hx.textBaseline='middle';hx.font=`${fp}px ${SAN}`;hx.fillStyle='#555';hx.textAlign='left';hx.fillText(l,0,hc.height/2,r?hc.width*.46:hc.width);if(r){hx.textAlign='right';hx.fillText(r,hc.width,hc.height/2,hc.width*.51)}const rgb=rgbOf(hc),w=hc.width,h=hc.height;hc.width=hc.height=0;return{rgb,w,h,x:Mm,y:y0,wmm:CWm,hmm}};
     const pct=Math.round(k/kd*100);
     await doc.addPage(String(P),[strip(nm,dtag+sT('fullH')+' · '+sT('pdfNo')+' '+pn,7,Mm),strip(sT('fullNote1'),'',6,PHm-Mm-12),strip(sT('fullNote2').replace('{p}',pct).replace('{e}',fo.ne),'',6,PHm-Mm-6)]);await tick();return k};
   // kapak
-  if(sale){page();hold=cv;x.font=`italic 500 ${pt(22)}px ${SER}`;x.fillText(nm,M,y);y+=pt(22)*1.4;x.font=`${pt(9)}px ${SAN}`;x.fillStyle='#8a6a35';x.fillText('Atelier Yasmin',M,y);x.fillStyle='#000';y+=pt(9)*2;if(draft){x.font=`600 ${pt(10)}px ${SAN}`;x.fillStyle='#b00020';x.fillText(sT(c.cols.some(v=>!dbOf(v.j))?'draftBanner':'draftVer'),M,y);x.fillStyle='#000';y+=pt(10)*1.8}
+  if(sale){page();hold=cv;x.font=`italic 500 ${pt(22)}px ${SER}`;wrap(nm,22,SER,true);x.font=`${pt(9)}px ${SAN}`;x.fillStyle='#8a6a35';x.fillText('Atelier Yasmin',M,y);x.fillStyle='#000';y+=pt(9)*2;if(draft){x.font=`600 ${pt(10)}px ${SAN}`;x.fillStyle='#b00020';wrap(sT(sale.issues.empty?'emptyDraft':!DB?'catalog':sale.issues.missing?'draftBanner':'draftVer'),10,SAN,true);x.fillStyle='#000';gap(3)}
+    wrap(`${sT('codeL')} ${sale.meta.code} · ${sT('versionL')} ${sale.meta.version}`,9);gap(4);
     {const HMAX=27*K,prev=document.createElement('canvas'),ph=sale.photo,two=!!ph,AW=two?(CW-pt(6))/2:CW;
      draw(prev,Math.max(1,Math.min(40,AW/((grid.cols+.5)*b.w),HMAX/((grid.rows+.5)*b.h))),false,1,true);
      const k=Math.min(AW/prev.width,HMAX/prev.height),w=prev.width*k,h=prev.height*k;let h2=h;
      if(two){const k2=Math.min(AW/ph.width,HMAX/ph.height),w2=ph.width*k2,hh=ph.height*k2;x.drawImage(ph,M+(AW-w2)/2,y,w2,hh);h2=Math.max(h,hh);x.drawImage(prev,M+AW+pt(6)+(AW-w)/2,y,w,h)}else x.drawImage(prev,M+(CW-w)/2,y,w,h);
      if(two){x.font=`${pt(7)}px ${SAN}`;x.fillStyle='#777';x.textAlign='left';x.fillText(sT('photoCap'),M,y+h2+pt(1.5));x.fillStyle='#000';y+=pt(7)*1.5}
      y+=h2+pt(10);prev.width=prev.height=0}
-    const jt=grid.jt&&JT[grid.jt];if(jt)wrap(`${T('jtL')}: ${jtName(grid.jt)}${jt.pair?' ('+T('pairNote')+')':''}`,10);
-    wrap(`${T('pdfTech')}: ${stName(grid.stitch)} · ${grid.cols} × ${grid.rows} · ${sT('oneBead')} · ${T('cSum',c.tot,c.tw,c.cols.length)}`,10);
+    const jt=grid.jt&&JT[grid.jt];if(jt)wrap(`${T('jtL')}: ${jtName(grid.jt,T)}${jt.pair?' ('+T('pairNote')+')':''}`,10);
+    wrap(`${T('pdfTech')}: ${(grid.stitch==='square'?T('square'):grid.stitch==='loom'?T('loom'):stName(grid.stitch))} · ${grid.cols} × ${grid.rows} · ${sT('oneBead')} · ${T('cSum',c.tot,c.tw,c.cols.length)}`,10);
     wrap(T('cSize',c.W,c.H),10);gap(4);
-    wrap(sT(grid.stitch==='square'?'startH':'closeH'),11,SAN,true);wrap(grid.stitch==='square'?saleStartCover():saleStart(),10);gap(2);saleClose();gap(3);
+    wrap(sT(grid.stitch==='square'?'startH':'closeH'),11,SAN,true);
+    if(c.tot){wrap(grid.stitch==='square'?saleStartCover(sT):sT({brick:'stBrick',peyote:'stPeyote',loom:'stLoom'}[grid.stitch]),10);gap(2);saleClose();gap(3)}
+    if(grid.stitch!=='square')wrap(sT('guideNote'),9);
     if(sale.bw){wrap(sT('bwNote'),8);gap(1)}
-    wrap(sT('recipeH'),11,SAN,true);saleRecipe().forEach(l=>{if(/\{p\}/.test(l))lateLine(()=>l.replace('{p}',instrPage||'?'),l.replace(/,? (sayfa|page) \{p\}/,''));else wrap(l,10)});
-    if(sale.rows)lateLine(()=>sT('rowsRef').replace('{p}',rowsPage||'?'),sT('rowsRef').replace(/,? (sayfa|page) \{p\}/,''));gap(6)}
+    wrap(sT('recipeH'),11,SAN,true);saleRecipe(sT).forEach(l=>{if(/\{p\}/.test(l))lateLine(()=>l.replace('{p}',instrPage||'?'),l.replace(/,? (sayfa|page) \{p\}/,''));else wrap(l,10)});
+    if(sale.rows)lateLine(()=>sT('rowsRef').replace('{p}',rowsPage||'?'),sT('rowsRef').replace(/,? (sayfa|page) \{p\}/,''));if(o.nl)wrap(sT('legendRef'),9);gap(6)}
   else{
   page();x.font=`italic 500 ${pt(20)}px ${SER}`;x.fillText(nm,M,y);y+=pt(20)*1.4;x.font=`${pt(9)}px ${SAN}`;x.fillStyle='#8a6a35';x.fillText('Atelier Yasmin · '+new Date().toLocaleDateString(L),M,y);x.fillStyle='#000';y+=pt(9)*2;
   {const prev=document.createElement('canvas');draw(prev,Math.max(1,Math.min(40,CW/((grid.cols+.5)*b.w),110*K/((grid.rows+.5)*b.h))),false,1,true);// sayfa çözünürlüğünde çizilir, büyütülüp bulanıklaşmaz
    const k=Math.min(CW/prev.width,110*K/prev.height),w=prev.width*k,h=prev.height*k;x.drawImage(prev,M+(CW-w)/2,y,w,h);y+=h+pt(10);prev.width=prev.height=0}
-  const jt=grid.jt&&JT[grid.jt];if(jt)wrap(`${T('jtL')}: ${jtName(grid.jt)}${jt.pair?' ('+T('pairNote')+')':''}${T('find_'+grid.jt)?' · '+T('findH')+': '+T('find_'+grid.jt):''}`,10);
-  wrap(`${T('pdfTech')}: ${stName(grid.stitch)}${grid.stitch==='square'?' · '+T('sqNotLoom'):''} · ${grid.cols} × ${grid.rows} · ${T('cSum',c.tot,c.tw,c.cols.length)}`,10);
+  const jt=grid.jt&&JT[grid.jt];if(jt)wrap(`${T('jtL')}: ${jtName(grid.jt,T)}${jt.pair?' ('+T('pairNote')+')':''}${T('find_'+grid.jt)?' · '+T('findH')+': '+T('find_'+grid.jt):''}`,10);
+  wrap(`${T('pdfTech')}: ${(grid.stitch==='square'?T('square'):grid.stitch==='loom'?T('loom'):stName(grid.stitch))}${grid.stitch==='square'?' · '+T('sqNotLoom'):''} · ${grid.cols} × ${grid.rows} · ${T('cSum',c.tot,c.tw,c.cols.length)}`,10);
   wrap(T('cRows',c.n,c.m)+' '+T('cSize',c.W,c.H),10);wrap(T('pdfPlan',cs.length,rs.length),10);gap(6);
   }
   x.font=`italic 500 ${pt(13)}px ${SER}`;x.fillText(T('pdfMat'),M,y);y+=pt(13)*1.6;
-  const hd=T('pdfHead').split('|'),cw=(sale?[.09,.08,.06,.21,.25,.09,.11,.11]:[.09,.08,.07,.15,.29,.1,.11,.11]).map(v=>v*CW),rh=pt(10)*(sale?1.45:1.9),cell=(cells,bold)=>{if(y+rh>PH-M){page();head('')}let cx=M;x.font=`${bold?'600 ':''}${pt(9)}px ${SAN}`;
+  const hd=T('pdfHead').split('|'),cw=(sale?[.09,.08,.06,.19,.26,.09,.12,.11]:[.09,.08,.07,.15,.29,.1,.11,.11]).map(v=>v*CW),rh=pt(10)*(sale?1.45:1.9),cell=(cells,bold)=>{if(y+rh>PH-M){page();head('');if(sale&&!bold)cell(hd,true)}let cx=M;x.font=`${bold?'600 ':''}${pt(9)}px ${SAN}`;
     cells.forEach((v,i)=>{if(v&&v.sw){x.fillStyle=v.sw;x.fillRect(cx+2,y+rh*.15,cw[i]*.7,rh*.6);x.strokeStyle='#888';x.strokeRect(cx+2,y+rh*.15,cw[i]*.7,rh*.6);x.fillStyle='#000'}
       else if(v&&v.sy!==undefined){symDraw(canvasPainter(x,1),symDef(v.sy),cx+rh*.45,y+rh*.45,rh*.62,'#000000',cw[i]*.8)}
-      else{let s=String(v??'');while(s&&x.measureText(s).width>cw[i]-6)s=s.slice(0,-1);x.fillText(s,cx+2,y+rh*.25)}cx+=cw[i]});
+      else{let s=String(v??'');while(s&&x.measureText(s).width>cw[i]-6)s=s.slice(0,-1);x.fillText(s===String(v??'')?s:s.slice(0,-1)+'…',cx+2,y+rh*.25,cw[i]-6)}cx+=cw[i]});
     y+=rh;x.fillStyle='#ddd';x.fillRect(M,y-1,CW,1);x.fillStyle='#000'};
-  const sgv=sale?saleSuggest():null;cell(hd,true);for(const v of c.cols){cell([{sy:v.j},{sw:hex(grid.pal[v.j])},v.j+1,(dbOf(v.j)?dbOf(v.j)+(sale&&saleOv&&saleOv[v.j]&&!(grid.db||[])[v.j]?' *':''):(sale?'—'+(sgv&&sgv[v.j]?' · '+sT('sugShort')+' '+sgv[v.j].code+(sgv[v.j].st==='ok'?'':' ?'):''):'')),fin(dbOf(v.j)),v.k,v.kw,`${v.packs} × ${v.pg} g`]);if(fq.length)await drain()}
-  if(sale&&c.cols.some(v=>!dbOf(v.j))){gap(4);wrap(sT('noCode'),9);if(sgv&&c.cols.some(v=>!dbOf(v.j)&&sgv[v.j])){gap(1);wrap(sT('sugNote'),8)}}
-  if(sale&&saleOv&&c.cols.some(v=>saleOv[v.j]&&!(grid.db||[])[v.j])){gap(4);wrap(sT('ovNote'),9)}
-  if(sale&&c.cols.some(v=>saleNeedVer(v.j))){gap(2);wrap(sT('unvNote'),9)}
+  cell(hd,true);for(const v of c.cols){cell([{sy:v.j},{sw:hex(grid.pal[v.j])},v.j+1,dbOf(v.j)||(sale?'—':''),fin(dbOf(v.j)),v.k,v.kw,`${v.packs} × ${v.pg} g`]);if(fq.length)await drain()}
+  if(sale){gap(4);wrap(sT('licenseL'),11,SAN,true);wrap(sale.meta.license,9);
+    if(sale.issues.missing)wrap(sT('noCode'),9);
+    if(sale.issues.unverified)wrap(sT('unvNote'),9)}
   if(grid.notes){gap(6);wrap(T('notesL')+': '+grid.notes,10)}gap(4);wrap(T('pdfEst'),8);if(sale){gap(2);wrap(sT('digital'),8);{const pc=pieceInfo(grid);if(pc.n>1){gap(2);wrap(T('pieceW',pc.n,pc.big,pc.tot),8)}}}if(sale&&tlp.length>1)saleMap();
   await endText();T0=tpc;
   // şablon sayfaları: vektör. Başlık yazısı (her dilde) küçük, kayıpsız bir resim şeridi.
   const n=tlp.length;let i=0;const pn0=tpc+1;if(sale)await saleFull(pn0);
   for(const{r0,r1,q0,q1}of tlp){i++;if(onProg)onProg(i,n);const P=pdfPainter(PHm);tileDraw(P,r0,q0,r1,q1,o,Mm,Mm+9,CWm);P.line(Mm,Mm+8,Mm+CWm,Mm+8,.2,'#000000');
-    const HK=12,hc=document.createElement('canvas');hc.width=Math.round(CWm*HK);hc.height=7*HK;{const hx=hc.getContext('2d'),fp=8*.3528*HK;hx.fillStyle='#fff';hx.fillRect(0,0,hc.width,hc.height);hx.textBaseline='middle';hx.font=`${fp}px ${SAN}`;hx.fillStyle='#555';hx.textAlign='left';hx.fillText(nm,0,hc.height/2);hx.textAlign='right';hx.fillText((sale?dtag:'')+T('pdfPage',i,n,r0+1,r1+1,q0+1,q1+1)+(sale?' · '+sT('pdfNo')+' '+(pn0+i):''),hc.width,hc.height/2)}
+    const HK=12,hc=document.createElement('canvas');hc.width=Math.round(CWm*HK);hc.height=7*HK;{const hx=hc.getContext('2d'),fp=8*.3528*HK;hx.fillStyle='#fff';hx.fillRect(0,0,hc.width,hc.height);hx.textBaseline='middle';hx.font=`${fp}px ${SAN}`;hx.fillStyle='#555';hx.textAlign='left';hx.fillText(nm,0,hc.height/2,hc.width*.42);hx.textAlign='right';hx.fillText((sale?dtag:'')+T('pdfPage',i,n,r0+1,r1+1,q0+1,q1+1)+(sale?' · '+sT('pdfNo')+' '+(pn0+i):''),hc.width,hc.height/2,hc.width*.55)}
     const rgb=rgbOf(hc),hw=hc.width,hh=hc.height;hc.width=hc.height=0;await doc.addPage(String(P),[{rgb,w:hw,h:hh,x:Mm,y:Mm,wmm:CWm,hmm:7}]);await tick()}
+  pageOffset=tlp.length+Number(!!sale);
   // sıra sıra okuma
   const rowsList=async()=>{page();head(T(sale?'rowsApp':'rowsH'));if(sale){wrap(sT('rowsSkip'),8);gap(1)}const br=grid.stitch!=='peyote',N=br?grid.rows:grid.cols,m=br?grid.cols:grid.rows;
     for(let a=0;a<N;a++){const dd=grid.stitch==='square'?sqDir(grid,a):1,ks=[...Array(m).keys()];if(dd<0)ks.reverse();const runs=[];for(const k of ks){const p=grid.cells[br?a*grid.cols+k:k*grid.cols+a];if(runs.length&&runs.at(-1)[0]===p)runs.at(-1)[1]++;else runs.push([p,1])}
@@ -2430,10 +2467,11 @@ async function makePDFfile(onProg,sale){if(!grid)return null;await loadDB().catc
     if(sh.length){gap(3);wrap(T('sqShapeH'),10,SAN,true);for(const l of sh){wrap(l,9);if(fq.length)await drain()}}gap(3);wrap(T('sqPass'),9);wrap(T('sqNeedle'),9);wrap('Beadworkers Guild (2011): Square Stitch; Shaping in Square Stitch · Tsubuzukan · Miyuki Beading',7)}
   if(sale&&sale.rows){rowsPage=T0+1+tlp.length+1+(grid.stitch==='square'?tpc-T0:0);await rowsList()}
   await endText();
-  if(sale&&heldCv){const cx=heldCv.getContext('2d'),sx=x;for(const l of late){cx.fillStyle='#fff';cx.fillRect(0,l.y0-2,PW,l.lh+4);x=cx;x.font=`${pt(10)}px ${SAN}`;x.fillStyle='#000';x.textAlign='left';x.textBaseline='top';rtDraw(l.fn(),M,l.y0)}x=sx;
+  if(sale&&heldCv){const cx=heldCv.getContext('2d'),sx=x;for(const l of late){cx.fillStyle='#fff';cx.fillRect(M,l.y0,CW,l.lh);x=cx;x.font=`${pt(10)}px ${SAN}`;x.fillStyle='#000';x.textAlign='left';x.textBaseline='top';rtDraw(l.fn(),M,l.y0)}x=sx;
     const rgb=rgbOf(heldCv);heldCv.width=heldCv.height=0;heldCv=null;await doc.addPage('',[{rgb,w:PW,h:PH,x:0,y:0,wmm:PWm,hmm:PHm}],true)}
-  if(sale)window.__saleInfo={name:sale.name,pieces:pieceInfo(grid).n,bw:!!sale.bw,close:window.__closeInfo,textPages:T0,fullPage:T0+1,instrPage,rowsPage,mapBase,tiles:tlp.map(t=>[t.r0,t.r1,t.q0,t.q1]),skipped:tl.length-tlp.length,draft,pages:doc.count,full:fullInfo};
-  return{blob:doc.finish(),n:doc.count,name:(sale?sale.name+'-satis':curName||'atelier-yasmin').replace(/[\\/:*?"<>|]+/g,'-').slice(0,40)+'.pdf'}}
+  if(sale)window.__saleInfo={name:sale.name,pieces:pieceInfo(grid).n,bw:!!sale.bw,close:window.__closeInfo,meta:sale.meta,counts:c.cols.map(v=>[v.j,v.k,v.kw]),size:[c.W,c.H],textPages:T0,fullPage:T0+1,instrPage,rowsPage,mapBase,tiles:tlp.map(t=>[t.r0,t.r1,t.q0,t.q1]),skipped:tl.length-tlp.length,draft,pages:doc.count,full:fullInfo};
+  const filename=sale?`${sale.name.slice(0,25)}-${sale.meta.code}-v${sale.meta.version}-${lang}${draft?'-draft':''}`:curName||'atelier-yasmin';
+  return{blob:doc.finish(),n:doc.count,draft,name:filename.replace(/[\\/:*?"<>|\u0000-\u001f]+/g,'-').slice(0,80)+'.pdf'}}
 // SATIŞ PDF'si: yalnız uygulamada tanımlı/doğrulanmış bilgiler yazılır (yön yalnız kareleme için; diğer tekniklerde çalışma yönü uydurulmaz)
 const SALE_T={tr:{sum:'Satış PDF’si',nameL:'Ürün adı',photoL:'Bitmiş iş fotoğrafı (isteğe bağlı)',go:'Satış PDF’si oluştur',note:'Normal PDF’ten ayrıdır. Renkli, sembollü A4 şema ve gerçek boncuk kodları kullanılır.',
  oneBead:'her kare tek boncuk, tek renk',startH:'Başlangıç noktası ve sıra yönü',recipeH:'Kısa yapım tarifi',noCode:'“—” ile gösterilen renklerde Miyuki kodu eşleşmedi; kod uydurulmadı, şablondaki renk numarası geçerlidir.',
@@ -2463,21 +2501,68 @@ const SALE_T={tr:{sum:'Satış PDF’si',nameL:'Ürün adı',photoL:'Bitmiş iş
  fullH:'Full pattern · one page',fullNote1:'Scaled reference: bead count, colours and layout are the same as the detail pages. Each square is one bead; nothing is cropped or colour-merged.',fullNote2:'This page is fitted to one sheet at {p}% of the detail-page scale; the true print scale is on the detail pages. Edge numbers every {e} rows/columns.',
  r6:'A verified row-by-row working guide for brick, loom and peyote is not included in this version (no physical verification); no guide was invented.',
  codesH:'Colours without a code',closeH:'Chart close-up',closeCap:'Close-up · {a}',rowW:'rows',colW:'columns',bwOpt:'Low-ink (black and white) working chart',bwNote:'Working charts are low-ink (black and white); grid, number, symbol, code and scale are unchanged.', sugBtn:'Approve suggestions',sugOk:'suggestion fits',sugHigh:'large difference, pick by hand',sugAmb:'ambiguous (two candidates very close), pick by hand',sugDup:'falls on the same code, pick by hand',sugSel:'chosen:',none:'not chosen',readyOk:'All colours have a Miyuki code: ready for sale.',readyVer:'Not ready for sale: {n} chosen codes have a large difference or are ambiguous and were not marked as compared with a real bead. The PDF is stamped DRAFT.',verL:'I compared it with a real bead',draftVer:'DRAFT: some codes were not compared with a real bead, not ready for sale.',unvNote:'DRAFT: for some chosen codes the colour difference is large or the choice is ambiguous, and comparison with a real bead was not confirmed. The code is only a label; the chart colour did not change.',readyNo:'Not ready for sale: {n} colours have no Miyuki code. Pick the closest catalogue colour below; if you do not, the PDF is stamped DRAFT.',pickNote:'The choice is only the code label in the PDF; the chart colour and pattern do not change.'}};
-const sT=k=>(SALE_T[L]||SALE_T.en)[k]??SALE_T.en[k];
-function saleStart(){if(grid.stitch==='square'){const a=[];for(let r=0;r<grid.rows;r++)a.push((r+1)+(sqDir(grid,r)>0?'→':'←'));return sT('stSquare')+a.join(' ')}return sT(grid.stitch==='peyote'?'stPeyote':'stBrick')}
-function firstFilled(){for(let r=0;r<grid.rows;r++)for(let q=0;q<grid.cols;q++)if(grid.cells[r*grid.cols+q]>=0)return r;return 0}
-function saleStartCover(){const r=firstFilled();return sT('stSquareC').replace('{r}',r+1)+(r>0?' '+sT('stSquareE').replace('{k}',r):'')}
-function saleRecipe(){const a=[sT('r1'),sT('r2'),sT('r3')];if(grid.stitch==='square')a.push(sT('r5'));else a.push(sT('r6'));return a.map((t,i)=>(i+1)+'. '+t)}
-let salePhotoC=null;
-let saleSel={},saleSig='',SUG_HIGH=8,SUG_AMB=.5;
-// Kod ataması ile doğrulanmış fiziksel renk ayrı şeylerdir: yüksek fark / belirsiz / çakışan seçim, kullanıcı gerçek boncukla
-// karşılaştırdığını açıkça işaretlemedikçe PDF'i TASLAK bırakır. Seçim değişince doğrulama sıfırlanır (saleVer[j] yalnız o kod için geçerli).
+Object.assign(SALE_T.tr,{
+ packageTitle:'Satış paketi',packageGo:'Satış paketi oluştur',packageDownload:'ZIP’i indir',
+ packageWait:'Satış paketi hazırlanıyor…',packageReady:'Satış paketi hazır.',
+ packageBlocked:'Satış paketi için renk kodu denetimini tamamlayın. Taslak PDF oluşturabilirsiniz.',
+ packagePriceError:'Kategori ve TL cinsinden pozitif satış fiyatı girin.',
+ categoryL:'ikas kategorisi',priceL:'Satış fiyatı (TL)',descriptionTrL:'Türkçe açıklama (isteğe bağlı)',descriptionEnL:'İngilizce açıklama (isteğe bağlı)',
+ codeL:'Ürün kodu',versionL:'Sürüm',languageL:'PDF dili',licenseL:'Kullanım lisansı',
+ license:'Bu dijital şablon kişisel kullanım içindir. Dosyayı paylaşamaz, çoğaltıp dağıtamaz veya yeniden satamazsınız.',
+ readyShare:'PDF’yi paylaş',download:'PDF’yi indir',fileReady:'PDF hazır.',metaMissing:'Geçerli bir ürün kodu, sürüm ve lisans girin.',
+ emptyDraft:'Boş desen · TASLAK',catalog:'Katalog doğrulanamadı · TASLAK',unknown:'Katalogda bulunmuyor',retired:'Üretimden kalkmış',
+ stLoom:'Tezgâh şeması. Sıralar yukarıdan aşağı, sütunlar soldan sağa numaralanır. Çözgü ipleri sütunların arasını ayırır. Boncukları çözgünün altından boşluklara yerleştirin ve iğneyi çözgünün üstünden boncukların içinden geri geçirin.',
+ stBrick:'Brick şeması. Sıralar yukarıdan aşağı numaralanır. Merdiven dikişiyle bir temel sıra hazırlayın. Sonraki sıranın boncukları önceki sıranın ip köprülerine tutturulur. Yakın plan, desenin sıra numaralarını gösterir.',
+ stPeyote:'Peyote şeması. Uygulama peyote sıralarını dikey sütunlar olarak gösterir. Yeni boncuklar bir önceki sıranın çıkıntılı boncukları arasına yerleşir. Dönüş yöntemi çift veya tek sayılı peyote tekniğine bağlıdır.',
+ guideNote:'Yakın plan şema referansıdır. Bu desene özel başlangıç, kenar dönüşleri ve bitiriş fiziksel bir örnekle doğrulanmalıdır.',
+ r1:'Boncukları listedeki kod ve sembole göre ayırın. Adet sütununda gereken boncuk sayısı, Fireli sütununda yedek payı gösterilir.',
+ r2:'Her dolu hücre parça başına bir boncuktur. Boş hücreler boncuk içermez. Adetlere ürünün parça sayısı dahildir.',
+ printScale:'Detay paftalarını %100 ayarında basın. Şema, bitmiş işten büyüktür.',
+ finishHead:'Kaplama',legendRef:'Renk ve sembol anahtarı için malzeme listesine bakın.',
+ readyOk:'Kullanılan renk kodları satış PDF’si denetiminden geçti.'
+});
+Object.assign(SALE_T.en,{
+ packageTitle:'Sales package',packageGo:'Create sales package',packageDownload:'Download ZIP',
+ packageWait:'Preparing sales package…',packageReady:'Sales package ready.',
+ packageBlocked:'Complete the colour code checks to create the sales package. A draft PDF is available.',
+ packagePriceError:'Enter the category and a positive price in TRY.',
+ categoryL:'ikas category',priceL:'Sale price (TRY)',descriptionTrL:'Turkish description (optional)',descriptionEnL:'English description (optional)',
+ codeL:'Product code',versionL:'Version',languageL:'PDF language',licenseL:'Usage license',
+ license:'This digital pattern is for personal use. You may not share, distribute copies of, or resell the file.',
+ readyShare:'Share PDF',download:'Download PDF',fileReady:'PDF ready.',metaMissing:'Enter a valid product code, version and license.',
+ emptyDraft:'Empty pattern · DRAFT',catalog:'Catalog could not be verified · DRAFT',unknown:'Missing from the catalog',retired:'Discontinued',
+ stLoom:'Loom chart. Rows are numbered top to bottom and columns left to right. Warp threads separate the columns. Lift the beads into the gaps from below, then pass back through the beads above the warp threads.',
+ stBrick:'Brick stitch chart. Rows are numbered top to bottom. Use ladder stitch for a foundation row. Subsequent beads attach to thread bridges in the previous row. The close-up shows the chart row numbers.',
+ stPeyote:'Peyote chart. The app displays peyote rows as vertical columns. New beads sit between the raised beads of the previous row. The turn depends on whether you use even-count or odd-count peyote.',
+ guideNote:'Use the close-up as a chart reference. Check the starting point, edge turns and finish on a physical sample of this pattern.',
+ r1:'Sort beads by the code and symbol in the materials list. Count gives the required number and With spare includes the allowance.',
+ r2:'Each filled cell represents one bead per piece. Skip empty cells. Material counts include the number of pieces in the product.',
+ printScale:'Print detail pages at 100%. The chart is enlarged relative to the finished work.',
+ finishHead:'Finish',legendRef:'See the materials list for the colour and symbol key.',
+ readyOk:'The colour codes passed the sales PDF checks.'
+});
+const saleText=(lang,k)=>(SALE_T[lang]||SALE_T.en)[k]??SALE_T.en[k];
+const sT=k=>saleText(L,k);
+function saleRecipe(t=sT){return ['r1','r2','r3',...(grid.stitch==='square'?['r5']:[]),'printScale'].map((k,i)=>(i+1)+'. '+t(k))}
+function saleStartCover(translate=sT){const r=firstFilled();return translate('stSquareC').replace('{r}',r+1)+(r?' '+translate('stSquareE').replace('{k}',r):'')}
+function firstFilled(){const i=grid.cells.findIndex(v=>v>=0);return i<0?0:Math.floor(i/grid.cols)}
+let salePhotoC=null,salePhotoTask=null,saleSel={},saleSig='',SUG_HIGH=8,SUG_AMB=.5;
 var saleVer={};
-function saleRisk(j,code){if(!grid||!DB||!code)return null;const x=DB.find(y=>y.code===code);if(!x)return 'high';
-  if(Math.sqrt(d2(x.lab,rgb2lab(grid.pal[j])))>SUG_HIGH)return 'high';
-  const sg=saleSuggest()[j];if(sg&&sg.st==='amb')return 'amb';
-  const real=(grid.db||[]).filter(Boolean);if(real.includes(code)||Object.entries(saleSel).some(([k,v])=>+k!==j&&v===code))return 'dup';return null}
-function saleNeedVer(j){if(!saleOv||(grid.db||[])[j])return false;const code=saleOv[j];if(!code)return false;return !!saleRisk(j,code)&&saleVer[j]!==code}
+function saleAudit(){
+  const used=usedIn(0,0,grid.rows-1,grid.cols-1),catalog=new Map((DB||[]).map(x=>[x.code,x]));
+  const codeOf=j=>saleSel[j]||(grid.db||[])[j]||'',counts=new Map();
+  for(const j of used){const code=codeOf(j);counts.set(code,(counts.get(code)||0)+1)}
+  return used.map(j=>{
+    const code=codeOf(j),entry=catalog.get(code);
+    if(!entry)return {j,code,missing:true,risk:'unknown',blocked:true};
+    const d=Math.sqrt(d2(entry.lab,rgb2lab(grid.pal[j])));
+    const best=saleSel[j]?nearDB(grid.pal[j],2):[];
+    const risk=entry.disc?'retired':counts.get(code)>1&&used.some(k=>codeOf(k)===code&&hex(grid.pal[k])!==hex(grid.pal[j]))?'sugDup':d>SUG_HIGH?'sugHigh':
+      best.length>1&&best[1][0]-best[0][0]<SUG_AMB?'sugAmb':'';
+    return {j,code,missing:false,risk,blocked:!!risk&&saleVer[j]!==code};
+  });
+}
+function saleRisk(j,code){return saleAudit().find(v=>v.j===j&&v.code===code)?.risk||null}
 // Eksik koda en yakın katalog kodu önerisi. Hiçbir şeyi kendiliğinden değiştirmez; yalnız "uygun" olanlar toplu onaylanabilir.
 // st: ok | high (fark yüksek) | amb (iki aday birbirine çok yakın, belirsiz) | dup (aynı koda düşüyor)
 function saleSuggest(){const out={},miss=usedIn(0,0,grid.rows-1,grid.cols-1).filter(j=>!dbOf(j));if(!DB)return out;
@@ -2488,46 +2573,239 @@ function saleSuggest(){const out={},miss=usedIn(0,0,grid.rows-1,grid.cols-1).fil
   return out}
 function saleApprove(){if(!grid||!DB)return 0;const sg=saleSuggest();let n=0;for(const j of Object.keys(sg)){if(!saleSel[j]&&sg[j].st==='ok'){saleSel[j]=sg[j].code;delete saleVer[j];n++}}saleCodesUI();return n}
 function saleCodesUI(){const box=$('saleCodes'),warn=$('saleWarn');if(!grid){box.innerHTML='';warn.textContent='';return}
-  const base=grid.pal.map(hex).join()+'|'+(grid.db||[]).join();if(base!==saleSig){saleSig=base;saleSel={};saleVer={}}
-  const miss=usedIn(0,0,grid.rows-1,grid.cols-1).filter(j=>!dbOf(j)),left=miss.filter(j=>!saleSel[j]);
-  const unv=miss.filter(j=>saleSel[j]&&saleRisk(j,saleSel[j])&&saleVer[j]!==saleSel[j]);
-  warn.textContent=left.length?sT('readyNo').replace('{n}',left.length):unv.length?sT('readyVer').replace('{n}',unv.length):sT('readyOk');warn.style.color=(left.length||unv.length)?'#b00020':'#2e7d32';
-  if(!miss.length){box.innerHTML='';return}
-  if(!DB){loadDB().then(()=>saleCodesUI()).catch(()=>{});return}
-  if(document.activeElement&&document.activeElement.tagName==='SELECT'&&box.contains(document.activeElement))return;
-  const sg=saleSuggest(),okN=miss.filter(j=>!saleSel[j]&&sg[j]&&sg[j].st==='ok').length,stT={ok:'sugOk',high:'sugHigh',amb:'sugAmb',dup:'sugDup'};
-  box.innerHTML=`<p class="muted"><b>${sT('codesH')}</b> · ${sT('pickNote')}</p><div class="row"><button id="saleOk" class="primary"${okN?'':' disabled'}>${sT('sugBtn')} (${okN})</button></div>`+
-   miss.map(j=>{const g=sg[j],ch=saleSel[j],cx=ch&&DB.find(x=>x.code===ch);
-    return `<div class="row" data-j="${j}" style="align-items:center;gap:6px;flex-wrap:wrap">${symIcon(j,1.25)} ${swatchSvg(hex(grid.pal[j]))} <b>${j+1}</b>`+
-     (g?` → ${swatchSvg(hex(g.rgb))} <span>${g.code} · ΔE ${g.d.toFixed(1)}</span> <small class="muted">${ch?'✓ '+sT('sugSel')+' '+ch:sT(stT[g.st])}</small>`:'')+
-     (ch&&saleRisk(j,ch)?` <label class="muted"><input type="checkbox" data-ver="${j}"${saleVer[j]===ch?' checked':''}> ${sT('verL')} (${sT(stT[saleRisk(j,ch)==='dup'?'dup':saleRisk(j,ch)==='amb'?'amb':'high'])})</label>`:'')+
-     ` <select data-j="${j}"><option value="">${sT('none')}</option>${nearDB(grid.pal[j],6).map(([d,x])=>`<option value="${x.code}"${ch===x.code?' selected':''}>${x.code} · ΔE ${d.toFixed(1)}</option>`).join('')}</select></div>`}).join('')}
-$('saleCodes').onclick=e=>{if(e.target.closest('#saleOk'))saleApprove()};
-$('saleCodes').onchange=e=>{const v=e.target.closest('[data-ver]');if(v){const j=+v.dataset.ver;if(v.checked&&saleSel[j])saleVer[j]=saleSel[j];else delete saleVer[j];saleCodesUI();return}
-  const s=e.target.closest('select');if(!s)return;const j=+s.dataset.j;delete saleVer[j];if(s.value)saleSel[j]=s.value;else delete saleSel[j];saleCodesUI()};
-function saleUI(){const t=k=>sT(k);$('saleSum').textContent=t('sum');$('saleNameL').textContent=t('nameL');$('salePhotoL').textContent=t('photoL');$('saleGo').textContent=t('go');$('saleNote').textContent=t('note');$('saleBwL').textContent=t('bwOpt');$('saleRowsL').textContent=t('rowsOpt');saleCodesUI();
-  saleNameSync();try{pdfWarn()}catch(e){}}
+  const base=grid.pal.map(hex).join()+'|'+(grid.db||[]).join();
+  if(base!==saleSig){saleSig=base;saleSel={};saleVer={}}
+  const issues=saleAudit(),missing=issues.filter(v=>v.missing).length,unverified=issues.filter(v=>v.blocked&&!v.missing).length;
+  warn.textContent=!issues.length?sT('emptyDraft'):!DB?sT('catalog'):missing?sT('readyNo').replace('{n}',missing):unverified?sT('readyVer').replace('{n}',unverified):sT('readyOk');
+  warn.style.color=!DB||!issues.length||missing||unverified?'#b00020':'#2e7d32';
+  if(!DB){box.replaceChildren();if(!loadSaleCatalog)loadSaleCatalog=loadDB().then(saleCodesUI).catch(()=>{}).finally(()=>{loadSaleCatalog=null});return}
+  const rows=issues.filter(v=>v.blocked||v.risk||saleSel[v.j]),sg=saleSuggest();
+  const okN=Object.values(sg).filter(v=>v.st==='ok').length;
+  if(!rows.length){box.replaceChildren();return}
+  if(document.activeElement?.tagName==='SELECT'&&box.contains(document.activeElement))return;
+  box.innerHTML=(okN?`<div class="row"><button id="saleOk">${sT('sugBtn')} (${okN})</button></div>`:'')+
+    '<p class="muted">'+sT('pickNote')+'</p>'+
+    rows.map(({j,code,missing,risk})=>{
+      const closest=nearDB(grid.pal[j],6);
+      const sample=closest[0]?.[1];
+      const options=closest.map(([d,x])=>[x.code,`${x.code} · ΔE ${d.toFixed(1)}`]);
+      if(code&&!options.some(([k])=>k===code))options.unshift([code,code]);
+      return `<div class="row" data-j="${j}" style="flex-wrap:wrap">${symIcon(j)} ${swatchSvg(hex(grid.pal[j]))} <b>${j+1}</b> ${sample?`→ ${swatchSvg(hex(sample.rgb))}`:''}
+        <select data-j="${j}" aria-label="${sT('codesH')} ${j+1}"><option value="">${sT('none')}</option>${options.map(([k,v])=>`<option value="${esc(k)}"${k===code?' selected':''}>${esc(v)}</option>`).join('')}</select>
+        ${risk?`<small>${sT(risk)}</small>`:''}${risk&&!missing?`<label><input type="checkbox" data-ver="${j}"${saleVer[j]===code?' checked':''}> ${sT('verL')}</label>`:''}</div>`;
+    }).join('');
+}
+let loadSaleCatalog=null;
+$('saleCodes').onclick=e=>{if(e.target.closest('#saleOk')){saleApprove();clearSaleFile();pdfWarn()}};
+$('saleCodes').onchange=e=>{
+  const field=e.target,j=+(field.dataset.ver??field.dataset.j);
+  if(field.dataset.ver!==undefined){
+    if(field.checked)saleVer[j]=saleSel[j]||(grid.db||[])[j];else delete saleVer[j];
+  }else if(field.dataset.j!==undefined){
+    delete saleVer[j];if(field.value)saleSel[j]=field.value;else delete saleSel[j];field.blur();
+  }
+  clearSaleFile();saleCodesUI();pdfWarn();
+};
+function saleUI(){const t=k=>sT(k);$('saleSum').textContent=t('sum');$('saleNameL').textContent=t('nameL');$('salePhotoL').textContent=t('photoL');$('saleGo').textContent=t('go');$('saleNote').textContent=t('note');$('saleBwL').textContent=t('bwOpt');$('saleRowsL').textContent=t('rowsOpt');saleNameSync();saleCodesUI();
+  saleMetaSync();try{pdfWarn()}catch(e){}}
 // Ürün adı projeye bağlıdır (proje kimliği); başka projeye geçince eski adın taşınmaması için oturum haritası + proje kaydı.
 var saleNameBy={},saleShownKey=null;
 function saleNameSync(){if(!grid)return;const key=curId||'',nb=$('saleName');
   if(key&&saleShownKey===''&&saleNameBy['_']!==undefined&&saleNameBy[key]===undefined){saleNameBy[key]=saleNameBy['_'];delete saleNameBy['_']}
-  if(key!==saleShownKey){saleShownKey=key;nb.value=saleNameGet(key)}
+  if(key!==saleShownKey){if(saleShownKey!==null&&saleShownKey!==''){salePhotoC=null;salePhotoTask=null;$('salePhoto').value='';saleSig='';clearSaleFile()}saleShownKey=key;nb.value=saleNameGet(key)}
   else if(document.activeElement!==nb&&saleNameBy[key||'_']===undefined)nb.value=curName||''}
 function saleNameGet(key){const m=saleNameBy[key||'_'];if(m!==undefined)return m;const p=key&&loadProjects().find(x=>x.id===key);if(p&&p.saleName!==undefined){saleNameBy[key]=p.saleName;return p.saleName}return curName||''}
 function saleNameSet(v){const key=curId||'';saleNameBy[key||'_']=v;if(key){const a=loadProjects(),p=a.find(x=>x.id===key);if(p&&p.saleName!==v){p.saleName=v;storeProjects(a)}}}
-$('saleName').oninput=()=>saleNameSet($('saleName').value);
-$('salePhoto').onchange=async e=>{const f=e.target.files[0];salePhotoC=null;if(!f)return;
-  try{let bm;try{bm=await createImageBitmap(f,{imageOrientation:'from-image'})}catch(e0){bm=await createImageBitmap(f)}const k=Math.min(1,1000/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);salePhotoC=c}
-  catch(err){console.error(err);alert('Foto: '+err.message)}};
-async function makeSalePDF(onProg){if(!grid)return null;saleNameSync();const keep={paper:pdfO.paper,col:pdfO.col};
-  try{pdfO.paper='A4';pdfO.col='color';const nm=($('saleName').value||curName||'Atelier Yasmin').trim().slice(0,60)||'Atelier Yasmin';saleOv={...saleSel};return await makePDFfile(onProg,{name:nm,photo:salePhotoC,bw:$('saleBw').checked,rows:$('saleRows').checked})}
-  finally{saleOv=null;pdfO.paper=keep.paper;pdfO.col=keep.col}}
-$('saleGo').onclick=async()=>{const bt=$('saleGo');bt.disabled=true;bt.textContent=T('pdfWait');
-  try{const r=await makeSalePDF((i,n)=>{bt.textContent=T('pdfProg',i,n)});if(r)shareBlob(r.blob,r.name).catch(()=>{})}
-  catch(e){console.error(e);alert('PDF: '+e.message)}finally{bt.disabled=false;bt.textContent=sT('go')}};
-function shareBlob(bl,name){const f=new File([bl],name,{type:bl.type});
-  if(!isAndroid&&navigator.canShare&&navigator.canShare({files:[f]}))return navigator.share({files:[f]});
-  const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=name;a.click();return Promise.resolve()}
+const SALE_FIELDS={code:'saleCode',version:'saleVersion',lang:'saleLanguage',license:'saleLicense',category:'packageCategory',price:'packagePrice',descriptionTr:'packageTr',descriptionEn:'packageEn'};
+var saleMetaBy=Object.create(null);
+let saleMetaKey=Symbol(),saleReadyF=null,saleExporting=false,saleFilePattern=null;
+function resetSaleDraft(){
+  saleMetaKey=Symbol();delete saleMetaBy.null;
+  salePhotoC=null;salePhotoTask=null;$('salePhoto').value='';
+  saleSig='';clearSaleFile();
+}
+function salePatternSnapshot(){
+  return {project:curId,cells:grid.cells.slice(),cols:grid.cols,rows:grid.rows,
+    stitch:grid.stitch,jt:grid.jt,notes:grid.notes,pal:grid.pal.map(hex).join(),db:(grid.db||[]).join()};
+}
+function sameSalePattern(v){
+  return !!grid&&v.project===curId&&v.cols===grid.cols&&v.rows===grid.rows&&v.stitch===grid.stitch&&
+    v.jt===grid.jt&&v.notes===grid.notes&&v.pal===grid.pal.map(hex).join()&&v.db===(grid.db||[]).join()&&
+    v.cells.length===grid.cells.length&&v.cells.every((c,i)=>c===grid.cells[i]);
+}
+function cleanSaleMeta(v){
+  if(!v||typeof v!=='object')return undefined;
+  return Object.fromEntries(Object.entries({code:24,version:16,lang:2,license:2000,category:60,price:12,descriptionTr:4000,descriptionEn:4000})
+    .filter(([k])=>typeof v[k]==='string').map(([k,n])=>[k,v[k].slice(0,n)]));
+}
+function saleMetaSync(){
+  for(const [key,id] of Object.entries(SALE_FIELDS))$(id+'L').textContent=sT(key==='lang'?'languageL':key+'L');
+  for(const [id,key] of [['packageTitle','packageTitle'],['packageGo','packageGo'],['packageDownload','packageDownload']])$(id).textContent=sT(key);
+  $('saleShare').textContent=sT('readyShare');$('saleDownload').textContent=sT('download');
+  if(saleMetaKey===curId)return;
+  if(saleMetaKey===null&&curId&&saleMetaBy.null){saleMetaBy[curId]=saleMetaBy.null;delete saleMetaBy.null}
+  saleMetaKey=curId;
+  const stored=saleMetaBy[curId]||(curId&&loadProjects().find(x=>x.id===curId)?.saleMeta)||{};
+  const lang=stored.lang==='tr'||stored.lang==='en'?stored.lang:L==='tr'?'tr':'en';
+  const defaults={code:'AY-'+(curId||'PATTERN').toUpperCase().slice(0,21),version:'1.0',lang,license:saleText(lang,'license'),category:'',price:'',descriptionTr:'',descriptionEn:''};
+  for(const [key,id] of Object.entries(SALE_FIELDS))$(id).value=stored[key]??defaults[key];
+}
+function readSaleMeta(){return Object.fromEntries(Object.entries(SALE_FIELDS).map(([key,id])=>[key,$(id).value.trim()]))}
+function saveSaleMeta(){
+  const a=loadProjects(),p=a.find(v=>v.id===curId),meta=readSaleMeta();
+  saleMetaBy[curId]=meta;if(p){p.saleMeta=meta;storeProjects(a)}
+  clearSaleFile();
+}
+for(const id of Object.values(SALE_FIELDS)){$(id).onchange=saveSaleMeta;$(id).oninput=()=>clearSaleFile()}
+$('saleLanguage').onchange=()=>{
+  if(Object.values(SALE_T).some(t=>t.license===$('saleLicense').value))$('saleLicense').value=saleText($('saleLanguage').value,'license');
+  saveSaleMeta();
+};
+$('saleName').oninput=()=>{saleNameSet($('saleName').value);clearSaleFile()};
+$('saleBw').onchange=$('saleRows').onchange=()=>clearSaleFile();
+$('salePhoto').onchange=e=>{
+  const file=e.target.files[0];salePhotoC=null;clearSaleFile();
+  if(!file){salePhotoTask=null;return}
+  const task=(async()=>{
+    let image,url;
+    try{
+      if(typeof createImageBitmap==='function')image=await createImageBitmap(file).catch(()=>null);
+      if(!image){url=URL.createObjectURL(file);image=new Image();image.src=url;await image.decode()}
+      const k=Math.min(1,1600/Math.max(image.width,image.height)),canvas=document.createElement('canvas');
+      canvas.width=Math.max(1,Math.round(image.width*k));canvas.height=Math.max(1,Math.round(image.height*k));
+      canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);
+      if(salePhotoTask===task)salePhotoC=canvas;
+    }catch(err){if(salePhotoTask===task)$('saleStatus').textContent=err.message}
+    finally{image?.close?.();if(url)URL.revokeObjectURL(url)}
+  })();
+  salePhotoTask=task;
+};
+async function prepareSale(){if(!grid)return null;
+  saleNameSync();saleMetaSync();
+  const current=grid,key=curId,meta=readSaleMeta(),name=$('saleName').value.trim()||curName||'Atelier Yasmin';
+  if(!/^[A-Za-z0-9_-]{1,24}$/.test(meta.code)||!meta.version||!meta.license)throw new Error(sT('metaMissing'));
+  await salePhotoTask;await loadDB().catch(()=>{});
+  if(grid!==current||curId!==key)return null;
+  saleCodesUI();
+  const audit=saleAudit(),codes=Object.fromEntries(audit.filter(v=>!v.missing).map(v=>[v.j,v.code]));
+  const issues={empty:!audit.length,missing:audit.some(v=>v.missing),unverified:audit.some(v=>v.blocked&&!v.missing)};
+  return {name,meta,photo:salePhotoC,bw:$('saleBw').checked,rows:$('saleRows').checked,codes,issues};
+}
+async function makeSalePDF(onProg){
+  const job=await prepareSale();return job?makePDFfile(onProg,job):null;
+
+}
+function clearSaleFile(){
+  clearPackageFile();saleFilePattern=null;
+  if(saleReadyF)URL.revokeObjectURL($('saleDownload').href);
+  saleReadyF=null;$('saleShare').hidden=$('saleDownload').hidden=true;$('saleStatus').textContent='';
+}
+function showSaleFile(result){
+  saleReadyF=result;saleFilePattern=salePatternSnapshot();
+  const link=$('saleDownload');link.href=URL.createObjectURL(result.blob);link.download=result.name;link.hidden=false;
+  $('saleShare').hidden=!shareable(result.blob,result.name);
+  $('saleStatus').textContent=sT('fileReady')+(result.draft?' '+sT('draft'):'');
+}
+$('saleGo').onclick=async()=>{
+  if(saleExporting)return;saleExporting=true;clearSaleFile();
+  const bt=$('saleGo');bt.disabled=true;bt.textContent=T('pdfWait');
+  try{
+    if(!grid)return;
+    const original=salePatternSnapshot(),r=await makeSalePDF((i,n)=>{bt.textContent=T('pdfProg',i,n)});if(r&&sameSalePattern(original))showSaleFile(r);
+  }catch(e){console.error(e);$('saleStatus').textContent=e.message}
+  finally{saleExporting=false;bt.disabled=false;bt.textContent=sT('go')}
+};
+function shareable(bl,name){
+  try{
+    const files=[new File([bl],name,{type:bl.type})];
+    return !isAndroid&&navigator.share&&navigator.canShare?.({files})?{files}:null;
+  }catch{return null}
+}
+function downloadBlob(bl,name){
+  const a=document.createElement('a'),url=URL.createObjectURL(bl);a.href=url;a.download=name;
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+async function shareBlob(bl,name){
+  const payload=shareable(bl,name);
+  if(payload){try{await navigator.share(payload);return}catch(e){if(e.name==='AbortError')return}}
+  downloadBlob(bl,name);
+}
+$('saleShare').onclick=()=>{if(saleReadyF)shareBlob(saleReadyF.blob,saleReadyF.name)};
+let packageURL=null;
+function clearPackageFile(){
+  if(packageURL)URL.revokeObjectURL(packageURL);
+  packageURL=null;$('packageDownload').hidden=true;$('packageStatus').textContent='';
+}
+function packageDescription(job,width,height,stitch,hasPhoto,lang){
+  const {name,meta}=job,translate=(k,...a)=>{
+    const v=I18N[lang][k]??I18N.en[k];return typeof v==='function'?v(...a):v;
+  };
+  const technique=stitch==='square'?translate('square'):stitch==='loom'?translate('loom'):stName(stitch);
+  const size=translate('cSize',width,height);
+  const language=job.meta.lang==='tr'?(lang==='tr'?'Türkçe':'Turkish'):(lang==='tr'?'İngilizce':'English');
+  if(lang==='tr')return `${name} · ${technique} dijital boncuk şablonu\n\nA4 PDF; renk ve sembol anahtarı, Miyuki Delica kodları, boncuk adetleri, tam desen ve baskıya uygun detay paftaları içerir.\n${size}\nPDF dili: ${language}. Ürün kodu: ${meta.code}.\n${saleText(lang,'digital')}${hasPhoto?' Ürün fotoğrafı bitmiş örneği gösterir.':''}`;
+  return `${name} · ${technique} digital beading pattern\n\nThe A4 PDF includes a colour and symbol key, Miyuki Delica codes, bead counts, a full chart and printable detail pages.\n${size}\nPDF language: ${language}. Product code: ${meta.code}.\n${saleText(lang,'digital')}${hasPhoto?' The product photo shows a finished sample.':''}`;
+}
+function packagePattern(){
+  const bounds=usedBox(),[r0,r1,q0,q1]=bounds,b=BEAD[grid.stitch],br=grid.stitch==='brick',pey=grid.stitch==='peyote';
+  const w=(q1-q0+1+(br?.5:0))*b.w,h=(r1-r0+1+(pey?.5:0))*b.h,k=Math.min(760/w,760/h,40);
+  const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.ceil(w*k));canvas.height=Math.max(1,Math.ceil(h*k));
+  const ctx=canvas.getContext('2d'),cw=b.w*k,ch=b.h*k,colors=grid.pal.map(hex);
+  for(let r=r0;r<=r1;r++)for(let q=q0;q<=q1;q++){
+    const bead=grid.cells[r*grid.cols+q];if(bead<0)continue;
+    ctx.fillStyle=colors[bead];ctx.fillRect((q-q0+(br&&r%2?.5:0))*cw,(r-r0+(pey&&q%2?.5:0))*ch,cw+.05,ch+.05);
+  }
+  return canvas;
+}
+async function makeSalePackage(onProg){
+  const job=await prepareSale();if(!job)return null;
+  if(Object.values(job.issues).some(Boolean))throw new Error(sT('packageBlocked'));
+  const {name,meta,photo}=job;
+  const price=meta.price.replace(',','.');
+  if(!meta.category||!/^\d{1,9}(?:\.\d{1,2})?$/.test(price)||Number(price)<=0)throw new Error(sT('packagePriceError'));
+  const info={name,code:meta.code},pattern=packagePattern(),{W,H}=finSize(grid,calib),stitch=grid.stitch;
+  const descriptions={
+    tr:meta.descriptionTr||packageDescription(job,W.toFixed(1),H.toFixed(1),stitch,!!photo,'tr'),
+    en:meta.descriptionEn||packageDescription(job,W.toFixed(1),H.toFixed(1),stitch,!!photo,'en')
+  };
+  const print=await makePDFfile(onProg,job);
+  if(!print||print.draft)throw new Error(sT('packageBlocked'));
+  const label=photo?'Bitmiş örnek / Finished sample':'Desen önizleme / Pattern preview';
+  const sizes={width:1200,height:1200},render=(source,text)=>saleArtwork(pattern,source,info,{...sizes,label:text});
+  const files={
+    [`ikas/dijital-urun/${meta.code}-v${meta.version.replace(/[^A-Za-z0-9._-]/g,'-')}-${meta.lang}.pdf`]:print.blob,
+    'ikas/aciklama-tr.txt':descriptions.tr+'\n',
+    'ikas/description-en.txt':descriptions.en+'\n',
+    'ikas/medya/desen-onizleme.jpg':await render(null,'Desen önizleme / Pattern preview'),
+    'ikas/panel-bilgileri.txt':[
+      'Ürün türü: Dijital Ürün',`Ürün adı: ${name}`,`SKU: ${meta.code}`,`Kategori: ${meta.category}`,
+      `Satış fiyatı: ${Number(price).toFixed(2)} TRY`,`Sürüm: ${meta.version}`,
+      `PDF dili: ${meta.lang.toUpperCase()}`,'',
+      'Dijital dosya alanına dijital-urun klasöründeki PDF’yi, Medya alanına medya klasöründeki JPG dosyalarını yükleyin.',
+      'Açıklama alanı için ilgili dildeki TXT dosyasının metnini kullanın.',
+      'https://support.ikas.com/tr/basit-urun-olusturma-duzenleme'
+    ].join('\n')+'\n',
+    'instagram/gonderi-1080x1350.jpg':await saleArtwork(pattern,photo,info,{width:1080,height:1350,label,instagram:true})
+  };
+  if(photo)files['ikas/medya/bitmis-urun.jpg']=await render(photo,label);
+  else files['ikas/medya/urun-kapak.jpg']=await saleArtwork(pattern,null,info,{width:1200,height:1500,label});
+  return {blob:await saleZip(files),name:`${meta.code}-satis-paketi.zip`};
+}
+$('packageGo').onclick=async()=>{
+  if(saleExporting||!grid)return;saleExporting=true;const original=salePatternSnapshot();
+  const button=$('packageGo'),status=$('packageStatus');button.disabled=true;clearPackageFile();status.textContent=sT('packageWait');
+  try{
+    const result=await makeSalePackage();
+    if(result&&sameSalePattern(original)){
+      saleFilePattern=original;
+      packageURL=URL.createObjectURL(result.blob);const link=$('packageDownload');
+      link.href=packageURL;link.download=result.name;link.hidden=false;status.textContent=sT('packageReady');
+    }
+  }catch(e){console.error(e);status.textContent=e.message}
+  finally{saleExporting=false;button.disabled=false}
+};
+
+
 let pdfReadyF=null;
 $('pdfFile').onclick=async()=>{const bt=$('pdfFile');bt.disabled=true;bt.textContent=T('pdfWait');$('pdfShare').hidden=true;
   try{pdfReadyF=await makePDFfile((i,n)=>{bt.textContent=T('pdfProg',i,n)});if(!pdfReadyF)return;
@@ -2542,7 +2820,7 @@ $('fit').onclick=()=>{fitZoom();renderAll()};
 const wide=matchMedia('(min-width:1000px)');
 // Paneller: telefonda alttan açılan sayfa (biri açık), geniş ekranda sağ sütunda hep biri açık
 function showTab(id){[...$('ptabs').children].forEach(b=>b.setAttribute('aria-selected',b.dataset.p===id));
-  document.querySelectorAll('#app .panel').forEach(p=>{const on=p.id===id||(id==='calcCard'&&p.id==='needCard');p.hidden=!on;p.querySelectorAll('details[id]').forEach(d=>{if(d.open!==on&&d.id!=='rowsBox')d.open=on})});
+  document.querySelectorAll('#app .panel').forEach(p=>{const on=p.id===id||(id==='calcCard'&&p.id==='needCard');p.hidden=!on;p.querySelectorAll('details[id]').forEach(d=>{if(d.open!==on&&!['rowsBox','packageBox'].includes(d.id))d.open=on})});
   $('sheetT').textContent=id?$('ptabs').querySelector(`[data-p="${id}"]`).textContent:'';
   const sh=!!id&&!wide.matches&&document.body.dataset.v==='studio';if(sh&&!document.body.classList.contains('sheet'))history.pushState({sheet:1},'',location.hash);document.body.classList.toggle('sheet',sh);$('sheetBg').hidden=!sh;v3Req();if(id==='verCard')renderVer()}
 $('ptabs').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;if(!wide.matches&&b.getAttribute('aria-selected')==='true')$('sheetX').click();else showTab(b.dataset.p)};
@@ -2914,7 +3192,7 @@ async function dzOpen(id){const o=dzList().find(x=>x.id===id);if(!o)return;
     if(OLDD[o.old][0]==='text'){presetFill=-1;$('blankForm').hidden=false;$('blankForm').scrollIntoView({behavior:'smooth',block:'center'});$('shapeTxt').focus();return}
     try{$('blankGo').click()}finally{presetFill=-1}return}
   const d=DZ.find(x=>x.id===id),g=await dzGrid(d);
-  img=null;src=null;full=null;mask=null;faces=null;curId=null;curName=tn('d')[d.key];delete saleNameBy['_'];saleShownKey=null;hist=[];fut=[];selR=null;$('undo').disabled=true;$('redo').disabled=true;st.stitch=d.stitch;asOpen=false;
+  img=null;src=null;full=null;mask=null;faces=null;curId=null;curName=tn('d')[d.key];delete saleNameBy['_'];saleShownKey=null;resetSaleDraft();hist=[];fut=[];selR=null;$('undo').disabled=true;$('redo').disabled=true;st.stitch=d.stitch;asOpen=false;
   grid=g;sel=0;$('cutCard').hidden=true;$('setCard').hidden=true;$('app').hidden=false;$('out').hidden=true;$('outHint').hidden=true;$('blankForm').hidden=true;
   v3.model=JT[grid.jt].m;go('studio');setTool('tap');fitZoom();renderAll();autosave()}
 $('presets').onclick=$('desGrid').onclick=e=>{const b=e.target.closest('[data-d]');if(b)dzOpen(b.dataset.d)};
@@ -2955,8 +3233,8 @@ function asExtra(){if(!grid)return;const br=grid.stitch!=='peyote',n=br?grid.row
   $('asCols').textContent=tn('asColors')+': '+Object.entries(cnt).map(([p,k])=>`${dbOf(+p)||'#'+(+p+1)} ×${k}`).join(' · ');
   $('asDirT').hidden=grid.stitch==='square';$('asDirT').textContent=tn('asDirUnv')}
 // --- PDF: iki anlaşılır düğme + görünür uyarı ---
-function saleIssues(){if(!grid)return{m:0,u:0,p:0};const used=usedIn(0,0,grid.rows-1,grid.cols-1);
-  return{m:used.filter(j=>!dbOf(j)&&!saleSel[j]).length,u:used.filter(j=>!(grid.db||[])[j]&&saleSel[j]&&saleRisk(j,saleSel[j])&&saleVer[j]!==saleSel[j]).length,p:pieceInfo(grid).n}}
+function saleIssues(){if(!grid)return{m:0,u:0,p:0};const a=saleAudit();
+  return{m:a.filter(v=>v.missing).length,u:a.filter(v=>v.blocked&&!v.missing).length,p:pieceInfo(grid).n}}
 function pdfWarn(){const el=$('pdfWarn');if(!el)return;$('pdfSelfT').textContent=tn('pdfSelf');$('pdfSelfD').textContent=tn('pdfSelfD');$('pdfSaleT').textContent=tn('pdfSale');$('pdfSaleD').textContent=tn('pdfSaleD');
   if(!grid){el.hidden=true;return}const s=saleIssues(),a=[];if(s.m)a.push(tn('wMiss',s.m));if(s.u)a.push(tn('wUnv',s.u));if(s.p>1)a.push(tn('wPcs',s.p));
   el.hidden=!a.length;$('pdfWarnT').textContent=a.join(' · ')+'. '+tn('wNote');$('pdfWarnB').textContent=tn('wFix')}
@@ -2964,7 +3242,7 @@ $('pdfWarnB').onclick=()=>{const b=$('saleBox');b.open=true;b.scrollIntoView({be
 $('pdfSelf').onclick=async()=>{const bt=$('pdfSelf'),k={col:pdfO.col,sym:$('pdfSym').checked};bt.disabled=true;$('pdfSelfT').textContent=T('pdfWait');
   try{pdfO.col='bw';$('pdfSym').checked=true;pdfReadyF=await makePDFfile((i,n)=>{$('pdfSelfT').textContent=T('pdfProg',i,n)});if(pdfReadyF){$('pdfShare').hidden=false;shareBlob(pdfReadyF.blob,pdfReadyF.name).catch(()=>{})}}
   catch(e){console.error(e);alert('PDF: '+e.message)}finally{pdfO.col=k.col;$('pdfSym').checked=k.sym;bt.disabled=false;pdfWarn()}};
-$('pdfSale').onclick=()=>{if(pdfWarn(),saleIssues().m+saleIssues().u+(saleIssues().p>1?1:0))$('saleBox').open=true;$('saleGo').click()};
+$('pdfSale').onclick=()=>{$('saleBox').open=true;$('saleGo').click()};
 
 {const ap=v=>{if(v)document.documentElement.dataset.theme=v;else delete document.documentElement.dataset.theme;document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()};
  let v='';try{v=localStorage.getItem('theme')||''}catch(e){}$('theme').value=v;ap(v);$('theme').onchange=e=>{try{localStorage.setItem('theme',e.target.value)}catch(_){}ap(e.target.value)}}
