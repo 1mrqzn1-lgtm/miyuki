@@ -211,10 +211,15 @@ async function full5(w,$,E){w.confirm=()=>true;
   ok('Eksik kod: PDF TASLAK olarak işaretleniyor, kod uydurulmadı',Id.draft===true&&E('dbOf(1)')===''&&E('saleOv')===null);
   E('saleCodesUI()');
   ok('Eksik kod: arayüzde satışa hazır değil uyarısı ve her eksik renk için seçim listesi var',/hazır değil/.test($('saleWarn').textContent)&&$('saleCodes').querySelectorAll('select').length>=4,$('saleWarn').textContent);
-  E("saleCodesUI()");const sel=$('saleCodes').querySelector('select');const opt=[...sel.options].map(o=>o.value).filter(Boolean);
+  E("saleCodesUI()");const sel=$('saleCodes').querySelector('select[data-j="1"]');const opt=[...sel.options].map(o=>o.value).filter(Boolean);
   ok('Eksik kod: seçenekler gerçek katalog kodları, en yakın renkten başlıyor',opt.length>=3&&opt.every(c=>DB.some(x=>x.code===c)),opt.join());
-  E(`saleSel={1:${JSON.stringify(opt[0])},2:'${codes[2]}',3:'${codes[3]}',4:'${codes[4]}'}`);
-  E("for(const v of saleAudit())if(v.risk&&!v.missing)saleVer[v.j]=v.code");// yüksek fark/çakışan seçimler gerçek boncukla karşılaştırıldı diye işaretlendi (yeni kural)
+  E(`saleSel={1:'${codes[2]}',2:'${codes[2]}',3:'${codes[3]}',4:'${codes[4]}'}`);
+  E("for(const v of saleAudit())if(v.risk&&!v.missing)saleVer[v.j]=v.code");
+  ok('Farklı renkler: aynı kod fiziksel onay kutusuyla satışa açılamıyor',
+    E("saleAudit().filter(v=>v.risk==='duplicateBlock').every(v=>v.blocked)")&&E("saleAudit().filter(v=>v.risk==='duplicateBlock').length")===2);
+  const chosen=opt.find(code=>!['DB-0010',...codes.slice(2)].includes(code));
+  E(`saleSel[1]=${JSON.stringify(chosen)}`);
+  E("for(const v of saleAudit())if(v.risk&&!v.missing)saleVer[v.j]=v.code");
   const so=await w.makeSalePDF();const Io=E('window.__saleInfo');
   ok('Eksik kod: kullanıcı hepsini seçince taslak damgası kalkıyor; kaynak palet/db değişmedi',Io.draft===false&&E("grid.db.join()")==="DB-0010,,,,"&&JSON.stringify(E('grid.pal'))===palBefore&&E('saleOv')===null);
   ok('Eksik kod: seçilen kod PDF’de var, seçilmeyen için "—" yazılıyor (renk eşleme sessiz değil)',E("(()=>{saleOv={1:'X'};const a=dbOf(1),b=dbOf(2);saleOv=null;return a==='X'&&b===''})()"));
