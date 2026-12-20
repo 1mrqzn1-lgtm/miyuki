@@ -76,7 +76,7 @@ async function run(){const w=document.getElementById('f').contentWindow,$=id=>w.
       ok('PDF dosyası '+E('stName')(s)+': geçerli dosya, '+want+' sayfa',tx.startsWith('%PDF-1.4')&&tx.trimEnd().endsWith('%%EOF')&&np===want&&rr.n===want&&rr.name.endsWith('.pdf'),`sayfa ${np}`)}
     E('grid=window.__g0');
     await full3(w,$,E);await full4(w,$,E);await full5(w,$,E);await full6(w,$,E);await full7(w,$,E);await full8(w,$,E);await full9(w,$,E);await full10(w,$,E);await full11(w,$,E);await full12(w,$,E);await full13(w,$,E);await full14(w,$,E);await full15(w,$,E);
-    if(FULL){await full(w,$,E);await full2(w,$,E)}
+    if(FULL){await full(w,$,E);await full2(w,$,E);await full16(w,$,E)}
   }catch(e){ok('Beklenmeyen hata',false,e.message+' '+(e.stack||'').split('\n')[1])}
   document.getElementById('sum').textContent=`SONUÇ: ${pass} geçti, ${fail} kaldı${FULL?' (veri testleri dahil)':''}`;document.body.dataset.done=fail?'fail':'pass'}
 // Veri testleri: yalnız ?full=1 ve yerel adreste; sonunda eklenen test projeleri silinir
@@ -465,6 +465,32 @@ async function full9(w,$,E){w.confirm=()=>true;w.detectFaces=async()=>{};
   ok('Fotoğraf yokken önizleme alanı boş bırakılmıyor (çizim kullanılıyor)',E('salePhotoC')===null&&n0>0);
 }
 
+// v57 veri testleri (yalnız ?full=1, boş geçici profil): stok rezervi, kopya, silme, kodsuz renk, PNG çifti, yedek
+async function full16(w,$,E){const msgs=[];w.confirm=m=>{msgs.push(String(m));return true};w.alert=m=>msgs.push(String(m));const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  const f0=w.fetch;w.fetch=(u,...a)=>f0.call(w,String(u)==='delica-db.json'?'../delica-db.json':u,...a);await w.loadDB().catch(()=>null);w.fetch=f0;
+  const stBak=E('JSON.stringify(stock)'),calBak=E('JSON.stringify(calib)');
+  E("calib.waste=0;grid={cols:10,rows:7,stitch:'brick',cells:new Int16Array(70).fill(0),pal:[[0,0,0]],db:['DB-0010'],lock:[],done:[],bd:[],cur:0,jt:'',notes:''};curId='p57a';curName='Stok';renderAll();clearTimeout(saveT);savePend=false");
+  E("stock.items={'DB-0010':100};stock.res={p57b:{'DB-0010':70}};stock.log=[];saveStock()");
+  $('stRes').click();ok('11 Rezerv kullanılabilir miktarı aşmıyor (100 stok, 70 başka projede: 30 ayrıldı)',E("stock.res.p57a&&stock.res.p57a['DB-0010']")===30&&msgs.some(m=>m.includes('40')),JSON.stringify(E('stock.res')));
+  E("delete stock.res.p57a;saveStock()");E("Storage.prototype._si=Storage.prototype.setItem;Storage.prototype.setItem=function(){throw new Error('dolu')}");$('stRes').click();E("Storage.prototype.setItem=Storage.prototype._si");
+  ok('13 Kayıt başarısızsa rezerv bellekte de değişmiyor',E('stock.res.p57a')===undefined&&E("JSON.parse(localStorage.getItem('miyuki-stock')).res.p57a")===undefined);
+  E("grid.pal=[[0,0,0],[255,255,255]];grid.db=['DB-0010',''];grid.cells[0]=1;stock.res={};stock.items={'DB-0010':100};saveStock();renderAll();clearTimeout(saveT);savePend=false");msgs.length=0;
+  $('stDed').click();ok('14 Kodsuz renk: onayda uyarı, günlükte "kısmi"',msgs.some(m=>m.includes('DB kodu yok'))&&/kısmi/.test(E('stock.log[0]&&stock.log[0].note')||''),JSON.stringify(E('stock.log[0]')));
+  // 08 kopya ve 12 silme (gerçek proje listesi düğmeleri)
+  E("storeProjects([{v:PV,id:'p57c',name:'Kopya testi',date:1,cols:2,rows:1,stitch:'brick',cells:[0,0],pal:[[0,0,0]],db:['DB-0010'],done:[0],bd:[1],cur:1,sk:0,hist:[]}].concat(loadProjects()));stock.res.p57c={'DB-0010':5};saveStock()");
+  E("$('projList').onclick({target:{dataset:{cp:'p57c'}}})");{const c=E("loadProjects()[0]");ok('08 Kopya yeni üretim olarak sıfır ilerlemeyle başlıyor',c.id!=='p57c'&&c.done.length===0&&c.bd.length===0&&c.cur===0,JSON.stringify([c.done,c.bd,c.cur]))}
+  E("$('projList').onclick({target:{dataset:{del:'p57c'}}})");for(let i=0;i<60&&(E("loadProjects().some(x=>x.id==='p57c')")||E('stock.res.p57c'));i++){await E('idbGet("trash")');await wait(100)}ok('12 Silinen projenin rezervi serbest kalıyor',!E("loadProjects().some(x=>x.id==='p57c')")&&E('stock.res.p57c')===undefined);
+  // 10 PNG: çift küpede tek/çift
+  E("grid={cols:6,rows:6,stitch:'brick',cells:Int16Array.from({length:36},(_,i)=>i%2?0:-1),pal:[[200,40,60]],db:['DB-0010'],lock:[],done:[],bd:[],cur:0,jt:'earring',notes:''};renderAll();clearTimeout(saveT);savePend=false;doSave(false)");
+  {const p=E('window.__png');ok('10 PNG çift küpede tek ve çift adet yazıyor, boş dosya değil',p&&p.pair===true&&p.tot===18&&p.n>1000&&E("calcData(grid,calib).tot")===36,JSON.stringify(p))}
+  // 21 yedek: özet sorusu, kalibrasyon geri yükleme, boş stok seçimi
+  msgs.length=0;const file=new w.File([JSON.stringify({miyuki:1,projects:[],stock:{items:{},res:{},log:[]},calib:{w:'1.7',h:'1.35'}})],'y.json',{type:'application/json'});
+  await w.importFile({target:{files:[file],value:''}});
+  ok('21 Yedek özeti gösteriliyor, kalibrasyon yükleniyor, boş stok için soru soruluyor',msgs.some(m=>m.includes('kalibrasyon'))&&msgs.some(m=>m.includes('stok boş'))&&E('calib.w')==='1.7'&&E("Object.keys(stock.items).length")===0,msgs.join(' | '));
+  // 20 günlük kopya: yerel gün
+  await w.autoSnap();{const ks=((await E('idbKeys()'))||[]).map(String),d=E('localDay()');ok('20 Günlük kopya yerel güne göre ve stok dahil',ks.includes('snap-'+d)&&/^\d{4}-\d\d-\d\d$/.test(d),d)}
+  E(`Object.keys(stock).forEach(k=>delete stock[k]);Object.assign(stock,${stBak});saveStock();Object.keys(calib).forEach(k=>delete calib[k]);Object.assign(calib,${calBak});localStorage.setItem(CK,JSON.stringify(calib));syncBead()`);
+}
 async function full10(w,$,E){w.confirm=()=>true;w.detectFaces=async()=>{};
   const f0=w.fetch;w.fetch=(u,...a)=>f0.call(w,String(u)==='delica-db.json'?'../delica-db.json':u,...a);await w.loadDB().catch(()=>null);w.fetch=f0;
   const PAL=[[38,19,3],[253,238,228],[200,40,60]],wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -586,7 +612,7 @@ async function full11(w,$,E){w.confirm=()=>true;w.detectFaces=async()=>{};
   const beforeP=E(`JSON.stringify(loadProjects().find(x=>x.id==='${idP}'))`);
   E('pushHist();grid.cells[5]=1;grid.pal[0]=[10,20,30];grid.cur=3;grid.done=[0,1];grid.db[0]="";renderAll()');
   ok('Kaydet düğmesi Stüdyo üst çubuğunda görünüyor',!!$('saveBtn')&&$('saveBtn').textContent.trim()==='Kaydet'&&$('saveBtn').offsetParent!==null);
-  $('saveBtn').click();await wait(400);
+  $('saveBtn').click();await wait(400);for(let i=0;i<40&&!/Kaydedildi/.test($('toast').textContent);i++)await wait(100);// yavaş CI makinesinde kayıt sözü geç dönebiliyor
   ok('Kaydet: “Kaydedildi” bildirimi',/Kaydedildi/.test($('toast').textContent),$('toast').textContent);
   ok('Kaydet: yalnız açık proje güncellendi (diğer proje kaydı birebir aynı)',E(`JSON.stringify(loadProjects().find(x=>x.id==='${idP}'))`)===beforeP&&E(`loadProjects().find(x=>x.id==='${idD}').cells[5]`)===1);
   const snapD=E('JSON.stringify({c:Array.from(grid.cells),p:grid.pal,cols:grid.cols,rows:grid.rows,cur:grid.cur,done:grid.done})');
