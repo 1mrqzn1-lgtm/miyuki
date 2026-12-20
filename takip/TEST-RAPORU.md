@@ -13,6 +13,7 @@ Komut: `bash tools/test-yerel.sh` (Windows, Chrome başsız, `tests/index.html?f
 | 2026-12-20 | aşama 4 (852c3e3) | yerel 699/699 | CI KALDI: "Türkçe ayarlar: Henüz yok" yarış hatası (gerçek uygulama hatası, renderSafe sıra numarasıyla düzeltildi) |
 | 2026-12-20 | aşama 5 ara | yerel | 699/700: "Hafıza dolu" testi sabit 300 ms bekliyordu; yazımın bitmesini bekleyecek şekilde düzeltildi |
 | 2026-12-20 | aşama 5 | yerel | 700/700 |
+| 2026-12-20 | v58 | yerel | 701/701 |
 
 ## Canlı kabul (https://1mrqzn1-lgtm.github.io/miyuki/, v57 / 3ec58ad)
 - Ayarlar: "Sürüm v57 · yayın 20.12.2026" ve yenilikler görünüyor (Claude tarayıcı paneli).

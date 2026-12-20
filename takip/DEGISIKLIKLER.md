@@ -9,3 +9,9 @@
 - Ayarlar: sürüm, yayın tarihi, yenilikler, güncelleme kontrolü, çevrimdışı durumu.
 - sw.js: zaman sınırı, sunucu hatasında önbellek, 512 simge.
 - CI: yalnız uygulama dosyaları yayınlanıyor.
+- Bileklik uyum aracı (bilek, pay, kilit -> eksik/fazla sıra ve tekrar önerisi), üretime kaldığı yerden devam, fotoğraf hata bildirimi, marka yazımı, boncuk düğmesi etiketleri.
+- PNG tek/çift ve özet; yedekte kalibrasyon ve özet sorusu; yerel günlük kopya; karşılaştırma önbelleği anahtarı; çöp/sürüm kaydında yazım doğrulaması; proje imzası; kart katalog renkleri.
+- Ürün maliyeti ve satış fiyatı; küçük gram ondalığı; yedek listesi dil yarışı.
+
+## v58 (2026-12-20)
+- Çift küpede iki parçanın üretimi ayrı; karakter ayırma yeniden deneme; sürüm her yayında artırılır.
