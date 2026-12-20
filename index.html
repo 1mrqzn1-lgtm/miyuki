@@ -409,6 +409,9 @@ input[type=range]{accent-color:var(--champ)}
       <div class="row"><button id="bkExp2" class="primary" data-i18n="backup"></button><label class="btn" for="bkImp" style="margin:0"><span data-i18n="restore"></span></label></div>
       <p id="bkAge" class="muted" style="margin-top:10px"></p>
     </section>
+    <section class="card" id="verCard"><h2 data-i18n="verH">Uygulama sürümü</h2><p id="verInfo"></p>
+      <details><summary data-i18n="verNewsH">Yenilikler</summary><ul id="verNews" class="muted" style="margin:6px 0;padding-left:18px"></ul></details>
+      <div class="row" style="margin-top:8px"><button id="verChk" data-i18n="verChk">Güncellemeleri kontrol et</button></div><p id="verMsg" class="muted" role="status"></p></section>
     <section class="card"><h2 data-i18n="abH"></h2><p class="muted" data-i18n="abTip"></p><div id="abList" class="vlist"></div></section>
     <section class="card"><h2 data-i18n="trashH"></h2><p class="muted" data-i18n="trashTip"></p><div id="trList" class="vlist"></div></section>
   </section>
@@ -489,7 +492,7 @@ input[type=range]{accent-color:var(--champ)}
       <details id="v3Box"><summary><b data-i18n="v3H">3D takı önizleme</b></summary>
         <div class="row seg" id="v3Model" style="margin:8px 0"><button data-m="bracelet" aria-pressed="true" data-i18n="mBracelet">Bileklik</button><button data-m="necklace" aria-pressed="false" data-i18n="mNecklace">Kolye</button><button data-m="earring" aria-pressed="false" data-i18n="mEarring">Küpe</button><button data-m="ring" aria-pressed="false" data-i18n="mRing">Yüzük</button><button data-m="pendant" aria-pressed="false" data-i18n="mPendant">Kolye ucu</button></div>
         <canvas id="v3" role="img" data-aria="v3H" aria-label="3D" style="width:100%;height:360px;touch-action:none;border-radius:10px;background:radial-gradient(#fffaf3,#e9dccb);display:block"></canvas>
-        <p id="v3Info" class="muted" style="margin:6px 0 0"></p><p class="muted" data-i18n="v3Tip"></p>
+        <p id="v3Info" class="muted" style="margin:6px 0 0"></p><label class="row" id="v3AxRow" style="margin:6px 0 0;gap:6px"><span data-i18n="v3Axis">Sarım ekseni</span><select id="v3Ax"><option value="" data-i18n="axAuto">Otomatik (uzun kenar)</option><option value="h" data-i18n="axH">Yatay (soldan sağa)</option><option value="v" data-i18n="axV">Dikey (yukarıdan aşağı)</option></select></label><p class="muted" data-i18n="v3Tip"></p>
       </details>
     </section>
 
@@ -1013,9 +1016,42 @@ pieceW:[(n,b,t)=>`Uyarı: desende ${n} ayrı parça var (en büyüğü ${b} / ${
 textOwnL:['Yazıyı kendin yaz (isteğe bağlı, tek satır)','Type the text yourself (optional, one line)','Escribe el texto tú mismo (opcional, una línea)','Digite o texto você mesmo (opcional, uma linha)','Saisis le texte toi-même (facultatif, une ligne)','Text selbst eingeben (optional, eine Zeile)','Scrivi tu il testo (facoltativo, una riga)','Введите текст сами (необязательно, одна строка)','اكتب النص بنفسك (اختياري، سطر واحد)'],
 };
 ['tr','en','es','pt','fr','de','it','ru','ar'].forEach((l,i)=>{for(const k in NEWT3)I18N[l][k]=NEWT3[k][i]});
+// v57: ölçü, 3D sarım ekseni, üretim boşlukları, stok rezervi (yalnız tr/en; diğer diller İngilizceye döner)
+const NEWT4={
+motifSz:[(w,h)=>`dolu desen ${w} × ${h} cm`,(w,h)=>`filled motif ${w} × ${h} cm`,(w,h)=>`motivo relleno ${w} × ${h} cm`,(w,h)=>`motivo preenchido ${w} × ${h} cm`,(w,h)=>`motif rempli ${w} × ${h} cm`,(w,h)=>`gefülltes Motiv ${w} × ${h} cm`,(w,h)=>`motivo pieno ${w} × ${h} cm`,(w,h)=>`заполненный узор ${w} × ${h} см`,(w,h)=>`النقش الممتلئ ${w} × ${h} سم`],
+cPeak:[p=>`En kalabalık sırada ${p} dolu boncuk.`,p=>`The busiest row has ${p} beads.`,p=>`La fila más llena tiene ${p} cuentas.`,p=>`A linha mais cheia tem ${p} contas.`,p=>`Le rang le plus rempli a ${p} perles.`,p=>`Die vollste Reihe hat ${p} Perlen.`,p=>`La fila più piena ha ${p} perline.`,p=>`В самом заполненном ряду ${p} бисерин.`,p=>`أكثر صف امتلاءً فيه ${p} خرزة.`],
+cRows:[(n,m)=>`${n} sıra, sıra kapasitesi ${m} boncuk.`,(n,m)=>`${n} rows, row capacity ${m} beads.`],
+v3Circ:[(c,d)=>`Çevre ${c} cm · merkez çapı yaklaşık ${d} mm. İç çap için boncuk kalınlığı, kilit ve rahatlık payı ayrıca hesaplanmalı.`,(c,d)=>`Circumference ${c} cm · centre diameter about ${d} mm. For the inner diameter, bead thickness, clasp and ease must be added separately.`],
+v3Axis:['Sarım ekseni','Wrap axis','Eje de enrollado','Eixo de enrolamento','Axe d’enroulement','Wickelachse','Asse di avvolgimento','Ось обхвата','محور الالتفاف'],
+axAuto:['Otomatik (uzun kenar)','Automatic (long side)','Automático (lado largo)','Automático (lado longo)','Automatique (côté long)','Automatisch (lange Seite)','Automatico (lato lungo)','Авто (длинная сторона)','تلقائي (الضلع الطويل)'],
+axH:['Yatay (soldan sağa)','Horizontal (left to right)','Horizontal','Horizontal','Horizontal','Waagerecht','Orizzontale','По горизонтали','أفقي'],
+axV:['Dikey (yukarıdan aşağı)','Vertical (top to bottom)','Vertical','Vertical','Vertical','Senkrecht','Verticale','По вертикали','عمودي'],
+gapN:[k=>`${k} boş`,k=>`${k} empty`,k=>`${k} vacío`,k=>`${k} vazio`,k=>`${k} vide`,k=>`${k} leer`,k=>`${k} vuoto`,k=>`${k} пусто`,k=>`${k} فارغ`],
+gapW:['boşluklarda boncuk dizme; geçiş yöntemi bu şablonda doğrulanmadı','do not add beads in the gaps; how to pass them is not verified for this pattern','no pongas cuentas en los huecos; el paso no está verificado','não coloque contas nos vazios; a passagem não foi verificada','ne mets pas de perles dans les vides ; le passage n’est pas vérifié','keine Perlen in die Lücken; der Übergang ist nicht geprüft','non mettere perline nei vuoti; il passaggio non è verificato','не ставьте бисер в пустоты; переход не проверен','لا تضع خرزًا في الفراغات؛ طريقة العبور غير مؤكدة'],
+resShort:[s=>`Stok yetmedi; yalnız kullanılabilir kadar ayrıldı. Eksik: ${s}`,s=>`Not enough stock; only what is available was reserved. Missing: ${s}`,s=>`Stock insuficiente; solo se reservó lo disponible. Falta: ${s}`,s=>`Estoque insuficiente; só o disponível foi reservado. Falta: ${s}`,s=>`Stock insuffisant ; seul le disponible a été réservé. Manque : ${s}`,s=>`Zu wenig Vorrat; nur Verfügbares reserviert. Fehlt: ${s}`,s=>`Scorta insufficiente; riservato solo il disponibile. Manca: ${s}`,s=>`Не хватает запаса; отложено только доступное. Не хватает: ${s}`,s=>`المخزون غير كافٍ؛ حُجز المتاح فقط. الناقص: ${s}`],
+cpNew:['Kopya yeni üretim olarak başlasın mı?\n\nTamam: üretim ilerlemesi sıfırdan başlar.\nİptal: aynı aşamadan (işaretlerle) kopyalanır.','Start the copy as a new production?\n\nOK: production progress starts from zero.\nCancel: copy with the same progress marks.','¿Empezar la copia como nueva producción?\n\nAceptar: el progreso empieza de cero.\nCancelar: copia con el mismo progreso.','Começar a cópia como nova produção?\n\nOK: o progresso começa do zero.\nCancelar: copia com o mesmo progresso.','Commencer la copie comme nouvelle production ?\n\nOK : la progression repart de zéro.\nAnnuler : copie avec la même progression.','Kopie als neue Produktion starten?\n\nOK: Fortschritt beginnt bei null.\nAbbrechen: Kopie mit gleichem Fortschritt.','Avviare la copia come nuova produzione?\n\nOK: il progresso riparte da zero.\nAnnulla: copia con lo stesso progresso.','Начать копию как новое производство?\n\nОК: прогресс с нуля.\nОтмена: копия с тем же прогрессом.','هل تبدأ النسخة كإنتاج جديد؟\n\nموافق: يبدأ التقدم من الصفر.\nإلغاء: نسخ مع نفس التقدم.'],
+dedPart:[n=>`Dikkat: ${n} rengin DB kodu yok; bunlar stoktan düşülmeyecek ve kayıt "kısmi" olarak işaretlenecek.`,n=>`Note: ${n} colours have no DB code; they will not be deducted and the entry will be marked "partial".`,n=>`Nota: ${n} colores sin código DB no se descontarán; el registro será "parcial".`,n=>`Nota: ${n} cores sem código DB não serão descontadas; o registro será "parcial".`,n=>`Note : ${n} couleurs sans code DB ne seront pas déduites ; l’entrée sera « partielle ».`,n=>`Hinweis: ${n} Farben ohne DB-Code werden nicht abgezogen; Eintrag wird „teilweise“.`,n=>`Nota: ${n} colori senza codice DB non saranno scalati; la voce sarà "parziale".`,n=>`Внимание: ${n} цветов без кода DB не будут списаны; запись будет «частичной».`,n=>`تنبيه: ${n} ألوان بلا رمز DB لن تُخصم؛ سيُعلَّم السجل "جزئيًا".`],
+partial:[n=>`kısmi: ${n} kodsuz renk düşülmedi`,n=>`partial: ${n} colours without code not deducted`,n=>`parcial: ${n} colores sin código`,n=>`parcial: ${n} cores sem código`,n=>`partiel : ${n} couleurs sans code`,n=>`teilweise: ${n} Farben ohne Code`,n=>`parziale: ${n} colori senza codice`,n=>`частично: ${n} цветов без кода`,n=>`جزئي: ${n} ألوان بلا رمز`]
+};
+['tr','en','es','pt','fr','de','it','ru','ar'].forEach((l,i)=>{for(const k in NEWT4)if(NEWT4[k][i]!==undefined)I18N[l][k]=NEWT4[k][i]});
+const NEWT5={
+verH:['Uygulama sürümü','App version','Versión de la app','Versão do app','Version de l’app','App-Version','Versione app','Версия приложения','إصدار التطبيق'],
+verNewsH:['Yenilikler','What’s new','Novedades','Novidades','Nouveautés','Neuigkeiten','Novità','Что нового','الجديد'],
+verChk:['Güncellemeleri kontrol et','Check for updates','Buscar actualizaciones','Verificar atualizações','Vérifier les mises à jour','Nach Updates suchen','Controlla aggiornamenti','Проверить обновления','التحقق من التحديثات'],
+verInfo:[(v,d,o,s)=>`Sürüm ${v} · yayın ${d} · ${o} · ${s}`,(v,d,o,s)=>`Version ${v} · released ${d} · ${o} · ${s}`,(v,d,o,s)=>`Versión ${v} · ${d} · ${o} · ${s}`,(v,d,o,s)=>`Versão ${v} · ${d} · ${o} · ${s}`,(v,d,o,s)=>`Version ${v} · ${d} · ${o} · ${s}`,(v,d,o,s)=>`Version ${v} · ${d} · ${o} · ${s}`,(v,d,o,s)=>`Versione ${v} · ${d} · ${o} · ${s}`,(v,d,o,s)=>`Версия ${v} · ${d} · ${o} · ${s}`,(v,d,o,s)=>`الإصدار ${v} · ${d} · ${o} · ${s}`],
+verOn:['internet var','online','en línea','online','en ligne','online','online','онлайн','متصل'],
+verOff:['internet yok','offline','sin conexión','offline','hors ligne','offline','offline','офлайн','غير متصل'],
+verSwOn:['çevrimdışı açılış hazır','offline start ready','inicio sin conexión listo','início offline pronto','démarrage hors ligne prêt','Offline-Start bereit','avvio offline pronto','офлайн-запуск готов','التشغيل دون اتصال جاهز'],
+verSwOff:['çevrimdışı açılış henüz hazır değil (sayfayı bir kez yenileyin)','offline start not ready yet (reload once)','inicio sin conexión aún no listo','início offline ainda não pronto','démarrage hors ligne pas encore prêt','Offline-Start noch nicht bereit','avvio offline non ancora pronto','офлайн-запуск ещё не готов','التشغيل دون اتصال غير جاهز بعد'],
+verLatest:['En güncel sürümü kullanıyorsunuz.','You are on the latest version.','Tienes la última versión.','Você está na versão mais recente.','Vous avez la dernière version.','Du hast die neueste Version.','Hai l’ultima versione.','У вас последняя версия.','لديك أحدث إصدار.'],
+verNew:[v=>`Yeni sürüm ${v} var. Açık tasarım kaydedilip uygulama yenileniyor...`,v=>`New version ${v} available. Saving the open design and reloading...`,v=>`Nueva versión ${v}. Guardando y recargando...`,v=>`Nova versão ${v}. Salvando e recarregando...`,v=>`Nouvelle version ${v}. Enregistrement et rechargement...`,v=>`Neue Version ${v}. Speichern und neu laden...`,v=>`Nuova versione ${v}. Salvataggio e ricarica...`,v=>`Новая версия ${v}. Сохраняем и перезагружаем...`,v=>`إصدار جديد ${v}. جارٍ الحفظ وإعادة التحميل...`],
+verFail:['Kontrol edilemedi (internet yok ya da sunucu yanıt vermedi). Mevcut sürüm çalışmaya devam eder.','Could not check (offline or no server reply). The current version keeps working.','No se pudo comprobar. La versión actual sigue funcionando.','Não foi possível verificar. A versão atual continua funcionando.','Vérification impossible. La version actuelle continue de fonctionner.','Prüfung nicht möglich. Die aktuelle Version läuft weiter.','Impossibile controllare. La versione attuale continua a funzionare.','Не удалось проверить. Текущая версия продолжает работать.','تعذّر التحقق. يستمر الإصدار الحالي في العمل.'],
+verSaveFail:['Açık tasarım kaydedilemedi; yenileme yapılmadı. Önce depolama alanını kontrol edin.','The open design could not be saved; not reloading. Check storage first.','No se pudo guardar; no se recarga.','Não foi possível salvar; sem recarregar.','Enregistrement impossible ; pas de rechargement.','Speichern fehlgeschlagen; kein Neuladen.','Salvataggio non riuscito; nessuna ricarica.','Не удалось сохранить; перезагрузки нет.','تعذّر الحفظ؛ لن تتم إعادة التحميل.']
+};
+['tr','en','es','pt','fr','de','it','ru','ar'].forEach((l,i)=>{for(const k in NEWT5)I18N[l][k]=NEWT5[k][i]});
 let L='en';
 const T=(k,...a)=>{const v=I18N[L][k]??I18N.en[k];return typeof v==='function'?v(...a):v};
-function applyLang(l){L=I18N[l]?l:'en';const h=document.documentElement;h.lang=L;h.dir=L==='ar'?'rtl':'ltr';
+function applyLang(l){L=I18N[l]?l:'en';const h=document.documentElement;h.lang=L;h.dir=L==='ar'?'rtl':'ltr';try{verUI()}catch(e){}
   document.querySelectorAll('[data-i18n]').forEach(e=>e.textContent=T(e.dataset.i18n));document.querySelectorAll('[data-aria]').forEach(e=>e.setAttribute('aria-label',T(e.dataset.aria)));$('shapeTxt').setAttribute('aria-label',T('shText'));$('out').alt=T('outAlt');$('lang').value=L;
   if(typeof JT!=='undefined'){fillJt($('jtype'),$('jtype').value||'bracelet');if(grid)fillJt($('jtCur'),grid.jt||'custom');jtHint()}// türler seçili dilde
   try{localStorage.setItem('lang',L)}catch(e){}
@@ -1026,7 +1062,7 @@ function initLang(){let saved=null;try{saved=localStorage.getItem('lang')}catch(
   $('lang').innerHTML=Object.entries(I18N).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('');
   $('lang').onchange=e=>applyLang(e.target.value);applyLang(saved||dev||'en')}
 // Delica 11/0 yaklaşık ölçü (mm). Brick'te boncuk yatık görünür, peyote'de dik.
-const BEAD={brick:{w:1.6,h:1.3},peyote:{w:1.3,h:1.6},loom:{w:1.6,h:1.3},square:{w:1.3,h:1.6}};// square: kareleme; delik sıra boyunca yatay, boncuk boyu 1,3 mm, çapı 1,6 mm
+const BEAD0={brick:{w:1.6,h:1.3}};const BEAD={brick:{w:1.6,h:1.3},peyote:{w:1.3,h:1.6},loom:{w:1.6,h:1.3},square:{w:1.3,h:1.6}};// square: kareleme; delik sıra boyunca yatay, boncuk boyu 1,3 mm, çapı 1,6 mm
 const STITCHES=['brick','peyote','loom','square'];// shortcut: loom'da boncuk yatay (delik dikey iplerle), ölçü brick ile aynı 1.6x1.3 alındı; gerçek tezgah aralığı doğrulanmadı
 const nmode=s=>s==='loom'||s==='square'?'loom':s==='brick';// nbrs için: true=brick, false=peyote, 'loom'=kaymasız ızgara
 const isAndroid=/Android/i.test(navigator.userAgent);
@@ -1374,7 +1410,7 @@ function renderPal(){
   if(DB)renderNear();else if(grid)loadDB().then(renderNear).catch(()=>{});
   const b=BEAD[grid.stitch],tot=cnt.reduce((a,v)=>a+v,0);
   $('total').textContent=T('total',tot,cnt.filter(v=>v).length);
-  {const fs=finSize(grid,calib);$('info').textContent=T('info',grid.cols,grid.rows,fs.W.toFixed(1),fs.H.toFixed(1));pieceUI()}
+  {const fs=finSize(grid,calib);const ms=motifSize(grid);$('info').textContent=T('info',grid.cols,grid.rows,fs.W.toFixed(1),fs.H.toFixed(1))+(ms.W&&(Math.abs(ms.W-fs.W)>.05||Math.abs(ms.H-fs.H)>.05)?' · '+T('motifSz',ms.W.toFixed(1),ms.H.toFixed(1)):'');pieceUI()}
   $('selInfo').innerHTML=sel>=0&&grid.pal[sel]?`<span class="dot" style="background:${hex(grid.pal[sel])}"></span><b>${sel+1}</b>${dbOf(sel)?' · '+dbOf(sel):''} · ${cnt[sel]} ${T('pcs')}`:T('eraser2');toolUI();nameUI();
 }
 function renderRows(){
@@ -1386,7 +1422,14 @@ function renderRows(){
     const dn=done.includes(a);out.push(`<div class="r${dn?' done':''}"><button class="rb" data-a="${a}">${dn?'✓ ':''}${T(br?'row':'col')} ${a+1}</button>`+runs.map(([p,k])=>p<0?`<span class="muted">${T('empty',k)}</span>`:`<span class="chip"><span class="dot" style="background:${hex(grid.pal[p])}"></span>${k}×(${p+1})</span>`).join(' ')+'</div>')}
   $('rows').innerHTML=out.join('');
 }
-function renderAll(){if(typeof saleUI==='function'){if(saleFilePattern&&!sameSalePattern(saleFilePattern))clearSaleFile();saleUI()}if(document.activeElement!==$('notes'))$('notes').value=grid.notes||'';if($('jtCur').value!==(grid.jt||'custom')&&!jtPend)fillJt($('jtCur'),grid.jt||'custom');[...$('v3Model').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===v3.model));draw($('cv'),st.zoom,st.nums);updSel();v3Req();renderAsst();renderNeed();[...$('convSt').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===grid.stitch));renderPal();renderRows();renderCalc()}
+// Biten sıraya sonradan eklenen ya da rengi değişen boncuk örülmüş sayılmaz: o sıra "bitti" listesinden çıkar, eski boncuklar tek tek işaretli kalır
+function syncDone(){if(!grid)return;const c=grid.cells,ref=grid._ref;grid._ref=c.slice();if(!ref||ref.length!==c.length||!(grid.done||[]).length)return;
+  const br=grid.stitch!=='peyote',C=grid.cols,drop=new Set();for(let i=0;i<c.length;i++){if(c[i]<0||c[i]===ref[i])continue;const a=br?Math.floor(i/C):i%C;if(grid.done.includes(a))drop.add(a)}
+  if(!drop.size)return;const bd=new Set(grid.bd||[]);for(const a of drop)for(const i of lineCells(a))if(ref[i]===c[i])bd.add(i);grid.done=grid.done.filter(a=>!drop.has(a));grid.bd=[...bd]}
+// Bir sıranın boncuk grupları, boşluklar dahil (uçlardaki boşluklar atılır): [[renk,adet],[-1,boş adet],...]
+function lineRuns(g,a,rev){const br=g.stitch!=='peyote',m=br?g.cols:g.rows,v=[];for(let k=0;k<m;k++)v.push(g.cells[br?a*g.cols+k:k*g.cols+a]);if(rev)v.reverse();let s=0,e=v.length;while(s<e&&v[s]<0)s++;while(e>s&&v[e-1]<0)e--;
+  const o=[];for(let k=s;k<e;k++){const p=v[k]<0?-1:v[k];if(o.length&&o.at(-1)[0]===p)o.at(-1)[1]++;else o.push([p,1])}return o}
+function renderAll(){syncDone();if(typeof saleUI==='function'){if(saleFilePattern&&!sameSalePattern(saleFilePattern))clearSaleFile();saleUI()}if(document.activeElement!==$('notes'))$('notes').value=grid.notes||'';if($('jtCur').value!==(grid.jt||'custom')&&!jtPend)fillJt($('jtCur'),grid.jt||'custom');[...$('v3Model').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===v3.model));draw($('cv'),st.zoom,st.nums);updSel();v3Req();renderAsst();renderNeed();[...$('convSt').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===grid.stitch));renderPal();renderRows();renderCalc()}
 // Miyuki Delica DB kataloğu: kodlar resmi listeden, renk resmi numune kartı fotoğrafından (yaklaşık). Uydurma kod yok.
 let DB=null,catFam='';const FAM=['red','orange','yellow','green','blue','purple','pink','brown','black','gray','white'];
 function famOf(c){const[r,g,b]=c.map(v=>v/255),mx=Math.max(r,g,b),mn=Math.min(r,g,b),s=mx?(mx-mn)/mx:0;let h=0;
@@ -1450,7 +1493,7 @@ function stockDeduct(pid,m,note){const e=Object.entries(m).filter(([,n])=>n>0),s
     for(const k of Object.keys(stock.items))if(!stock.items[k]&&!Object.values(stock.res).some(r=>r[k]))delete stock.items[k];stock.log.length=Math.min(stock.log.length,200);
     localStorage.setItem(SK,JSON.stringify(stock));return{ok:true}}
   catch(err){const o=JSON.parse(bak);Object.keys(stock).forEach(k=>delete stock[k]);Object.assign(stock,o);return{ok:false,fail:true}}}
-function stockAdd(code,d,note){const o=stock.items[code]||0;stock.items[code]=Math.max(0,o+d);d=stock.items[code]-o;if(!stock.items[code]&&!Object.values(stock.res).some(r=>r[code]))delete stock.items[code];if(!d)return;stock.log.unshift({t:Date.now(),code,d,note:note||''});stock.log.length=Math.min(stock.log.length,200);saveStock()}
+function stockAdd(code,d,note){const bak=JSON.stringify(stock),o=stock.items[code]||0;stock.items[code]=Math.max(0,o+d);d=stock.items[code]-o;if(!stock.items[code]&&!Object.values(stock.res).some(r=>r[code]))delete stock.items[code];if(!d)return;stock.log.unshift({t:Date.now(),code,d,note:note||''});stock.log.length=Math.min(stock.log.length,200);if(!saveStock()){const o2=JSON.parse(bak);Object.keys(stock).forEach(k=>delete stock[k]);Object.assign(stock,o2)}}
 const reservedBy=(code,pid)=>Object.entries(stock.res).reduce((a,[id,m])=>a+(id!==pid&&m[code]||0),0);
 const avail=(code,pid)=>Math.max(0,(stock.items[code]||0)-reservedBy(code,pid));
 const findDB=t=>{const n=dbNum(t);return n&&DB?DB.find(x=>dbNum(x.code)===n):null};
@@ -1464,12 +1507,14 @@ function renderNeed(){if(!$('needBox').open||!grid)return;loadDB().then(()=>{con
   $('stUnres').hidden=!(pid&&stock.res[pid])})}
 $('needBox').ontoggle=renderNeed;
 const pidNow=()=>curId||(curId=Date.now().toString(36));
-$('stRes').onclick=()=>{if(!grid)return;stock.res[pidNow()]=needs().m;saveStock();autosave();renderNeed()};
-$('stUnres').onclick=()=>{delete stock.res[curId];saveStock();renderNeed()};
+// Ayırma: her renkten en çok kullanılabilir kadar; kayıt başarısızsa eski rezerv geri gelir
+$('stRes').onclick=()=>{if(!grid)return;const pid=pidNow(),m=needs().m,r={},sh=[];for(const[k,n]of Object.entries(m)){const a=avail(k,pid);if(Math.min(n,a)>0)r[k]=Math.min(n,a);if(a<n)sh.push(`${k} ${n-a} ${T('pcs')}`)}
+  const old=stock.res[pid];stock.res[pid]=r;if(!saveStock()){if(old)stock.res[pid]=old;else delete stock.res[pid];renderNeed();return}autosave();renderNeed();if(sh.length)alert(T('resShort',sh.join(', ')))};
+$('stUnres').onclick=()=>{const old=stock.res[curId];delete stock.res[curId];if(!saveStock()&&old)stock.res[curId]=old;renderNeed()};
 $('stDed').onclick=()=>{if(!grid)return;const{m}=needs(),l=Object.entries(m);if(!l.length)return;const pid=pidNow(),nm=curName||pid,sh=l.filter(([k,n])=>avail(k,pid)<n);
   if(sh.length){alert(T('dedShort',sh.map(([k,n])=>T('dedLine',k,n,avail(k,pid))).join('\n')));return}
-  if(!confirm(T('dedQ',l.map(([k,n])=>`${k} ${n}`).join(', '))))return;
-  const r=stockDeduct(pid,m,nm);if(!r.ok){alert(r.short?T('dedShort',r.short.map(([k,n,a])=>T('dedLine',k,n,a)).join('\n')):T('dedFail'));return}renderNeed();renderStock()};
+  const nc=needs().nocode;if(!confirm(T('dedQ',l.map(([k,n])=>`${k} ${n}`).join(', '))+(nc?'\n\n'+T('dedPart',nc):'')))return;
+  const r=stockDeduct(pid,m,nc?nm+' · '+T('partial',nc):nm);if(!r.ok){alert(r.short?T('dedShort',r.short.map(([k,n,a])=>T('dedLine',k,n,a)).join('\n')):T('dedFail'));return}renderNeed();renderStock()};
 // Yalnız stokta (ayrılmamış) bulunan renklerle eşleştir
 $('stMatch').onclick=()=>{if(!grid)return;loadDB().then(()=>{const L=DB.filter(x=>avail(x.code,curId)>0);if(!L.length){alert(T('stEmpty'));return}
   runMatch(c=>{const l=rgb2lab(c);return L.reduce((b,x)=>d2(x.lab,l)<d2(b.lab,l)?x:b)})})};
@@ -1496,8 +1541,8 @@ function renderAsst(){if(!grid)return;const br=grid.stitch!=='peyote',n=br?grid.
   if(pr.t&&pr.d===pr.t){$('asRow').textContent=T('asFin')}else $('asRow').textContent=T('asRow',T(br?'row':'col'),grid.cur+1,n);
   const cells=grid.stitch==='square'&&sqDir(grid,grid.cur)<0?lineCells(grid.cur).reverse():lineCells(grid.cur),bd=new Set(grid.bd||[]),dn=(grid.done||[]).includes(grid.cur);
   $('asBeads').innerHTML=cells.map((i,k)=>{const p=grid.cells[i],c=grid.pal[p];return`<button class="asb" data-b="${i}" aria-pressed="${dn||bd.has(i)}" aria-label="${k+1}" style="background:${hex(c)};color:${lum(c)>140?'#000':'#fff'}">${k+1}</button>`}).join('');
-  const runs=[];cells.forEach(i=>{const p=grid.cells[i];if(runs.length&&runs.at(-1)[0]===p)runs.at(-1)[1]++;else runs.push([p,1])});
-  $('asRuns').textContent=runs.map(([p,k])=>`${k}× ${dbOf(p)||'#'+(p+1)}`).join(' · ');asExtra();
+  const runs=lineRuns(grid,grid.cur,grid.stitch==='square'&&sqDir(grid,grid.cur)<0);
+  $('asRuns').textContent=runs.map(([p,k])=>p<0?T('gapN',k):`${k}× ${dbOf(p)||'#'+(p+1)}`).join(' · ')+(runs.some(x=>x[0]<0)?' — '+T('gapW'):'');asExtra();
   // şablonda şu anki sırayı çerçevele ve görünür yap
   const g=geom(st.zoom),cv=$('cv'),a=grid.cur;
   Object.assign(bx.style,br?{left:cv.offsetLeft+'px',top:cv.offsetTop+a*g.h+'px',width:grid.cols*g.w+(g.br?g.w/2:0)+'px',height:g.h+'px'}:{left:cv.offsetLeft+a*g.w+'px',top:cv.offsetTop+'px',width:g.w+'px',height:grid.rows*g.h+g.h/2+'px'})}
@@ -1610,17 +1655,17 @@ function renderLearn(){if(renderLearn.l===L)return;renderLearn.l=L;
 // Bileklik/yüzük: şablon uzunluğu çember olur (çap uzunluktan). Kolye: uzunluk sarkan bir yay boyunca. Küpe/kolye ucu: düz panel + kanca/halka.
 const v3={model:'bracelet',yaw:.5,pitch:.45,zoom:1,raf:0};
 const vsub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],vadd=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],vmul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k],vcross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
-function beads3D(model,st=1){const s=grid.stitch,b=BEAD[s],cols=grid.cols,Lh=grid.rows*b.h+(s==='peyote'?b.h/2:0),Wd=cols*b.w+(s==='brick'?b.w/2:0),out=[];
+function beads3D(model,st=1){const s=grid.stitch,b0=BEAD[s],cols=grid.cols,fs=finSize(grid),ax=(model==='bracelet'||model==='ring')&&wrapAxis(grid)==='h',b=ax?{w:b0.h,h:b0.w}:b0,Lh=(ax?fs.W:fs.H)*10,Wd=(ax?fs.H:fs.W)*10,out=[];// ax: şablonun yatay kenarı çevre olur
   const R=Lh/(2*Math.PI),th=Math.min(Math.PI*1.1,Math.max(.6,Lh/60)),Rn=Lh/th;
   const ghost=grid.cells.length<=20000;// boş yerler soluk gösterilir: takının bütün şekli anlaşılsın
   grid.cells.forEach((p,i)=>{if(p<0&&!ghost)return;const r0=Math.floor(i/cols),q0=i%cols;if(st>1&&(r0%st||q0%st))return;// düşük ayrıntı: st×st blokta bir boncuk
-    const[cx,cy]=ctr(r0,q0,s),x=(cx+(st-1)/2)*b.w-Wd/2,y=(cy+(st-1)/2)*b.h;let P,N,U;
+    const[cx,cy]=ctr(r0,q0,s),X=(cx+(st-1)/2)*b0.w,Y=(cy+(st-1)/2)*b0.h,x=(ax?Y:X)-Wd/2,y=ax?X:Y;let P,N,U;
     if(model==='bracelet'||model==='ring'){const a=y/R;P=[x,-R*Math.cos(a),R*Math.sin(a)];N=[0,-Math.cos(a),Math.sin(a)];U=[1,0,0]}
     else if(model==='necklace'){const a=-Math.PI/2-th/2+y/Rn,rr=Rn+x;P=[rr*Math.cos(a),-rr*Math.sin(a)-Rn*.75,0];N=[0,0,-1];U=[Math.cos(a),-Math.sin(a),0]}
     else{P=[x,y-Lh/2,0];// ekranda aşağı +y
       N=[0,0,-1];U=[1,0,0]}
     out.push({P,N,U,V:vcross(N,U),c:p<0?null:grid.pal[p],j:p})});
-  return{out,b,hole:s==='brick'?'V':'U',Lh,Wd,R}}
+  return{out,b,hole:(s==='brick')!==ax?'V':'U',Lh,Wd,R}}
 // yüzey türü: DB kodunun kaplama adından (metal / mat / cam / parlak); kodu olmayan renk parlak opak sayılır
 const finKind=f=>(f=(f||'').toLowerCase(),/galvan|metallic|plated|24kt|(gold|silver)(?![- ]lined)|palladium|rhodium|nickel|copper|bronze/.test(f)?'metal':/matte|frost|silk|glazed/.test(f)?'matte':/transparent|lined|crystal|transp/.test(f)?'glass':'gloss');
 function matOf(){if(!DB){loadDB().then(v3Req).catch(()=>{});return[]}return grid.pal.map((_,j)=>{const x=(grid.db||[])[j]&&findDB(grid.db[j]);return x?finKind(x.fin):'gloss'})}
@@ -1656,7 +1701,8 @@ function v3Draw(){if(!grid)return;const cv=$('v3'),dpr=Math.min(2,devicePixelRat
       if(Math.abs(ax[2])>.28){const ce=vadd(c,vmul(ax,(ax[2]<0?1:-1)*e)),ring=rr=>{x.beginPath();for(let s=0;s<12;s++){const w=s/12*Math.PI*2,p=prj(vadd(ce,vadd(vmul(ac,Math.cos(w)*rr),vmul(n,Math.sin(w)*rr))));s?x.lineTo(...p):x.moveTo(...p)}x.closePath()};
         ring(r*.95);x.fillStyle=sh(.85,m==='metal'?40:10);x.fill();ring(r*.45);x.fillStyle='#211b16';x.fill()}}}
   if(M==='bracelet'&&cz<0)clasp();
-  $('v3Info').textContent=M==='bracelet'||M==='ring'?T('v3Circ',(Lh/10).toFixed(1),(2*R).toFixed(0)):T('cSize',(Wd/10).toFixed(1),(Lh/10).toFixed(1))}
+  $('v3Info').textContent=M==='bracelet'||M==='ring'?T('v3Circ',(Lh/10).toFixed(1),(2*R).toFixed(0)):T('cSize',(Wd/10).toFixed(1),(Lh/10).toFixed(1));$('v3AxRow').hidden=!(M==='bracelet'||M==='ring');$('v3Ax').value=grid.axis||''}
+$('v3Ax').onchange=e=>{if(!grid)return;grid.axis=e.target.value;autosave();v3Req()};
 $('v3Box').ontoggle=v3Req;addEventListener('resize',v3Req);
 $('v3Model').onclick=e=>{const m=e.target.closest('[data-m]')?.dataset.m;if(!m)return;v3.model=m;v3.yaw=m==='bracelet'||m==='ring'?.5:0;v3.pitch=m==='bracelet'||m==='ring'?.45:0;v3.zoom=1;
   [...$('v3Model').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));v3Req()};
@@ -1674,7 +1720,7 @@ const stName=s=>s==='loom'?T('loom'):s==='square'?T('square'):s[0].toUpperCase()
 // mm ölçüden boncuk sayısı (seçili teknik ve kullanıcının boncuk ölçüsüyle değil, şablon geometrisiyle)
 const jtDims=(k,s)=>{const b=BEAD[s],m=JT[k].mm;return m?[Math.max(3,Math.round(m[0]/b.w)),Math.max(3,Math.round(m[1]/b.h))]:null};
 function fillJt(sel,v){sel.innerHTML=Object.keys(JT).map(k=>`<option value="${k}"${k===v?' selected':''}>${jtName(k)}</option>`).join('')}
-function jtHint(){const k=$('jtype').value,b=BEAD[bst];$('jtHint').textContent=T('jtHint',(+$('bw').value*b.w/10).toFixed(1),(+$('bh').value*b.h/10).toFixed(1),JT[k].st.map(stName).join(' / '))}
+function jtHint(){const k=$('jtype').value,b=BEAD[bst];$('jtHint').textContent=T('jtHint',...(f=>[f.W.toFixed(1),f.H.toFixed(1)])(finSize({cols:+$('bw').value,rows:+$('bh').value,stitch:bst})),JT[k].st.map(stName).join(' / '))}
 $('jtype').onchange=()=>{const k=$('jtype').value,t=JT[k];if(t.mm){bst=t.st[0];[...$('bst').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===bst));bstPic();const d=jtDims(k,bst);$('bw').value=d[0];$('bh').value=d[1]}jtHint()};
 $('bw').oninput=$('bh').oninput=jtHint;
 // Teknik anlatımı: seçili tekniğin boncuk dizilişi (gerçek geometriden, ctr ile) küçük SVG
@@ -1711,16 +1757,28 @@ function pieceInfo(g){const C=g.cols,R=g.rows,cl=g.cells,id=new Int32Array(C*R).
     while(stk.length){const[a,b]=stk.pop();n++;for(const[y,x]of nb(a,b)){if(y<0||x<0||y>=R||x>=C)continue;const j=y*C+x;if(cl[j]>=0&&id[j]<0){id[j]=k;stk.push([y,x])}}}sizes.push(n)}
   const tot=sizes.reduce((a,v)=>a+v,0);return{n:sizes.length,big:sizes.reduce((max,value)=>Math.max(max,value),0),tot,sizes}}
 function pieceUI(){const el=$('pieceWarn');if(!el)return;if(!grid){el.hidden=true;return}const p=pieceInfo(grid);el.hidden=p.n<2;el.textContent=p.n<2?'':T('pieceW',p.n,p.big,p.tot)}
-function finSize(g,c){const bw=+c.w||1.6,bh=+c.h||1.3,w=g.stitch==='peyote'||g.stitch==='square'?[bh,bw]:[bw,bh];
-  return{W:(g.cols*w[0]+(g.stitch==='brick'?w[0]/2:0))/10,H:(g.rows*w[1]+(g.stitch==='peyote'?w[1]/2:0))/10}}
+// Tek ölçü kaynağı: boncuk ölçüsü kalibrasyondan (calib.w çap, calib.h boy); brick/loom'da sütun = çap, peyote/kareleme'de sütun = boy.
+function beadMM(s,c){const ok=v=>v>=.8&&v<=4,w=ok(+(c||{}).w)?+c.w:BEAD0.brick.w,h=ok(+(c||{}).h)?+c.h:BEAD0.brick.h;return s==='peyote'||s==='square'?{w:h,h:w}:{w,h}}
+// Izgara ölçüsü: yarım boncuk kayması yalnız gerçekten kaymış sıra/sütun varsa (brick: en az 2 sıra, peyote: en az 2 sütun)
+function finSize(g,c){const b=c&&(+c.w||+c.h)?beadMM(g.stitch,c):BEAD[g.stitch]||BEAD.brick;
+  return{W:(g.cols*b.w+(g.stitch==='brick'&&g.rows>1?b.w/2:0))/10,H:(g.rows*b.h+(g.stitch==='peyote'&&g.cols>1?b.h/2:0))/10}}
+// Dolu desenin gerçek ölçüsü (boş kenarlar hariç): dolu boncuk merkezlerinin kapladığı alan + bir boncuk
+function motifSize(g){const b=BEAD[g.stitch]||BEAD.brick;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+  for(let i=0;i<g.cells.length;i++){if(g.cells[i]<0)continue;const[x,y]=ctr(Math.floor(i/g.cols),i%g.cols,g.stitch);if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  return x1<x0?{W:0,H:0}:{W:(x1-x0+1)*b.w/10,H:(y1-y0+1)*b.h/10}}
+// Bileklik/yüzük sarım ekseni: kayıtlı seçim ya da uzun kenar. 'h' = soldan sağa, 'v' = yukarıdan aşağı
+function wrapAxis(g){if(g.axis==='h'||g.axis==='v')return g.axis;const f=finSize(g);return f.W>f.H?'h':'v'}
+// Kalibrasyon bütün çizim ve hesaplara uygulanır (kart, stüdyo, 3D, PDF, PNG, malzeme)
+function syncBead(){const b=beadMM('brick',calib),p=beadMM('peyote',calib);BEAD.brick.w=BEAD.loom.w=b.w;BEAD.brick.h=BEAD.loom.h=b.h;BEAD.peyote.w=BEAD.square.w=p.w;BEAD.peyote.h=BEAD.square.h=p.h}
+syncBead();
 function calcData(g,c,pp){const cnt=g.pal.map(()=>0),mul=JT[g.jt]&&JT[g.jt].pair?2:1;g.cells.forEach(p=>{if(p>=0)cnt[p]+=mul});
   const bw=+c.w||1.6,bh=+c.h||1.3,w=g.stitch==='peyote'||g.stitch==='square'?[bh,bw]:[bw,bh],waste=Math.max(0,+c.waste||0)/100,bpg=Math.max(1,+c.bpg||193);
-  const byRow=g.stitch!=='peyote',n=byRow?g.rows:g.cols,m=byRow?g.cols:g.rows;
+  const byRow=g.stitch!=='peyote',n=byRow?g.rows:g.cols,m=byRow?g.cols:g.rows;let pk=0;for(let a=0;a<n;a++){let k=0;for(let b2=0;b2<m;b2++)if(g.cells[byRow?a*g.cols+b2:b2*g.cols+a]>=0)k++;if(k>pk)pk=k}
   const cols=cnt.map((k,j)=>{if(!k)return null;const kw=Math.ceil(k*(1+waste)),gr=kw/bpg,q=pp?pp(j):{p:+c.price||0,pg:Math.max(.1,+c.pg||5),s:'own'},packs=Math.ceil(gr/q.pg-1e-9);
     return{j,k,kw,gr,packs,pg:q.pg,p:q.p,s:q.s,shops:q.shops,cost:packs*q.p,use:gr/q.pg*q.p}}).filter(Boolean);
   const sum=f=>cols.reduce((a,x)=>a+x[f],0);
   const{W,H}=finSize(g,c);
-  return{cols,tot:sum('k'),tw:sum('kw'),gr:sum('gr'),n,m,packs:sum('packs'),cost:sum('cost'),use:sum('use'),W:W.toFixed(1),H:H.toFixed(1)}}
+  return{cols,tot:sum('k'),tw:sum('kw'),gr:sum('gr'),n,m,pk,packs:sum('packs'),cost:sum('cost'),use:sum('use'),W:W.toFixed(1),H:H.toFixed(1)}}
 // Türkiye fiyatları: tr-prices.json (Bonanka ve İnci Boncuk sitelerinden, 5 g paket). Fiyatı olmayan renk kaplama grubunun ortancasıyla tahmin edilir.
 const TRP={d:null};function loadTR(){return TRP.d?Promise.resolve(TRP.d):fetch('tr-prices.json').then(r=>r.json()).then(j=>TRP.d=j)}
 const finGrp=f=>{f=(f||'').toLowerCase();return/24kt|gold plated|palladium|rhodium|sterling|plated/.test(f)?'plated':/galvan|metallic|nickel|copper|bronze/.test(f)?'metal':/duracoat|luminous|silk|picasso|glazed|rainbow|luster|lined|matte|opal|frost|\bab\b/.test(f)?'special':'basic'};
@@ -1733,7 +1791,7 @@ function renderCalc(){if(!$('calcBox').open||!grid)return;sqCalcUI();const own=c
   if(!own&&(!TRP.d||!DB)){Promise.all([loadTR(),loadDB()]).then(renderCalc).catch(()=>{$('calcOut').textContent='?'});return}
   [...$('cSrc').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(own?'own':'tr')));$('ownBox').hidden=!own;
   const c=calcData(grid,calib,calcPP()),money=v=>own?v.toLocaleString(L,{minimumFractionDigits:2,maximumFractionDigits:2}):tl(v),jt=grid.jt&&JT[grid.jt],est=c.cols.some(x=>x.s!=='shop'&&x.s!=='own');
-  $('calcOut').innerHTML=`<p>${jt?`<b>${jtName(grid.jt)}</b>`+(jt.pair?' · '+T('pairNote'):'')+(T('find_'+grid.jt)?` · ${T('findH')}: ${T('find_'+grid.jt)}`:'')+'<br>':''}${T('cSum',c.tot,c.tw,c.cols.length)}<br>${T('cGram',nf(c.gr))}<br>${T('cRows',c.n,c.m)}<br>${T('cSize',nf(+c.W),nf(+c.H))}</p>`+
+  $('calcOut').innerHTML=`<p>${jt?`<b>${jtName(grid.jt)}</b>`+(jt.pair?' · '+T('pairNote'):'')+(T('find_'+grid.jt)?` · ${T('findH')}: ${T('find_'+grid.jt)}`:'')+'<br>':''}${T('cSum',c.tot,c.tw,c.cols.length)}<br>${T('cGram',nf(c.gr))}<br>${T('cRows',c.n,c.m)+' '+T('cPeak',c.pk)}<br>${T('cSize',nf(+c.W),nf(+c.H))}</p>`+
     (own&&!(+calib.price)?'':`<div class="ctot"><div><small>${T('cBuy')}</small><b>${money(c.cost)}</b><small>${T('cPacks',c.packs,c.cols[0]?c.cols[0].pg:5)}</small></div><div><small>${T('cUse')}</small><b>${money(c.use)}</b><small>${T('cUseD')}</small></div></div>`)+
     `<div class="crows">`+c.cols.map(x=>`<div class="crow"><span class="dot" style="background:${hex(grid.pal[x.j])}"></span><div><b>${x.j+1}${dbOf(x.j)?' · '+dbOf(x.j):''}</b><small>${x.kw} ${T('pcs')} · ${nf(x.gr)} g · ${x.packs} × ${x.pg} g</small>`+
       (own?'':`<small class="${x.s==='shop'?'':'est'}">${x.s==='shop'?x.shops.map(([p,s])=>s+' '+tl(p)).join(' · '):T(x.s==='nocode'?'noCodeT':'estT')}</small>`+(dbOf(x.j)?`<small>${shopLinks(dbOf(x.j))}</small>`:''))+`</div><b>${own&&!(+calib.price)?'':money(x.cost)}</b></div>`).join('')+`</div>`+
@@ -1741,7 +1799,7 @@ function renderCalc(){if(!$('calcBox').open||!grid)return;sqCalcUI();const own=c
 // eski kayıt: "paketteki boncuk" yerine paket gramı; daha önce kendi fiyatını girene kendi fiyatı açık kalır
 if(calib.src===undefined){calib.src=calib.price&&calib.pack?'own':'tr';if(calib.pack&&!calib.pg)calib.pg=Math.round(calib.pack/193*10)/10||5}
 [['cW','w',1.6],['cH','h',1.3],['cWaste','waste',10],['cBpg','bpg',193],['cPg','pg',5],['cPrice','price',''],['sqTN','sqTN',''],['sqTL','sqTL',''],['sqTM','sqTM','']].forEach(([id,k,d])=>{if(calib[k]===undefined)calib[k]=d;$(id).value=calib[k];
-  $(id).oninput=e=>{calib[k]=e.target.value;try{localStorage.setItem(CK,JSON.stringify(calib))}catch(er){}renderCalc()}});
+  $(id).oninput=e=>{calib[k]=e.target.value;try{localStorage.setItem(CK,JSON.stringify(calib))}catch(er){}if(k==='w'||k==='h'){syncBead();if(grid)renderAll()}renderCalc()}});
 $('cSrc').onclick=e=>{const v=e.target.dataset.v;if(!v)return;calib.src=v;try{localStorage.setItem(CK,JSON.stringify(calib))}catch(er){}renderCalc()};
 $('calcBox').ontoggle=renderCalc;
 
@@ -2032,17 +2090,17 @@ $('blankGo').onclick=()=>{const c=Math.max(3,Math.min(150,Math.round(+$('bw').va
   v3.model=JT[grid.jt].m;go('studio');setTool('draw');fitZoom();renderAll();autosave();if($('shape').value==='text'&&!grid.cells.some(c=>c>=0))alert(T('txtNone'))};
 $('recolor').onchange=e=>{if(sel>=0){pushHist();grid.pal[sel]=unhex(e.target.value);if(grid.db)grid.db[sel]='';/* elle değişen renk artık o DB değil */renderAll();autosave()}};
 $('addcol').onchange=e=>{pushHist();grid.pal.push(unhex(e.target.value));sel=grid.pal.length-1;renderPal();autosave()};
-const snap=()=>({cells:grid.cells.slice(),pal:grid.pal.map(c=>c.slice()),done:(grid.done||[]).slice(),db:(grid.db||[]).slice(),lock:(grid.lock||[]).slice(),cols:grid.cols,rows:grid.rows,stitch:grid.stitch,jt:grid.jt});
+const snap=()=>({cells:grid.cells.slice(),pal:grid.pal.map(c=>c.slice()),done:(grid.done||[]).slice(),db:(grid.db||[]).slice(),lock:(grid.lock||[]).slice(),cols:grid.cols,rows:grid.rows,stitch:grid.stitch,jt:grid.jt,axis:grid.axis||'',bd:(grid.bd||[]).slice(),cur:grid.cur||0,sk:grid.sk||0});
 function pushHist(){hist.push(snap());if(hist.length>50)hist.shift();fut=[];$('undo').disabled=false;$('redo').disabled=true;$('undoN').textContent=T('undoN',hist.length)}
 // Geri al / ileri al: iki yığın; yeni bir düzenleme ileri al listesini siler
-function restore(h){grid.cells=h.cells;grid.pal=h.pal;grid.done=h.done;grid.db=h.db||[];grid.lock=h.lock||[];if(h.cols){grid.jt=h.jt;grid.cols=h.cols;grid.rows=h.rows;grid.stitch=st.stitch=h.stitch;selR=null}if(sel>=grid.pal.length)sel=0;$('undo').disabled=!hist.length;$('redo').disabled=!fut.length;$('undoN').textContent=T('undoN',hist.length);renderAll();autosave()}
+function restore(h){grid.cells=h.cells;grid.pal=h.pal;grid.done=h.done;grid.db=h.db||[];grid.lock=h.lock||[];if(h.bd){grid.bd=h.bd;grid.cur=h.cur||0;grid.sk=h.sk||0}if(h.cols){grid.axis=h.axis||'';grid.jt=h.jt;grid.cols=h.cols;grid.rows=h.rows;grid.stitch=st.stitch=h.stitch;selR=null}if(sel>=grid.pal.length)sel=0;$('undo').disabled=!hist.length;$('redo').disabled=!fut.length;$('undoN').textContent=T('undoN',hist.length);renderAll();autosave()}
 $('undo').onclick=()=>{const h=hist.pop();if(!h)return;fut.push(snap());restore(h)};
 $('redo').onclick=()=>{const h=fut.pop();if(!h)return;hist.push(snap());restore(h)};
 // Tüm deseni çevir. shortcut: brick/peyote'de yarım boncuk kayması yönü değişmez (ayna aracıyla aynı yaklaşım); kesin simetri gerekirse sıra kaydırmalı çevirme eklenmeli
 function flip(h){if(!grid)return;const{cols,rows,stitch:st_}=grid,R=selR||whole(),f=flipMap(R,h,st_,rows,cols),o=grid.cells.slice(),used=new Set(),byRow=st_!=='peyote';pushHist();
   for(let r=R.r0;r<=R.r1;r++)for(let q=R.q0;q<=R.q1;q++){const i=r*cols+q,j=f(i);if(j>=0)used.add(j);grid.cells[i]=j<0?-1:o[j]}
   let lost=0;for(let r=R.r0;r<=R.r1;r++)for(let q=R.q0;q<=R.q1;q++){const i=r*cols+q;if(o[i]>=0&&!used.has(i))lost++}
-  if(!selR)grid.bd=[];
+  {const ob=new Set(grid.bd||[]),nb=new Set([...ob].filter(i=>{const r=Math.floor(i/cols),q=i%cols;return r<R.r0||r>R.r1||q<R.q0||q>R.q1}));for(let r=R.r0;r<=R.r1;r++)for(let q=R.q0;q<=R.q1;q++){const i=r*cols+q,j=f(i);if(j>=0&&ob.has(j)&&grid.cells[i]>=0)nb.add(i)}grid.bd=[...nb]}// işaretli boncuklar da çevrilir
   if(!selR&&byRow!==h)grid.done=grid.done.map(d=>f.A-1-d).filter(d=>d>=0&&d<(byRow?rows:cols));// biten sıralar da yer değiştirir
   renderAll();autosave();if(lost)alert(T('lostB',lost))}
 // Teknik dönüşümü: desen aynı fiziksel ölçüde yeni tekniğin boncuk dizilişine yeniden örneklenir
@@ -2142,7 +2200,7 @@ function flushSave(){if(savePend&&grid){clearTimeout(saveT);saveProj()}}
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushSave()});addEventListener('pagehide',flushSave);
 function saveProj(){savePend=false;if(!grid)return;const th=thumb();
   const id=curId||(curId=Date.now().toString(36)),old=loadProjects().find(x=>x.id===id)||{};
-  const p={v:PV,id,name:curName,saleName:old.saleName!==undefined?old.saleName:(saleNameBy[id]!==undefined?saleNameBy[id]:undefined),saleMeta:old.saleMeta||saleMetaBy[id]||(saleMetaKey===null?saleMetaBy.null:undefined),folder:old.folder||'',fav:!!old.fav,notes:grid.notes||'',hist:old.hist||[],date:Date.now(),cols:grid.cols,rows:grid.rows,stitch:grid.stitch,cells:Array.from(grid.cells),pal:grid.pal,db:grid.db||[],lock:grid.lock||[],jt:grid.jt||'',bd:grid.bd||[],tpl:grid.tpl||'',cur:grid.cur||0,sk:grid.sk||0,done:grid.done||[],thumb:th.toDataURL('image/png')};
+  const p={v:PV,id,name:curName,saleName:old.saleName!==undefined?old.saleName:(saleNameBy[id]!==undefined?saleNameBy[id]:undefined),saleMeta:old.saleMeta||saleMetaBy[id]||(saleMetaKey===null?saleMetaBy.null:undefined),folder:old.folder||'',fav:!!old.fav,notes:grid.notes||'',hist:old.hist||[],date:Date.now(),cols:grid.cols,rows:grid.rows,stitch:grid.stitch,cells:Array.from(grid.cells),pal:grid.pal,db:grid.db||[],lock:grid.lock||[],jt:grid.jt||'',axis:grid.axis||'',bd:grid.bd||[],tpl:grid.tpl||'',cur:grid.cur||0,sk:grid.sk||0,done:grid.done||[],thumb:th.toDataURL('image/png')};
   // Sürüm geçmişi: önceki kayıt 30 dakikadan eskiyse onun kopyası saklanır (son 10, sıkıştırılmış)
   if(old.cells&&(!p.hist.length||Date.now()-p.hist.at(-1).date>18e5)&&old.cells.join()!==p.cells.join()){p.hist.push(verOf(old));p.hist=p.hist.slice(-HN)}
   let a=loadProjects().filter(x=>x.id!==p.id);a.unshift(p);
@@ -2177,16 +2235,16 @@ $('histPanel').onclick=e=>{const b=e.target.closest('[data-hres]');if(!b||!confi
   renderProjects();openProject(p.id)};
 $('projList').onclick=e=>{const o=e.target.dataset.open,d=e.target.dataset.del,rn=e.target.dataset.ren,cp=e.target.dataset.cp,fo=e.target.dataset.fo,hi=e.target.dataset.hi,fv=e.target.dataset.fav;
   if(fv){const a=loadProjects(),p=a.find(x=>x.id===fv);if(!p)return;p.fav=!p.fav;storeProjects(a);renderProjects();return}
-  if(cp){const a=loadProjects(),p=a.find(x=>x.id===cp);if(!p)return;const n={...JSON.parse(JSON.stringify(p)),id:Date.now().toString(36),name:((p.name||T('pattern'))+' ('+T('copySuf')+')').slice(0,40),date:Date.now(),hist:[]};
+  if(cp){const a=loadProjects(),p=a.find(x=>x.id===cp);if(!p)return;const n={...JSON.parse(JSON.stringify(p)),id:Date.now().toString(36),name:((p.name||T('pattern'))+' ('+T('copySuf')+')').slice(0,40),date:Date.now(),hist:[]};if(confirm(T('cpNew'))){n.done=[];n.bd=[];n.cur=0;n.sk=0}
     a.unshift(n);if(!storeProjects(a)){alert(T('saveFull'));return}renderProjects();return}
   if(fo){const a=loadProjects(),p=a.find(x=>x.id===fo);if(!p)return;const v=prompt(T('folderQ'),p.folder||'');if(v===null)return;p.folder=v.trim().slice(0,30);storeProjects(a);renderProjects();return}
   if(hi){const p=loadProjects().find(x=>x.id===hi),hp=$('histPanel');if(!p)return;hp.hidden=false;
     hp.innerHTML=`<b>${esc(p.name)||T('histB')}</b>`+((p.hist||[]).length?(p.hist||[]).map((v,k)=>`<div class="row" style="margin-top:6px"><span>${new Date(v.date).toLocaleString(L,{dateStyle:'short',timeStyle:'short'})} · ${v.cols} × ${v.rows}</span><button data-hres="${hi}" data-k="${k}">${T('histRes')}</button></div>`).reverse().join(''):`<p class="muted">${T('histNone')}</p>`);hp.scrollIntoView({behavior:'smooth',block:'center'});return}
   if(rn){const a=loadProjects(),p=a.find(x=>x.id===rn);if(!p)return;const v=prompt(T('nameQ'),p.name||'');if(v===null)return;p.name=v.trim().slice(0,40);if(rn===curId){curName=p.name;nameUI()}storeProjects(a);renderProjects();return}
-  if(d){if(confirm(T('delQ')))toTrash(loadProjects().find(x=>x.id===d)).then(ok=>{if(!ok&&!confirm(T('delNoTrash')))return;storeProjects(loadProjects().filter(x=>x.id!==d));if(d===curId)curId=null;renderProjects();if(ok)toast(T('delDone'))});return}
+  if(d){if(confirm(T('delQ')))toTrash(loadProjects().find(x=>x.id===d)).then(ok=>{if(!ok&&!confirm(T('delNoTrash')))return;storeProjects(loadProjects().filter(x=>x.id!==d));if(stock.res[d]){const bk=stock.res[d];delete stock.res[d];if(!saveStock())stock.res[d]=bk}if(d===curId)curId=null;renderProjects();if(ok)toast(T('delDone'))});return}
   if(o)openProject(o)};
 function openProject(o){let p=loadProjects().find(x=>x.id===o);if(!p)return;p=migrate(p);curId=p.id;curName=p.name||'';src=null;full=null;img=null;hist=[];fut=[];selR=null;$('undo').disabled=true;$('redo').disabled=true;
-  grid={cols:p.cols,rows:p.rows,stitch:p.stitch,cells:Int16Array.from(p.cells),pal:p.pal,db:p.db||[],lock:p.lock||[],bd:p.bd||[],cur:p.cur||0,sk:p.sk||0,jt:p.jt||'',notes:p.notes||'',tpl:p.tpl||'',done:p.done||[]};asOpen=false;if(JT[grid.jt])v3.model=JT[grid.jt].m;st.stitch=p.stitch;sel=0;
+  grid={cols:p.cols,rows:p.rows,stitch:p.stitch,cells:Int16Array.from(p.cells),pal:p.pal,db:p.db||[],lock:p.lock||[],bd:p.bd||[],cur:p.cur||0,sk:p.sk||0,jt:p.jt||'',axis:p.axis||'',notes:p.notes||'',tpl:p.tpl||'',done:p.done||[]};asOpen=false;if(JT[grid.jt])v3.model=JT[grid.jt].m;st.stitch=p.stitch;sel=0;
   $('cutCard').hidden=true;$('setCard').hidden=true;$('app').hidden=false;$('out').hidden=true;$('outHint').hidden=true;$('flipBar').hidden=true;go('studio');fitZoom();setTool('tap');renderAll();$('saveState').textContent=''}
 // Paylaş menüsü: true = paylaşım tamamlandı ya da dosya indirildi; false = kullanıcı iptal etti (yedek alınmış SAYILMAZ)
 function shareJSON(o,name){const bl=new Blob([JSON.stringify(o)],{type:'application/json'}),f=new File([bl],name,{type:'application/json'});
@@ -2314,7 +2372,7 @@ async function makePDF(){if(!grid)return;await loadDB().catch(()=>{});const o={b
   const prev=document.createElement('canvas');draw(prev,Math.max(1,Math.min(8,1000/((grid.cols+.5)*b.w),700/((grid.rows+.5)*b.h))),false,1,true);
   let h=`<section class="pg"><h1>${nm}</h1><div class="hd"><span>Atelier Yasmin</span><span>${new Date().toLocaleDateString(L)}</span></div>
     <img src="${prev.toDataURL('image/png')}" style="max-width:100%;max-height:110mm;display:block;margin:0 auto 4mm">
-    <p>${grid.jt?`<b>${T('jtL')}:</b> ${jtName(grid.jt)}${JT[grid.jt].pair?' ('+T('pairNote')+')':''}${T('find_'+grid.jt)?' · '+T('findH')+': '+T('find_'+grid.jt):''}<br>`:''}<b>${T('pdfTech')}:</b> ${stName(grid.stitch)}${grid.stitch==='square'?' · '+T('sqNotLoom'):''} · ${grid.cols} × ${grid.rows} · ${T('cSum',c.tot,c.tw,c.cols.length)}<br>${T('cRows',c.n,c.m)} ${T('cSize',c.W,c.H)}<br>${T('pdfPlan',cs.length,rs.length)}</p>
+    <p>${grid.jt?`<b>${T('jtL')}:</b> ${jtName(grid.jt)}${JT[grid.jt].pair?' ('+T('pairNote')+')':''}${T('find_'+grid.jt)?' · '+T('findH')+': '+T('find_'+grid.jt):''}<br>`:''}<b>${T('pdfTech')}:</b> ${stName(grid.stitch)}${grid.stitch==='square'?' · '+T('sqNotLoom'):''} · ${grid.cols} × ${grid.rows} · ${T('cSum',c.tot,c.tw,c.cols.length)}<br>${T('cRows',c.n,c.m)+' '+T('cPeak',c.pk)} ${T('cSize',c.W,c.H)}<br>${T('pdfPlan',cs.length,rs.length)}</p>
     <h2>${T('pdfMat')}</h2><table><tr>${T('pdfHead').split('|').map(t=>`<th>${t}</th>`).join('')}</tr>`+
     c.cols.map(x=>`<tr><td>${symIcon(x.j,1.25)}</td><td>${swatchSvg(hex(grid.pal[x.j]))}</td><td>${x.j+1}</td><td>${dbOf(x.j)}</td><td>${fin(dbOf(x.j))}</td><td>${x.k}</td><td>${x.kw}</td><td>${x.packs} × ${x.pg} g</td></tr>`).join('')+
     `</table>${grid.notes?`<h2>${T('notesL')}</h2><p style="white-space:pre-wrap">${esc(grid.notes)}</p>`:''}<p style="font-size:8pt">${T('pdfEst')}</p></section>`;
@@ -2464,7 +2522,7 @@ async function makePDFfile(onProg,sale){if(!windowGrid())return null;if(!sale)aw
    const k=Math.min(CW/prev.width,110*K/prev.height),w=prev.width*k,h=prev.height*k;x.drawImage(prev,M+(CW-w)/2,y,w,h);y+=h+pt(10);prev.width=prev.height=0}
   const jt=grid.jt&&JT[grid.jt];if(jt)wrap(`${T('jtL')}: ${jtName(grid.jt,T)}${jt.pair?' ('+T('pairNote')+')':''}${T('find_'+grid.jt)?' · '+T('findH')+': '+T('find_'+grid.jt):''}`,10);
   wrap(`${T('pdfTech')}: ${(grid.stitch==='square'?T('square'):grid.stitch==='loom'?T('loom'):stName(grid.stitch))}${grid.stitch==='square'?' · '+T('sqNotLoom'):''} · ${grid.cols} × ${grid.rows} · ${T('cSum',c.tot,c.tw,c.cols.length)}`,10);
-  wrap(T('cRows',c.n,c.m)+' '+T('cSize',c.W,c.H),10);wrap(T('pdfPlan',cs.length,rs.length),10);gap(6);
+  wrap(T('cRows',c.n,c.m)+' '+T('cPeak',c.pk)+' '+T('cSize',c.W,c.H),10);wrap(T('pdfPlan',cs.length,rs.length),10);gap(6);
   }
   if(sale){
     const mapSpace=tlp.length>1?(Math.min(72,24*rs.length)+22)*K:0;
@@ -2555,7 +2613,7 @@ async function makePDFfile(onProg,sale){if(!windowGrid())return null;if(!sale)aw
   const filename=sale?`${sale.name.slice(0,25)}-${sale.meta.code}-v${sale.meta.version}-${lang}${draft?'-draft':''}`:curName||'atelier-yasmin';
   return{blob:doc.finish(),n:doc.count,draft,name:filename.replace(/[\\/:*?"<>|\u0000-\u001f]+/g,'-').slice(0,80)+'.pdf'}}
 // SATIŞ PDF'si: yalnız uygulamada tanımlı/doğrulanmış bilgiler yazılır (yön yalnız kareleme için; diğer tekniklerde çalışma yönü uydurulmaz)
-const SALE_PDF_RELEASE='v56';
+const SALE_PDF_RELEASE='v57';
 const SALE_T={tr:{sum:'Satış PDF’si',nameL:'Ürün adı',photoL:'Bitmiş iş fotoğrafı (isteğe bağlı)',go:'Satış PDF’si oluştur',note:'Normal PDF’ten ayrıdır. Renkli, sembollü A4 şema ve gerçek boncuk kodları kullanılır.',
  oneBead:'her kare tek boncuk, tek renk',startH:'Başlangıç noktası ve sıra yönü',recipeH:'Kısa yapım tarifi',noCode:'Tire (—) kesinleşmemiş kodu gösterir. Kod uydurulmadı. Şemadaki renk numarası geçerlidir.',
  stBrick:'Şablonun ilk dolu 2 sırası aşağıda büyütülmüş, numaralı yakın plan olarak gösterilir. Sıralar yukarıdan aşağı, boncuklar soldan sağa numaralanır. Bu yalnızca şema gösterimidir: örmeye giriş noktası ve çalışma yönü bu uygulamada fiziksel olarak doğrulanmadığı için yazılmamıştır.',
@@ -3039,7 +3097,7 @@ window.selfTest=()=>{const F=[],A=console.assert;console.assert=(c,...m)=>{if(!c
   // kareleme: kaymasız ızgara, komşuluk, ayna, yön, ip yolu adımları, dönüşüm, sayım, 3D
   {const s='square';console.assert(STITCHES.length===4&&BEAD.square&&nmode(s)==='loom','kareleme tanımı eksik');
     for(let r=0;r<4;r++)for(let q=0;q<4;q++){const[x,y]=ctr(r,q,s);console.assert(x===q+.5&&y===r+.5,'kareleme kayması var',r,q)}
-    const g0=grid;grid={cols:5,rows:4,stitch:s,cells:Int16Array.from({length:20},()=>0),pal:[[0,0,0]]};const gm=geom(10);
+    const g0=grid;grid={cols:5,rows:4,stitch:s,axis:'v',cells:Int16Array.from({length:20},()=>0),pal:[[0,0,0]]};const gm=geom(10);
     console.assert(!gm.br&&!gm.pey&&gm.hr&&pos(6,gm)[0]===gm.w&&pos(6,gm)[1]===gm.h&&pos(1,gm)[1]===0&&pos(5,gm)[0]===0,'kareleme hizası hatalı');
     console.assert(nbrs(1,1,4,5,nmode(s)).length===4&&nbrs(0,0,4,5,nmode(s)).length===2,'kareleme komşuluğu hatalı');
     const fh=flipMap(whole(),true,s,4,5),fv=flipMap(whole(),false,s,4,5);console.assert(fh(0)===4&&fh(7)===7&&fv(0)===15&&fv(fv(6))===6,'kareleme aynası hatalı');
@@ -3397,6 +3455,16 @@ addEventListener('appinstalled',()=>{$('install').hidden=true});
  $('heroArt').innerHTML=`<svg viewBox="0 0 124 82">${r}</svg>`}
 view(location.hash.slice(1)||'home');
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+// Sürüm bilgisi (Ayarlar). APP_VER sw.js içindeki önbellek adıyla aynı olmalı (testler denetler).
+const APP_VER='v57',APP_DATE='2026-12-20',APP_NEWS={tr:['Bileklik 3D çevresi artık şablonun uzun kenarından hesaplanıyor; sarım ekseni elle seçilebiliyor.','Yeni tasarım formu, kart, stüdyo, malzeme, 3D ve PDF aynı ölçü hesabını ve kalibrasyonu kullanıyor.','Üretim asistanı boşlukları ayrı gösteriyor; biten sıraya eklenen boncuk örülmüş sayılmıyor.','Geri al ve çevir üretim işaretlerini koruyor; kopya yeni üretim olarak başlatılabiliyor.','Stok ayırma kullanılabilir miktarı aşmıyor; silinen projenin rezervi serbest kalıyor.','Ayarlarda sürüm bilgisi ve güncelleme kontrolü; çevrimdışı açılış daha dayanıklı.'],
+  en:['Bracelet 3D circumference now uses the long side of the pattern; wrap axis can be chosen.','New design form, cards, studio, materials, 3D and PDF share one size calculation and calibration.','Production assistant shows gaps; a bead added to a finished row is not counted as done.','Undo and flip keep production marks; a copy can start as a new production.','Stock reservations never exceed what is available; deleting a project releases its reservation.','Version info and update check in Settings; sturdier offline start.']};
+function verUI(){$('verInfo').textContent=T('verInfo',APP_VER,new Date(APP_DATE).toLocaleDateString(L),navigator.onLine?T('verOn'):T('verOff'),navigator.serviceWorker&&navigator.serviceWorker.controller?T('verSwOn'):T('verSwOff'));
+  $('verNews').innerHTML=(APP_NEWS[L]||APP_NEWS.en).map(x=>`<li>${esc(x)}</li>`).join('')}
+async function verCheck(){$('verMsg').textContent='...';let live=null;try{const r=await fetch('sw.js?t='+Date.now(),{cache:'no-store'});const m=r.ok&&(await r.text()).match(/miyuki-(v\d+)/);live=m&&m[1]}catch(e){}
+  if(!live){$('verMsg').textContent=T('verFail');return 'fail'}if(live===APP_VER){$('verMsg').textContent=T('verLatest');return 'latest'}
+  $('verMsg').textContent=T('verNew',live);clearTimeout(saveT);const ok=savePend&&grid?await saveProj():true;if(ok===false){$('verMsg').textContent=T('verSaveFail');return 'savefail'}
+  try{const g=await navigator.serviceWorker.getRegistration();if(g)await g.update()}catch(e){}if(!window.__noReload)location.reload();return 'reload'}
+$('verChk').onclick=verCheck;addEventListener('online',verUI);addEventListener('offline',verUI);verUI();
 </script>
 </body>
 </html>

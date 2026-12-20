@@ -45,8 +45,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      # yalnız uygulama dosyaları yayınlanır (takip belgeleri, testler ve araçlar siteye girmez)
+      - name: Site klasoru
+        run: |
+          mkdir _site
+          cp index.html sw.js sale-package.js manifest.webmanifest icon-180.png icon-192.png icon-512.png tr-prices.json delica-db.json _site/
+          mkdir _site/tests && cp tests/*.html _site/tests/
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
       - id: d
         uses: actions/deploy-pages@v4

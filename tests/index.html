@@ -522,6 +522,22 @@ async function full10(w,$,E){w.confirm=()=>true;w.detectFaces=async()=>{};
     ok('Ölçü '+st+': stüdyo '+want.join('×')+' = hesap = PDF = 3D formülü',info.includes(want[0])&&info.includes(want[1])&&cd.W===want[0]&&cd.H===want[1]&&pt.includes(E(`T('cSize','${cd.W}','${cd.H}')`))&&W3.toFixed(1)===want[0]&&H3.toFixed(1)===want[1],info+' | '+W3.toFixed(1)+'x'+H3.toFixed(1)+' | '+want)}
   mk('brick',100,185,'Olcu');ok('Ölçü brick 100 sütun: eski 16.0 değil, kaymış sıra dahil 16.1',$('info').textContent.includes('16.1')&&!$('info').textContent.includes('16.0'),$('info').textContent);
   E('calib.w=1.7');E('renderAll()');const fc=E('finSize(grid,calib)');ok('Ölçü: kullanıcının boncuk ölçüsü (kalibrasyon) stüdyo ve hesapta aynı',$('info').textContent.includes(fc.W.toFixed(1))&&E('calcData(grid,calib).W')===fc.W.toFixed(1));E('calib.w=1.6');
+  // v57 regresyonları (denetim 01-09)
+  mk('peyote',96,13,'Yatay');{const b=E("(()=>{const o=beads3D('bracelet');return{L:o.Lh,D:2*o.R}})()");ok('01 Yatay peyote bileklik: çevre uzun kenardan (12,48 cm, merkez çapı ~39,7 mm)',Math.abs(b.L-124.8)<.01&&Math.abs(b.D-39.73)<.05,JSON.stringify(b))}
+  E("grid.axis='v'");{const b=E("beads3D('bracelet').Lh");ok('01 Sarım ekseni elle dikey seçilebiliyor',Math.abs(b-21.6)<.01,b)}E("grid.axis=''");
+  ok('02 Dikey loom bileklik ekseni dikey kalır',E("wrapAxis({cols:15,rows:120,stitch:'loom'})")==='v'&&E("wrapAxis({cols:63,rows:13,stitch:'loom'})")==='h');
+  E("bst='brick';$('jtype').value='custom';$('bw').value=9;$('bh').value=9;jtHint()");{const f=E("finSize({cols:9,rows:9,stitch:'brick'})");ok('03 Yeni tasarım formu stüdyo ile aynı ölçü (Brick 9×9)',$('jtHint').textContent.includes(f.W.toFixed(1))&&$('jtHint').textContent.includes(f.H.toFixed(1))&&f.W.toFixed(1)==='1.5',$('jtHint').textContent)}
+  ok('03 Tek sıra Brick ve tek sütun Peyote için yarım kayma eklenmiyor',Math.abs(E("finSize({cols:9,rows:1,stitch:'brick'}).W")-1.44)<1e-9&&Math.abs(E("finSize({cols:1,rows:9,stitch:'peyote'}).H")-1.44)<1e-9);
+  mk('brick',9,9,'Kalp','(()=>{const c=new Int16Array(81).fill(-1);[2,3,5,6].forEach(q=>c[q]=0);c[9+4]=1;return c})()');
+  ok('03 Dolu desen ölçüsü ızgaradan ayrı',(()=>{const m=E('motifSize(grid)');return Math.abs(m.W-0.8)<1e-9&&$('info').textContent.includes('0.8')})(),$('info').textContent);
+  ok('04 Sıra kapasitesi ve en kalabalık sıra ayrı',E('calcData(grid,calib).m')===9&&E('calcData(grid,calib).pk')===4);
+  ok('05 Sıra grupları boşlukları koruyor (2, 1 boş, 2)',JSON.stringify(E('lineRuns(grid,0)'))==='[[0,2],[-1,1],[0,2]]');
+  E("grid.done=[0];grid.bd=[];renderAll();grid.cells[4]=0;renderAll()");{const p=E('progOf(grid)');ok('06 Biten sıraya eklenen boncuk örülmüş sayılmıyor (4/5)',p.d===4&&p.t===6&&!E('grid.done').includes(0),JSON.stringify(p))}
+  E("grid.bd=[2,3];grid.cur=0;pushHist();flip(true)");{const a=E('grid.bd.slice().sort((x,y)=>x-y)');E("$('undo').click()");const b=E('grid.bd.slice().sort((x,y)=>x-y)');ok('07 Çevirme işaretleri taşıyor, geri al işaretleri geri getiriyor',JSON.stringify(b)==='[2,3]'&&a.length===2&&JSON.stringify(a)!=='[2,3]',JSON.stringify([a,b]))}
+  E("calib.w=1.8;calib.h=1.4;syncBead()");{const f=E('finSize(grid)'),c=E('calcData(grid,calib)'),b=E("beads3D('pendant')");ok('09 Kalibrasyon (1,8 × 1,4 mm) kart, hesap ve 3D için aynı',c.W===f.W.toFixed(1)&&Math.abs(b.Wd/10-f.W)<1e-9&&Math.abs(f.W-(9*1.8+.9)/10)<1e-9,JSON.stringify([f,c.W]))}
+  E("calib.w=1.6;calib.h=1.3;syncBead();renderAll()");
+  {const sw=await(await fetch('../sw.js',{cache:'no-store'})).text(),v=E('APP_VER');ok('Sürüm: Ayarlar sürümü = sw.js önbellek adı, 512 simge önbellekte',sw.includes(`'miyuki-${v}'`)&&sw.includes('icon-512.png')&&$('verInfo').textContent.includes(v),v+' | '+$('verInfo').textContent);
+   E('window.__noReload=1');const r=await w.verCheck();ok('Sürüm: güncelleme kontrolü canlı dosyayı okuyor',r==='latest',r)}
   // 4) Türkçe dizgiler
   E("applyLang('en');go('set')");await wait(300);E("applyLang('tr')");await wait(500);
   ok('Türkçe ayarlar: yedek yaşı ve “Henüz yok” Türkçe (dil değişince yenileniyor)',/Henüz yedek/.test($('bkAge').textContent)&&!/You have not/.test($('bkAge').textContent)&&!/None yet/.test($('abList').textContent+$('trList').textContent),$('bkAge').textContent+'|'+$('abList').textContent);
