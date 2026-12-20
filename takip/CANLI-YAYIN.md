@@ -12,3 +12,4 @@ Veri: localStorage/IndexedDB biçimi değişmedi; geri dönüşte kullanıcı ve
 | v57 a3 | 3ec58ad | geçti | yayında, canlı kabul yapıldı (TEST-RAPORU.md) |
 | v57 a4 | 852c3e3 | kaldı (yarış hatası) | yayınlanmadı; a5 ile birlikte yeniden |
 | v57 a5 | 4a35281 | geçti | yayında; canlı kabul: maliyet paneli (Papatya küpe 387,24 TL / 542,14 TL), kapasite/tepe metni |
+| v58 | 499c57b | geçti | yayında; canlı sw miyuki-v58, APP_VER v58 doğrulandı |

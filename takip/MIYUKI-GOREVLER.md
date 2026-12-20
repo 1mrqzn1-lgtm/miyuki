@@ -14,7 +14,7 @@ Durumlar: Bekliyor · İncelendi · Doğrulandı · Düzeltildi · Otomatik test
 | 07 | Geri al / çevir | Otomatik test geçti | `snap/restore` bd,cur,sk,axis; `flip` işaretleri aynalar |
 | 08 | Kopya | Otomatik test geçti | Kopyada "yeni üretim mi?" sorusu |
 | 09 | Kalibrasyon | Otomatik test geçti | `beadMM`, `syncBead` (kart, stüdyo, 3D, PDF, PNG, hesap) |
-| 10 | Çift küpe | Otomatik test geçti | PNG lejantı tek/çift + özet; üretimde "1./2. küpe" düğmesi, iki parçanın ilerlemesi ayrı (`swapPiece`, `grid.alt`). Aynalı ikinci küpe çıktısı YOK. |
+| 10 | Çift küpe | Otomatik test geçti | PNG lejantı tek/çift + özet; üretimde "1./2. küpe" düğmesi, iki parçanın ilerlemesi ayrı (`swapPiece`, `grid.alt`). İkinci küpeye geçince ilk dolu ve bitmemiş sıradan başlar (v59). Aynalı ikinci küpe çıktısı YOK. |
 | 11 | Fazla rezerv | Otomatik test geçti | `stRes` en çok kullanılabilir kadar |
 | 12 | Silmede rezerv | Otomatik test geçti | Silmede `stock.res[id]` kaldırılır; çöpten dönüşte otomatik yeniden ayrılmaz (elle "Ayır", sınır denetimli) |
 | 13 | Kayıt hatasında rezerv | Otomatik test geçti | stRes/stUnres/stockAdd geri alma |
@@ -22,13 +22,13 @@ Durumlar: Bekliyor · İncelendi · Doğrulandı · Düzeltildi · Otomatik test
 | 15 | Tek adetlik yakın renk | Düzeltildi (otomatik test yok) | Stokla eşleştir önce yeterli stoklu en yakın rengi seçer, yoksa eksik bildirir. Renk farkı yan yana gösterimi yok. |
 | 16 | Karşılaştırma önbelleği | Düzeltildi (otomatik test yok) | Anahtar: fotoğraf kimliği, stok, rezerv, kalibrasyon, proje |
 | 17 | Aynı DB birleşimi | Düzeltildi (otomatik test yok) | Karşılaştırmada ihtiyaç DB koduna göre toplanır (`needs()` zaten birleşikti) |
-| 18 | İki sekme | Bekliyor | Proje bazında revizyon denetimi yapılmadı |
+| 18 | İki sekme | Otomatik test geçti | Başka sekme aynı projeyi değiştirince `storage` olayı yakalanır; bu sekmedeki değişiklik ayrı kopya ("başka sekme") olarak kaydedilir, diğerinin kaydı ezilmez (v59). |
 | 19 | Çöp/sürüm yazım sonucu | Düzeltildi | Kalıcı yazım bitmeden kurtarma kaydı silinmez, başarı bildirilmez (mevcut çöp testleri geçti; yazma hatası simülasyonu yok) |
 | 20 | Yalnız stok + yerel gün | Otomatik test geçti | `localDay`, stok varsa da kopya |
 | 21 | Yedek kapsamı | Otomatik test geçti | Yedekte kalibrasyon/kişisel fiyat/bileklik ayarları; içe aktarma özeti; boş stok için seçim |
 | 22 | İndirme başarısı | Düzeltildi | "İndirme başlatıldı, kontrol edin" bildirimi; geri okuma doğrulaması yok |
 | 23 | Aynı tarih farklı içerik | Otomatik test geçti | `projSig`; sürüm kaydında not |
-| 24 | Fiyat kapsamı | İncelendi | Fiyatsız kodlar tahmini (grup ortancası) ve "est" işaretli; tarih/kaynak gösterimi geliştirilmedi. Yeni fiyat toplanmadı. |
+| 24 | Fiyat kapsamı | Doğrulandı | Her renkte kaynak mağaza fiyatı ya da "tahmini" işareti, altta fiyat tarihi (2026-12-05) ve tahmin notu gösteriliyor. Fiyatsız kodlar grup ortancasıyla tahmin. Yeni fiyat toplanmadı (uydurulmadı). |
 | 25 | Maliyet ondalığı, işçilik | Canlı test geçti | Gram 3 ondalık (<1 g); "Ürün maliyeti ve satış fiyatı": ip, kilit, ambalaj, diğer, işçilik, kâr; yedeğe girer |
 | 26 | Renk doğruluğu | Fiziksel doğrulama gerekiyor | Fiziksel numune onayı ayrı kaydı yok |
 | 27 | Kart / stüdyo rengi | Düzeltildi | Kart katalog yüklenince stüdyodaki katalog renkleriyle yeniden çizilir |
@@ -39,9 +39,9 @@ Durumlar: Bekliyor · İncelendi · Doğrulandı · Düzeltildi · Otomatik test
 | 32 | Fotoğraf yükleme | Otomatik test geçti | Hata mesajı, seçici sıfırlama, URL serbest bırakma, tasarım korunur. Gerçek HEIC denenmedi. |
 | 33 | Karakter ayırma ağ | Düzeltildi | İnternetsizken uyarı zaten vardı; başarısız model yüklemesi artık saklanmıyor, yeniden denenebiliyor. İlk kullanım öncesi bildirim yok. |
 | 34 | Çevrimdışı açılış | Canlı test geçti | sw.js zaman sınırı, 500'de önbellek, icon-512; gerçek Chrome'da v57 SW aktif, eski önbellek silindi |
-| 35 | Dil / marka | Canlı test geçti (marka) | MİYUKİ sorunu `lang="en"`; 7 dilde eksik ek sözlük çevirileri BEKLİYOR |
+| 35 | Dil / marka | Canlı test geçti (marka) | MİYUKİ sorunu `lang="en"`; v57-v59 yeni metinleri (fiyat paneli, bileklik uyumu, sekme, çift küpe, klavye) 9 dile çevrildi. Ana sayfa sözlüğü (NT) yalnız tr/en; diğer 7 dilde İngilizce görünür (açık iş) |
 | 36 | Bilgisayarda PNG ipucu | Düzeltildi | İndirme sonrası "İndirilenler" ipucu; üst şerit daraltılmadı |
-| 37 | Erişilebilirlik | Kısmen | Üretim boncuk düğmeleri sıra/kod/durum söylüyor; klavyeyle çizim yok |
+| 37 | Erişilebilirlik | Otomatik test geçti | Üretim boncuk düğmeleri sıra/kod/durum söylüyor; tasarım tuvaline Tab ile gelinir, oklar imleci taşır, Boşluk/Enter seçili rengi koyar, Delete siler, konum ekran okuyucuya söylenir (v59). Gerçek ekran okuyucuyla denenmedi. |
 | 38 | Devam etme | Otomatik test geçti | Üretim sekmesi yarım son projeyi kaldığı sıradan açar |
 | 39 | Performans | Bekliyor | |
 | 40 | Bakım | Kısmen | Ölçü hesapları tek fonksiyonlarda toplandı; modüllere ayrılmadı |

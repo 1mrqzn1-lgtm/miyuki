@@ -14,6 +14,8 @@ Komut: `bash tools/test-yerel.sh` (Windows, Chrome başsız, `tests/index.html?f
 | 2026-12-20 | aşama 5 ara | yerel | 699/700: "Hafıza dolu" testi sabit 300 ms bekliyordu; yazımın bitmesini bekleyecek şekilde düzeltildi |
 | 2026-12-20 | aşama 5 | yerel | 700/700 |
 | 2026-12-20 | v58 | yerel | 701/701 |
+| 2026-12-20 | v58 (499c57b) | CI | GEÇTİ, yayınlandı |
+| 2026-12-20 | v59 | yerel | 704/704 (iki sekme, ikinci küpe başlangıcı, klavyeyle çizim testleri dahil) |
 
 ## Canlı kabul (https://1mrqzn1-lgtm.github.io/miyuki/, v57 / 3ec58ad)
 - Ayarlar: "Sürüm v57 · yayın 20.12.2026" ve yenilikler görünüyor (Claude tarayıcı paneli).
@@ -27,3 +29,6 @@ Komut: `bash tools/test-yerel.sh` (Windows, Chrome başsız, `tests/index.html?f
 - Firefox, Edge ve WebKit uyumluluk turu yapılmadı.
 - Fiziksel boncuk numunesi: loom sıra boyu (E1), iç çap, boşluk geçişi.
 - Gerçek A4 baskı (renkli/gri), satış ZIP'inin ikas'a yüklenmesi, HEIC fotoğraf, 150×400 ve 100 proje performans ölçümü.
+
+## v59 (2026-12-20)
+- İki sekme çakışması ayrı kopya; ikinci küpe ilk dolu sıradan; tasarımda klavyeyle çizim; yeni metinler 9 dilde.

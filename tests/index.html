@@ -487,6 +487,11 @@ async function full16(w,$,E){const msgs=[];w.confirm=m=>{msgs.push(String(m));re
   msgs.length=0;const file=new w.File([JSON.stringify({miyuki:1,projects:[],stock:{items:{},res:{},log:[]},calib:{w:'1.7',h:'1.35'}})],'y.json',{type:'application/json'});
   await w.importFile({target:{files:[file],value:''}});
   ok('21 Yedek özeti gösteriliyor, kalibrasyon yükleniyor, boş stok için soru soruluyor',msgs.some(m=>m.includes('kalibrasyon'))&&msgs.some(m=>m.includes('stok boş'))&&E('calib.w')==='1.7'&&E("Object.keys(stock.items).length")===0,msgs.join(' | '));
+  // 18 iki sekme: başka sekme açık projeyi değiştirirse sonraki kayıt ayrı kopya
+  E("grid={cols:2,rows:1,stitch:'brick',cells:Int16Array.from([0,0]),pal:[[0,0,0]],db:['DB-0010'],lock:[],done:[],bd:[],cur:0,jt:'',notes:''};curId=null;curName='Sekme';sel=0");await E('saveProj()');
+  {const id=E('curId'),n0=E('loadProjects().length');E(`(()=>{const a=JSON.parse(localStorage.getItem(PK));a.find(x=>x.id==='${id}').date=Date.now()+5;a.find(x=>x.id==='${id}').name='Diger';localStorage.setItem(PK,JSON.stringify(a));dispatchEvent(new StorageEvent('storage',{key:PK}))})()`);
+   E('grid.cells[1]=-1');await E('saveProj()');const a=E('loadProjects()');ok('18 İki sekme: diğer sekmenin kaydı ezilmiyor, bu sekme ayrı kopya yazıyor',a.length===n0+1&&a.some(x=>x.id===id&&x.name==='Diger')&&E('curId')!==id,JSON.stringify(a.map(x=>x.name)));
+   E(`storeProjects(loadProjects().filter(x=>x.id!=='${id}'&&x.id!==curId))`)}
   // 38 üretime kaldığı yerden devam
   E("storeProjects([{v:PV,id:'p57r',name:'Yarim',date:Date.now()+9e9,cols:3,rows:2,stitch:'brick',cells:[0,0,0,0,0,0],pal:[[0,0,0]],db:['DB-0010'],done:[0],bd:[],cur:1,sk:0,hist:[]}].concat(loadProjects()));grid=null;curId=null");
   E("view('asst')");ok('38 Üretim sekmesi yarım projeyi kaldığı sıradan açıyor',E('curId')==='p57r'&&E('grid&&grid.cur')===1&&E('asOpen')===true,String(E('curId')));
@@ -570,10 +575,12 @@ async function full10(w,$,E){w.confirm=()=>true;w.detectFaces=async()=>{};
    E('window.__noReload=1');const r=await w.verCheck();ok('Sürüm: güncelleme kontrolü canlı dosyayı okuyor',r==='latest',r)}
   {const r=E("(()=>{const A={id:'m',date:5,cols:2,rows:1,stitch:'brick',pal:[[0,0,0]],cells:[0,0],hist:[]},B={...A,pal:[[9,9,9]],notes:'x'};return mergeList([A],[B])[1]})()");ok('23 Aynı tarih ve hücrede farklı palet/not ayrı sürüm sayılıyor',r===1,r)}
   {const r=E("prCost(10,{prThread:2,prClasp:5,prPack:3,prOther:0,prHours:2,prRate:100,prMargin:50})");ok('25 Maliyet: boncuk + ip + kilit + ambalaj + işçilik, kâr ile önerilen fiyat',Math.abs(r.tot-220)<1e-9&&Math.abs(r.sale-330)<1e-9&&E("ng(0.135)")===(0.135).toLocaleString(E('L'),{maximumFractionDigits:3}),JSON.stringify(r))}
-  E("grid.jt='earring';grid.done=[0];grid.bd=[];grid.cur=1;grid.alt=null;grid.pi=0;swapPiece()");{const a=E("({d:grid.done.slice(),c:grid.cur,pi:grid.pi,alt:grid.alt.done.slice()})");E('swapPiece()');const b=E("({d:grid.done.slice(),c:grid.cur,pi:grid.pi})");
+  E("grid.jt='earring';grid.done=[0];grid.bd=[];grid.cur=1;grid.alt=null;grid.pi=0;swapPiece()");ok('10 İkinci küpe ilk dolu sıradan başlıyor',E('lineCells(grid.cur).length')>0);{const a=E("({d:grid.done.slice(),c:grid.cur,pi:grid.pi,alt:grid.alt.done.slice()})");E('swapPiece()');const b=E("({d:grid.done.slice(),c:grid.cur,pi:grid.pi})");
    ok('10 Çift küpede ikinci küpenin ilerlemesi ayrı',a.d.length===0&&a.c===0&&a.pi===1&&a.alt[0]===0&&b.d[0]===0&&b.c===1&&b.pi===0,JSON.stringify([a,b]))}E("grid.jt=''");
   ok('35 Marka yazımı Türkçe büyük harfte MİYUKİ olmuyor (lang=en)',w.document.querySelectorAll('small[lang="en"],p.eyebrow[lang="en"]').length===2);
   {const al=[],a0=w.alert;w.alert=m=>al.push(String(m));const g0=E('grid');E("loadImg('data:image/png;base64,AAAA')");await wait(400);w.alert=a0;ok('32 Bozuk fotoğraf: hata mesajı, açık tasarım korunuyor',al.some(m=>m.includes('açılamadı'))&&E('grid')===g0,al.join('|'))}
+  {E("view('studio');renderAll()");const cv=$('cv'),K=k=>cv.dispatchEvent(new w.KeyboardEvent('keydown',{key:k,bubbles:true}));cv.focus();E('kc=0');const s0=E('sel'),c0=E('grid.cells[1]');E('sel=0');K('ArrowRight');K('Delete');const d=E('grid.cells[1]');K(' ');const p=E('grid.cells[1]');E("$('undo').click()");const u=E('grid.cells[1]');E('sel='+s0);
+   ok('37 Klavyeyle çizim: ok tuşu, Boşluk koyar, Delete siler, geri alınır',E('kc')===1&&d===-1&&p===0&&u===-1&&$('cv').tabIndex===0&&$('kcLive').textContent.length>0,JSON.stringify([c0,d,p,u,E('kc')]));E('grid.cells[1]='+c0+';renderAll()')}
   E("asOpen=true;renderAsst()");{const l=$('asBeads').firstElementChild&&$('asBeads').firstElementChild.getAttribute('aria-label');ok('37 Üretim boncuk düğmeleri sırayı, kodu ve durumu söylüyor',/boncuk, .+, (örüldü|bekliyor)/.test(l||''),l)}E("asOpen=false;renderAsst()");
   E("fitUI('bracelet',124.8,{h:1.3})");ok('Bileklik uyumu: hedef 15,8 cm, 3,3 cm eksik, ~26 sıra',/15\.8/.test($('fitOut').textContent)&&/3\.3 cm eksik/.test($('fitOut').textContent)&&/26 sıra/.test($('fitOut').textContent),$('fitOut').textContent);
   // 4) Türkçe dizgiler

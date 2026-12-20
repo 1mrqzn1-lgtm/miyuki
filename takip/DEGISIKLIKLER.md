@@ -15,3 +15,9 @@
 
 ## v58 (2026-12-20)
 - Çift küpede iki parçanın üretimi ayrı; karakter ayırma yeniden deneme; sürüm her yayında artırılır.
+
+## v59
+- Aynı proje iki sekmede açıkken diğer sekmenin kaydı ezilmez; bu sekmedeki değişiklik "başka sekme" kopyası olur.
+- İkinci küpeye geçince boş/biten sıralar atlanır.
+- Tasarım tuvalinde klavyeyle çizim (oklar, Boşluk/Enter, Delete) ve ekran okuyucu konumu.
+- Fiyat paneli, bileklik uyumu, sekme ve çift küpe metinleri İspanyolca, Portekizce, Fransızca, Almanca, İtalyanca, Rusça, Arapça.
