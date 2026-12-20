@@ -19,9 +19,9 @@ Durumlar: Bekliyor · İncelendi · Doğrulandı · Düzeltildi · Otomatik test
 | 12 | Silmede rezerv | Otomatik test geçti | Silmede `stock.res[id]` kaldırılır; çöpten dönüşte otomatik yeniden ayrılmaz (elle "Ayır", sınır denetimli) |
 | 13 | Kayıt hatasında rezerv | Otomatik test geçti | stRes/stUnres/stockAdd geri alma |
 | 14 | Kodsuz renk | Otomatik test geçti | Onay uyarısı, günlükte "kısmi" |
-| 15 | Tek adetlik yakın renk | Düzeltildi (otomatik test yok) | Stokla eşleştir önce yeterli stoklu en yakın rengi seçer, yoksa eksik bildirir. Renk farkı yan yana gösterimi yok. |
+| 15 | Tek adetlik yakın renk | Otomatik test geçti | Stokla eşleştir önce yeterli stoklu en yakın rengi seçer, yoksa eksik bildirir. Renk farkı yan yana gösterimi yok. |
 | 16 | Karşılaştırma önbelleği | Düzeltildi (otomatik test yok) | Anahtar: fotoğraf kimliği, stok, rezerv, kalibrasyon, proje |
-| 17 | Aynı DB birleşimi | Düzeltildi (otomatik test yok) | Karşılaştırmada ihtiyaç DB koduna göre toplanır (`needs()` zaten birleşikti) |
+| 17 | Aynı DB birleşimi | Otomatik test geçti | Karşılaştırmada ihtiyaç DB koduna göre toplanır (`needs()` zaten birleşikti) |
 | 18 | İki sekme | Otomatik test geçti | Başka sekme aynı projeyi değiştirince `storage` olayı yakalanır; bu sekmedeki değişiklik ayrı kopya ("başka sekme") olarak kaydedilir, diğerinin kaydı ezilmez (v59). |
 | 19 | Çöp/sürüm yazım sonucu | Düzeltildi | Kalıcı yazım bitmeden kurtarma kaydı silinmez, başarı bildirilmez (mevcut çöp testleri geçti; yazma hatası simülasyonu yok) |
 | 20 | Yalnız stok + yerel gün | Otomatik test geçti | `localDay`, stok varsa da kopya |
@@ -43,7 +43,7 @@ Durumlar: Bekliyor · İncelendi · Doğrulandı · Düzeltildi · Otomatik test
 | 36 | Bilgisayarda PNG ipucu | Düzeltildi | İndirme sonrası "İndirilenler" ipucu; üst şerit daraltılmadı |
 | 37 | Erişilebilirlik | Otomatik test geçti | Üretim boncuk düğmeleri sıra/kod/durum söylüyor; tasarım tuvaline Tab ile gelinir, oklar imleci taşır, Boşluk/Enter seçili rengi koyar, Delete siler, konum ekran okuyucuya söylenir (v59). Gerçek ekran okuyucuyla denenmedi. |
 | 38 | Devam etme | Otomatik test geçti | Üretim sekmesi yarım son projeyi kaldığı sıradan açar |
-| 39 | Performans | Bekliyor | |
+| 39 | Performans | Doğrulandı (masaüstü) | 150×400 brick (60.000 boncuk) + 99 proje (toplam 100, ~0,7 MB): 100 proje kaydı 21 ms, okuma 8 ms, proje listesi 284 ms, açma 193 ms, tam çizim 85 ms, hesap 1 ms, tek boncuk boyama 0,13 ms, üretim ekranı 44 ms, 3D 21 ms, PNG çizimi 20 ms (Claude tarayıcı paneli, masaüstü). Zayıf telefonda ölçülmedi. |
 | 40 | Bakım | Kısmen | Ölçü hesapları tek fonksiyonlarda toplandı; modüllere ayrılmadı |
 
 ## Ek bulgular

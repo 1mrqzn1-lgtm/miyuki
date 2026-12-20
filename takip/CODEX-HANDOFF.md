@@ -26,15 +26,22 @@ Bağımsız inceleme için özet. Kişisel veri, anahtar veya parola içermez.
 ## Durum
 - Madde bazında: `takip/MIYUKI-GOREVLER.md`. Test geçmişi: `takip/TEST-RAPORU.md`. Yayınlar: `takip/CANLI-YAYIN.md`.
 
+## v58-v59'da eklenenler
+- `swapPiece()`: çift küpede 1./2. parça ilerlemesi (`grid.pi`, `grid.alt`); yeni parçada boş/biten sıralar atlanır.
+- `storage` olayı (fullWarn sonrası): başka sekme aynı projeyi değiştirirse bu sekmenin sonraki kaydı "başka sekme" kopyası olur.
+- Klavyeyle çizim: `kc`, `kcShow()`, `#cv` tabIndex=0, `#kcLive` (aria-live). Oklar / Boşluk-Enter / Delete.
+- `NEWTX` (es, pt, fr, de, it, ru, ar): fiyat paneli, sekme, çift küpe, bileklik uyumu metinleri. `NEWT10`: klavye metinleri.
+- `tools/test-yerel.sh`: `BR=<tarayıcı yolu>` ile başka Chromium tarayıcıda çalışır (Edge denendi).
+
 ## Açık işler (Codex için)
-1. 10: ikinci küpe için ayrı üretim takibi / aynalama.
-2. 18: iki sekme çakışması (proje bazında revizyon).
-3. 24: fiyat tarih/kaynak gösterimi; 26: fiziksel numune onayı kaydı.
-4. 33: karakter ayırma ağ bildirimi ve yeniden deneme.
-5. 35: NT sözlüğü (3109+) ve NEWT7/NEWT8 metinlerinin 7 dile çevirisi (şimdilik İngilizce).
-6. 36: ana sayfa boş üst şerit. 37: klavyeyle çizim. 39: 100 proje / büyük görsel performans ölçümü. 40: modüllere ayırma.
-7. 15/16/17/19 için otomatik test yok (kod düzeltildi).
-8. E1: loom boncuk yönü (1,6×1,3 mı 1,3×1,6 mı) fiziksel numuneyle karar.
+1. 10: aynalı ikinci küpe çıktısı (asimetrik desenler için) yok.
+2. 26: fiziksel numune onayı kaydı yok.
+3. 35: NT sözlüğü (ana sayfa, proje, üretim metinleri) yalnız tr/en; diğer 7 dilde İngilizce görünür.
+4. 36: ana sayfa boş üst şerit. 40: modüllere ayırma yapılmadı (tek dosya).
+5. 16/19/22 için otomatik test yok (16 fotoğraf gerektiriyor; 19/22 yazma/indirme hatası simülasyonu yok).
+6. 31: PNG bölünmüş (çok sayfalı) çıktı yok; büyük desende PDF önerilir.
+7. E1: loom boncuk yönü (1,6×1,3 mı 1,3×1,6 mı) fiziksel numuneyle karar.
+8. Firefox ve WebKit denenmedi (bu bilgisayarda yok).
 
 ## Fiziksel / gerçek cihaz gerekenler
 - Gerçek iPhone Safari + ana ekran (WebKit simülasyonu sayılmaz), Android Chrome.

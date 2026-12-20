@@ -492,6 +492,15 @@ async function full16(w,$,E){const msgs=[];w.confirm=m=>{msgs.push(String(m));re
   {const id=E('curId'),n0=E('loadProjects().length');E(`(()=>{const a=JSON.parse(localStorage.getItem(PK));a.find(x=>x.id==='${id}').date=Date.now()+5;a.find(x=>x.id==='${id}').name='Diger';localStorage.setItem(PK,JSON.stringify(a));dispatchEvent(new StorageEvent('storage',{key:PK}))})()`);
    E('grid.cells[1]=-1');await E('saveProj()');const a=E('loadProjects()');ok('18 İki sekme: diğer sekmenin kaydı ezilmiyor, bu sekme ayrı kopya yazıyor',a.length===n0+1&&a.some(x=>x.id===id&&x.name==='Diger')&&E('curId')!==id,JSON.stringify(a.map(x=>x.name)));
    E(`storeProjects(loadProjects().filter(x=>x.id!=='${id}'&&x.id!==curId))`)}
+  // 15 stokla eşleştir: tek adetlik en yakın renk yerine yeterli stoklu renk; 17 aynı DB kodu ihtiyaçta tek satır
+  await E('loadDB()');{const s0=E('JSON.stringify(stock)'),c0=w.confirm,a0=w.alert,al=[];w.confirm=()=>true;w.alert=m=>al.push(String(m));E('window.__g15=[grid,curId]');
+   const P=E("(()=>{const n=nearDB([200,40,60],2);return [n[0][1].code,n[1][1].code,n[0][1].rgb]})()");
+   E(`grid={cols:10,rows:2,stitch:'brick',cells:new Int16Array(20).fill(0),pal:[[${P[2]}]],db:[''],lock:[],done:[],bd:[],cur:0,jt:'',notes:''};curId='t15';sel=0;stock.items={'${P[0]}':1,'${P[1]}':5000};stock.res={}`);
+   $('stMatch').click();for(let k=0;k<40&&E('grid.db[0]')!==P[1];k++)await wait(50);const d=E('grid.db[0]');
+   ok('15 Stokla eşleştirme tek adetlik en yakın renk yerine yeterli stoklu rengi seçiyor',d===P[1]&&!al.length,JSON.stringify([d,P,al]));
+   E(`grid.pal=[[1,1,1],[2,2,2]];grid.db=['${P[1]}','${P[1]}'];grid.cells=Int16Array.from({length:20},(_,i)=>i%2)`);const n=E('needs()'),kw=E('calcData(grid,calib).cols.reduce((a,x)=>a+x.kw,0)');
+   ok('17 Aynı DB kodlu iki renk ihtiyaçta tek satırda toplanıyor',Object.keys(n.m).length===1&&n.m[P[1]]===kw,JSON.stringify(n));
+   E(`(()=>{const o=JSON.parse(${JSON.stringify(s0)});Object.keys(stock).forEach(k=>delete stock[k]);Object.assign(stock,o);saveStock();[grid,curId]=window.__g15;renderAll()})()`);w.confirm=c0;w.alert=a0}
   // 38 üretime kaldığı yerden devam
   E("storeProjects([{v:PV,id:'p57r',name:'Yarim',date:Date.now()+9e9,cols:3,rows:2,stitch:'brick',cells:[0,0,0,0,0,0],pal:[[0,0,0]],db:['DB-0010'],done:[0],bd:[],cur:1,sk:0,hist:[]}].concat(loadProjects()));grid=null;curId=null");
   E("view('asst')");ok('38 Üretim sekmesi yarım projeyi kaldığı sıradan açıyor',E('curId')==='p57r'&&E('grid&&grid.cur')===1&&E('asOpen')===true,String(E('curId')));

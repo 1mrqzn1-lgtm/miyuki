@@ -15,7 +15,10 @@ Komut: `bash tools/test-yerel.sh` (Windows, Chrome başsız, `tests/index.html?f
 | 2026-12-20 | aşama 5 | yerel | 700/700 |
 | 2026-12-20 | v58 | yerel | 701/701 |
 | 2026-12-20 | v58 (499c57b) | CI | GEÇTİ, yayınlandı |
+| 2026-12-20 | v59 (c3c448a) | CI | GEÇTİ, yayınlandı |
+| 2026-12-20 | v59 | yerel Edge (msedge başsız) | 704/704 |
 | 2026-12-20 | v59 | yerel | 704/704 (iki sekme, ikinci küpe başlangıcı, klavyeyle çizim testleri dahil) |
+| 2026-12-20 | v59 + 15/17 testleri | yerel | 706/706 |
 
 ## Canlı kabul (https://1mrqzn1-lgtm.github.io/miyuki/, v57 / 3ec58ad)
 - Ayarlar: "Sürüm v57 · yayın 20.12.2026" ve yenilikler görünüyor (Claude tarayıcı paneli).
@@ -26,9 +29,9 @@ Komut: `bash tools/test-yerel.sh` (Windows, Chrome başsız, `tests/index.html?f
 
 ## Yapılamayan / ayrıca yapılması gerekenler
 - Gerçek iPhone Safari ve ana ekran uygulaması (WebKit simülasyonu gerçek cihaz sayılmaz), Android Chrome.
-- Firefox, Edge ve WebKit uyumluluk turu yapılmadı.
+- Edge: tüm test paketi başsız Edge ile 704/704 geçti (Chromium tabanlı). Firefox ve WebKit bu bilgisayarda kurulu değil, denenmedi.
 - Fiziksel boncuk numunesi: loom sıra boyu (E1), iç çap, boşluk geçişi.
-- Gerçek A4 baskı (renkli/gri), satış ZIP'inin ikas'a yüklenmesi, HEIC fotoğraf, 150×400 ve 100 proje performans ölçümü.
+- Gerçek A4 baskı (renkli/gri), satış ZIP'inin ikas'a yüklenmesi, HEIC fotoğraf, zayıf telefonda performans ölçümü (masaüstü ölçümü MIYUKI-GOREVLER.md madde 39).
 
 ## v59 (2026-12-20)
 - İki sekme çakışması ayrı kopya; ikinci küpe ilk dolu sıradan; tasarımda klavyeyle çizim; yeni metinler 9 dilde.
