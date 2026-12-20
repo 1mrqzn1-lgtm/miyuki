@@ -1,8 +1,13 @@
 # Canlı yayın kaydı
 
-Adres: https://1mrqzn1-lgtm.github.io/miyuki/ · Yayın: main'e gönderim → GitHub Actions "Test ve yayin" (testler geçmezse yayın yapılmaz).
-Geri dönüş: `git revert <commit>` ile main'e gönder (force push yok) ya da `yedek-v56-20261220` etiketinden geri alma commit'i.
+Adres: https://1mrqzn1-lgtm.github.io/miyuki/ · main'e gönderim -> "Test ve yayin" (testler geçmezse yayın yok, eski sürüm kalır).
+Geri dönüş: hatalı commit için `git revert <commit>` + `git push origin main` (force push yok). Görev öncesi sürüm: etiket `yedek-v56-20261220`.
+Veri: localStorage/IndexedDB biçimi değişmedi; geri dönüşte kullanıcı verisi korunur (yeni alanlar eski sürümde yok sayılır).
 
-| Sürüm | Commit | CI | Canlı doğrulama |
+| Sürüm | Commit | CI | Canlı |
 |---|---|---|---|
-| v56 | 8d216ec | (önceki) | index.html depoyla bayt bayt aynı (2026-12-20) |
+| v56 | 8d216ec | - | başlangıç, depoyla aynı |
+| v57 a1 | 5a9fd9a | kaldı (zamanlama) | yayınlanmadı |
+| v57 a2 | d71b6f7 | kaldı (zaman bütçesi) | yayınlanmadı |
+| v57 a3 | 3ec58ad | geçti | yayında, canlı kabul yapıldı (TEST-RAPORU.md) |
+| v57 a4 | 852c3e3 | kaldı (yarış hatası) | yayınlanmadı; a5 ile birlikte yeniden |

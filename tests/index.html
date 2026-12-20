@@ -99,7 +99,7 @@ async function full(w,$,E){const ids=[];IDBW=w;
   let c=0;w.confirm=()=>++c===1;const n0=E('loadProjects()').map(p=>p.id);await sleep(100);w.renderSafe();await until(()=>$('abList').querySelector('[data-snap]'));$('abList').querySelector('[data-snap]').click();await until(()=>c>=1&&!$('toast').hidden&&/\d/.test($('toast').textContent),40);// geri yükleme bitti (stok boşsa ikinci soru gelmez)w.confirm=()=>true;
   ok('Otomatik yedekten dönüş hiçbir projeyi silmiyor',n0.every(i=>E('loadProjects()').some(p=>p.id===i)));
   const si=w.Storage.prototype.setItem;w.Storage.prototype.setItem=function(k,v){if(k.startsWith('miyuki-projects'))throw new w.DOMException('dolu','QuotaExceededError');return si.call(this,k,v)};
-  const a=E('loadProjects()');a.find(p=>p.id===id).name='KOTA';const st=w.storeProjects(a);await sleep(300);w.Storage.prototype.setItem=si;E('PJ=null');await w.idbBoot();
+  const a=E('loadProjects()');a.find(p=>p.id===id).name='KOTA';const st=w.storeProjects(a);await idbDone(w.storeProjects.done,'kota yazımı').catch(()=>{});await sleep(100);w.Storage.prototype.setItem=si;E('PJ=null');await w.idbBoot();
   ok('Hafıza dolu: tam kopya IndexedDB\'de, yeniden açılışta geri geliyor',st&&E('loadProjects()').find(p=>p.id===id).name==='KOTA');
   // kareleme: küçük örnek desen, bütün üretim adımları
   w.go('home');await sleep(200);$('blank').click();$('jtype').value='bracelet';$('jtype').onchange();w.document.querySelector('#bst [data-v="square"]').click();$('bw').value=7;$('bh').value=6;$('shape').value='';$('blankGo').click();await sleep(700);
@@ -569,6 +569,7 @@ async function full10(w,$,E){w.confirm=()=>true;w.detectFaces=async()=>{};
   {const sw=await(await fetch('../sw.js',{cache:'no-store'})).text(),v=E('APP_VER');ok('Sürüm: Ayarlar sürümü = sw.js önbellek adı, 512 simge önbellekte',sw.includes(`'miyuki-${v}'`)&&sw.includes('icon-512.png')&&$('verInfo').textContent.includes(v),v+' | '+$('verInfo').textContent);
    E('window.__noReload=1');const r=await w.verCheck();ok('Sürüm: güncelleme kontrolü canlı dosyayı okuyor',r==='latest',r)}
   {const r=E("(()=>{const A={id:'m',date:5,cols:2,rows:1,stitch:'brick',pal:[[0,0,0]],cells:[0,0],hist:[]},B={...A,pal:[[9,9,9]],notes:'x'};return mergeList([A],[B])[1]})()");ok('23 Aynı tarih ve hücrede farklı palet/not ayrı sürüm sayılıyor',r===1,r)}
+  {const r=E("prCost(10,{prThread:2,prClasp:5,prPack:3,prOther:0,prHours:2,prRate:100,prMargin:50})");ok('25 Maliyet: boncuk + ip + kilit + ambalaj + işçilik, kâr ile önerilen fiyat',Math.abs(r.tot-220)<1e-9&&Math.abs(r.sale-330)<1e-9&&E("ng(0.135)")===(0.135).toLocaleString(E('L'),{maximumFractionDigits:3}),JSON.stringify(r))}
   ok('35 Marka yazımı Türkçe büyük harfte MİYUKİ olmuyor (lang=en)',w.document.querySelectorAll('small[lang="en"],p.eyebrow[lang="en"]').length===2);
   {const al=[],a0=w.alert;w.alert=m=>al.push(String(m));const g0=E('grid');E("loadImg('data:image/png;base64,AAAA')");await wait(400);w.alert=a0;ok('32 Bozuk fotoğraf: hata mesajı, açık tasarım korunuyor',al.some(m=>m.includes('açılamadı'))&&E('grid')===g0,al.join('|'))}
   E("asOpen=true;renderAsst()");{const l=$('asBeads').firstElementChild&&$('asBeads').firstElementChild.getAttribute('aria-label');ok('37 Üretim boncuk düğmeleri sırayı, kodu ve durumu söylüyor',/boncuk, .+, (örüldü|bekliyor)/.test(l||''),l)}E("asOpen=false;renderAsst()");

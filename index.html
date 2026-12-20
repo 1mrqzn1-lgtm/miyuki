@@ -519,6 +519,16 @@ input[type=range]{accent-color:var(--champ)}
         <div class="row" id="ownBox" style="margin-top:8px"><label style="margin:0"><span data-i18n="pgL">Paket (gram)</span><br><input id="cPg" class="ni" type="number" step="0.1" min="0.5" inputmode="decimal"></label>
         <label style="margin:0"><span data-i18n="packPrice">Paket fiyatı</span><br><input id="cPrice" class="ni" type="number" step="0.01" min="0" inputmode="decimal"></label></div>
         <div id="calcOut"></div>
+        <details id="priceBox" style="margin-top:12px"><summary data-i18n="prH">Ürün maliyeti ve satış fiyatı</summary>
+          <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:8px">
+            <label style="margin:0"><span data-i18n="prThread">İp (TL)</span><br><input id="prThread" class="ni" type="number" step="0.01" min="0" inputmode="decimal"></label>
+            <label style="margin:0"><span data-i18n="prClasp">Kilit ve aparat (TL)</span><br><input id="prClasp" class="ni" type="number" step="0.01" min="0" inputmode="decimal"></label>
+            <label style="margin:0"><span data-i18n="prPack">Ambalaj (TL)</span><br><input id="prPack" class="ni" type="number" step="0.01" min="0" inputmode="decimal"></label>
+            <label style="margin:0"><span data-i18n="prOther">Diğer giderler (TL)</span><br><input id="prOther" class="ni" type="number" step="0.01" min="0" inputmode="decimal"></label>
+            <label style="margin:0"><span data-i18n="prHours">İşçilik (saat)</span><br><input id="prHours" class="ni" type="number" step="0.25" min="0" inputmode="decimal"></label>
+            <label style="margin:0"><span data-i18n="prRate">Saatlik ücret (TL)</span><br><input id="prRate" class="ni" type="number" step="1" min="0" inputmode="decimal"></label>
+            <label style="margin:0"><span data-i18n="prMargin">Kâr oranı (%)</span><br><input id="prMargin" class="ni" type="number" step="1" min="0" max="500" inputmode="numeric"></label>
+          </div><div id="prOut" style="margin-top:8px"></div></details>
         <div id="sqCalc" hidden style="margin-top:12px"><h3 data-i18n="sqThrH"></h3><p class="muted" data-i18n="sqPass"></p><div class="row"><label style="margin:0"><span data-i18n="sqTNL"></span><br><input id="sqTN" class="ni" type="number" min="1" inputmode="numeric"></label><label style="margin:0"><span data-i18n="sqTLL"></span><br><input id="sqTL" class="ni" type="number" min="1" inputmode="decimal"></label><label style="margin:0"><span data-i18n="sqTML"></span><br><input id="sqTM" class="ni" type="number" min="1" inputmode="numeric"></label></div><div id="sqCalcOut"></div></div>
       </details>
     </section>
@@ -1070,6 +1080,11 @@ fitClasp:['Kilit + aparat (mm)','Clasp + findings (mm)','Cierre (mm)','Fecho (mm
 fitOut:[(t,l,d,n,r)=>`Hedef boncuk boyu ${t} cm, desen ${l} cm. ${d>0?`${d} cm eksik: yaklaşık ${n} sıra/sütun eklenmeli ya da desen ${r} kez tekrarlanmalı.`:d<0?`${-d} cm fazla: yaklaşık ${n} sıra/sütun çıkarılmalı.`:'Uzunluk uygun.'} Tahmindir; gerçek ölçüyü numuneyle doğrulayın.`,(t,l,d,n,r)=>`Target beaded length ${t} cm, pattern ${l} cm. ${d>0?`${d} cm short: add about ${n} rows/columns or repeat the pattern ${r} times.`:d<0?`${-d} cm too long: remove about ${n} rows/columns.`:'Length fits.'} Estimate; confirm with a sample.`]
 };
 ['tr','en','es','pt','fr','de','it','ru','ar'].forEach((l,i)=>{for(const k in NEWT7)I18N[l][k]=NEWT7[k][i]??NEWT7[k][1]});
+// Fiyat hesabı metinleri: tr ve en; diğer diller İngilizce (çeviri bekliyor)
+const NEWT8={prH:['Ürün maliyeti ve satış fiyatı','Product cost and sale price'],prThread:['İp (TL)','Thread (TRY)'],prClasp:['Kilit ve aparat (TL)','Clasp and findings (TRY)'],prPack:['Ambalaj (TL)','Packaging (TRY)'],prOther:['Diğer giderler (TL)','Other costs (TRY)'],prHours:['İşçilik (saat)','Labour (hours)'],prRate:['Saatlik ücret (TL)','Hourly rate (TRY)'],prMargin:['Kâr oranı (%)','Profit margin (%)'],
+prLine:[(b,l,t,s)=>`Boncuk (kullanılan) ${b} + işçilik ${l} + diğer kalemler = toplam maliyet ${t}. Önerilen satış fiyatı: <b>${s}</b>`,(b,l,t,s)=>`Beads (used) ${b} + labour ${l} + other items = total cost ${t}. Suggested sale price: <b>${s}</b>`],
+prEst:['Bazı boncuk fiyatları tahmindir.','Some bead prices are estimates.']};
+['tr','en','es','pt','fr','de','it','ru','ar'].forEach((l,i)=>{for(const k in NEWT8)I18N[l][k]=NEWT8[k][i]??NEWT8[k][1]});
 let L='en';
 const T=(k,...a)=>{const v=I18N[L][k]??I18N.en[k];return typeof v==='function'?v(...a):v};
 function applyLang(l){L=I18N[l]?l:'en';const h=document.documentElement;h.lang=L;h.dir=L==='ar'?'rtl':'ltr';try{verUI()}catch(e){}
@@ -1812,7 +1827,7 @@ function calcData(g,c,pp){const cnt=g.pal.map(()=>0),mul=JT[g.jt]&&JT[g.jt].pair
 // Türkiye fiyatları: tr-prices.json (Bonanka ve İnci Boncuk sitelerinden, 5 g paket). Fiyatı olmayan renk kaplama grubunun ortancasıyla tahmin edilir.
 const TRP={d:null};function loadTR(){return TRP.d?Promise.resolve(TRP.d):fetch('tr-prices.json').then(r=>r.json()).then(j=>TRP.d=j)}
 const finGrp=f=>{f=(f||'').toLowerCase();return/24kt|gold plated|palladium|rhodium|sterling|plated/.test(f)?'plated':/galvan|metallic|nickel|copper|bronze/.test(f)?'metal':/duracoat|luminous|silk|picasso|glazed|rainbow|luster|lined|matte|opal|frost|\bab\b/.test(f)?'special':'basic'};
-const tl=v=>v.toLocaleString(L,{style:'currency',currency:'TRY',maximumFractionDigits:2}),nf=v=>v.toLocaleString(L,{maximumFractionDigits:1});
+const tl=v=>v.toLocaleString(L,{style:'currency',currency:'TRY',maximumFractionDigits:2}),nf=v=>v.toLocaleString(L,{maximumFractionDigits:1}),ng=v=>v.toLocaleString(L,{maximumFractionDigits:v<1?3:v<10?2:1});// küçük gramlar 0,1 g'ye yuvarlanmasın (denetim 25)
 function trOf(code){const d=TRP.d;if(!d)return null;const v=d.prices[code];
   if(v){const ps=[[v[0],'Bonanka'],[v[1],'İnci Boncuk']].filter(x=>x[0]>0).sort((a,b)=>a[0]-b[0]);return{p:ps[0][0],pg:5,s:'shop',shops:ps}}
   const x=DB&&DB.find(y=>y.code===code);return{p:Math.round(d.group[x?finGrp(x.fin):'special']*500)/100,pg:5,s:code?'est':'nocode'}}
@@ -1821,11 +1836,17 @@ function renderCalc(){if(!$('calcBox').open||!grid)return;sqCalcUI();const own=c
   if(!own&&(!TRP.d||!DB)){Promise.all([loadTR(),loadDB()]).then(renderCalc).catch(()=>{$('calcOut').textContent='?'});return}
   [...$('cSrc').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(own?'own':'tr')));$('ownBox').hidden=!own;
   const c=calcData(grid,calib,calcPP()),money=v=>own?v.toLocaleString(L,{minimumFractionDigits:2,maximumFractionDigits:2}):tl(v),jt=grid.jt&&JT[grid.jt],est=c.cols.some(x=>x.s!=='shop'&&x.s!=='own');
-  $('calcOut').innerHTML=`<p>${jt?`<b>${jtName(grid.jt)}</b>`+(jt.pair?' · '+T('pairNote'):'')+(T('find_'+grid.jt)?` · ${T('findH')}: ${T('find_'+grid.jt)}`:'')+'<br>':''}${T('cSum',c.tot,c.tw,c.cols.length)}<br>${T('cGram',nf(c.gr))}<br>${T('cRows',c.n,c.m)+' '+T('cPeak',c.pk)}<br>${T('cSize',nf(+c.W),nf(+c.H))}</p>`+
+  $('calcOut').innerHTML=`<p>${jt?`<b>${jtName(grid.jt)}</b>`+(jt.pair?' · '+T('pairNote'):'')+(T('find_'+grid.jt)?` · ${T('findH')}: ${T('find_'+grid.jt)}`:'')+'<br>':''}${T('cSum',c.tot,c.tw,c.cols.length)}<br>${T('cGram',ng(c.gr))}<br>${T('cRows',c.n,c.m)+' '+T('cPeak',c.pk)}<br>${T('cSize',nf(+c.W),nf(+c.H))}</p>`+
     (own&&!(+calib.price)?'':`<div class="ctot"><div><small>${T('cBuy')}</small><b>${money(c.cost)}</b><small>${T('cPacks',c.packs,c.cols[0]?c.cols[0].pg:5)}</small></div><div><small>${T('cUse')}</small><b>${money(c.use)}</b><small>${T('cUseD')}</small></div></div>`)+
-    `<div class="crows">`+c.cols.map(x=>`<div class="crow"><span class="dot" style="background:${hex(grid.pal[x.j])}"></span><div><b>${x.j+1}${dbOf(x.j)?' · '+dbOf(x.j):''}</b><small>${x.kw} ${T('pcs')} · ${nf(x.gr)} g · ${x.packs} × ${x.pg} g</small>`+
+    `<div class="crows">`+c.cols.map(x=>`<div class="crow"><span class="dot" style="background:${hex(grid.pal[x.j])}"></span><div><b>${x.j+1}${dbOf(x.j)?' · '+dbOf(x.j):''}</b><small>${x.kw} ${T('pcs')} · ${ng(x.gr)} g · ${x.packs} × ${x.pg} g</small>`+
       (own?'':`<small class="${x.s==='shop'?'':'est'}">${x.s==='shop'?x.shops.map(([p,s])=>s+' '+tl(p)).join(' · '):T(x.s==='nocode'?'noCodeT':'estT')}</small>`+(dbOf(x.j)?`<small>${shopLinks(dbOf(x.j))}</small>`:''))+`</div><b>${own&&!(+calib.price)?'':money(x.cost)}</b></div>`).join('')+`</div>`+
-    (own?'':`<p class="muted" style="margin-top:10px">${T('trNote',new Date(TRP.d.retrieved).toLocaleDateString(L))}${est?' '+T('estNote'):''}</p>`)}
+    (own?'':`<p class="muted" style="margin-top:10px">${T('trNote',new Date(TRP.d.retrieved).toLocaleDateString(L))}${est?' '+T('estNote'):''}</p>`);prRender(c,est&&!own)}
+// Ürün fiyatı: boncuk tüketimi + ip + kilit/aparat + ambalaj + diğer + işçilik; önerilen fiyat = maliyet × (1 + kâr). Ayarlar kalibrasyonla saklanır ve yedeğe girer.
+const PRK=['prThread','prClasp','prPack','prOther','prHours','prRate','prMargin'];
+function prCost(beads,p){const n=k=>Math.max(0,+p[k]||0),lab=n('prHours')*n('prRate'),tot=beads+n('prThread')+n('prClasp')+n('prPack')+n('prOther')+lab;return{beads,lab,tot,sale:tot*(1+n('prMargin')/100)}}
+function prRender(c,est){PRK.forEach(k=>{if(document.activeElement!==$(k))$(k).value=calib[k]??''});const r=prCost(c.use,calib),m=v=>v.toLocaleString(L,{style:'currency',currency:'TRY',maximumFractionDigits:2});
+  $('prOut').innerHTML=`<p>${T('prLine',m(r.beads),m(r.lab),m(r.tot),m(r.sale))}${est?' <small class="est">'+T('prEst')+'</small>':''}</p>`}
+PRK.forEach(k=>$(k).oninput=e=>{calib[k]=e.target.value;try{localStorage.setItem(CK,JSON.stringify(calib))}catch(er){}renderCalc()});
 // eski kayıt: "paketteki boncuk" yerine paket gramı; daha önce kendi fiyatını girene kendi fiyatı açık kalır
 if(calib.src===undefined){calib.src=calib.price&&calib.pack?'own':'tr';if(calib.pack&&!calib.pg)calib.pg=Math.round(calib.pack/193*10)/10||5}
 [['cW','w',1.6],['cH','h',1.3],['cWaste','waste',10],['cBpg','bpg',193],['cPg','pg',5],['cPrice','price',''],['sqTN','sqTN',''],['sqTL','sqTL',''],['sqTM','sqTM','']].forEach(([id,k,d])=>{if(calib[k]===undefined)calib[k]=d;$(id).value=calib[k];
@@ -2211,9 +2232,10 @@ function cleanStock(s){if(!s||typeof s!=='object'||!s.items||typeof s.items!=='o
   if(Array.isArray(s.log))o.log=s.log.filter(e=>e&&typeof e==='object'&&ok(String(e.code))&&Number.isFinite(+e.d)).slice(0,200).map(e=>({t:+e.t||0,code:String(e.code),d:Math.round(+e.d),note:String(e.note||'').slice(0,60)}));
   return o}
 const vrow=(img,txt,btn)=>`<div class="vrow">${img?`<img src="${img}" alt="">`:''}<span>${txt}</span>${btn}</div>`,noneP=()=>`<p class="muted">${T('noneYet')}</p>`;
-async function renderSafe(){await window.idbReady;const bt=+localStorage.getItem('miyuki-bk-t')||0;$('bkAge').textContent=bt?T('bkAgo',Math.floor((Date.now()-bt)/864e5)):T('bkNever');
+// sıra numarası: dil değişince önceki (eski dildeki) yavaş çizim yenisinin üzerine yazmasın
+async function renderSafe(){const seq=renderSafe.n=(renderSafe.n||0)+1;await window.idbReady;if(seq!==renderSafe.n)return;const bt=+localStorage.getItem('miyuki-bk-t')||0;$('bkAge').textContent=bt?T('bkAgo',Math.floor((Date.now()-bt)/864e5)):T('bkNever');
   if(!IDB.db){$('abList').innerHTML=$('trList').innerHTML=noneP();return}
-  const ks=((await idbKeys())||[]).map(String).filter(k=>k.startsWith('snap-')).sort().reverse(),sn=await Promise.all(ks.map(idbGet)),tr=((await idbGet('trash'))||[]).slice().reverse(),dt=t=>new Date(t).toLocaleString(L,{dateStyle:'medium',timeStyle:'short'});
+  const ks=((await idbKeys())||[]).map(String).filter(k=>k.startsWith('snap-')).sort().reverse(),sn=await Promise.all(ks.map(idbGet)),tr=((await idbGet('trash'))||[]).slice().reverse();if(seq!==renderSafe.n)return;const dt=t=>new Date(t).toLocaleString(L,{dateStyle:'medium',timeStyle:'short'});
   $('abList').innerHTML=sn.length?sn.map((s,i)=>s?vrow('',T('abItem',dt(s.t),s.projects.length),`<button data-snap="${ks[i]}">${T('histRes')}</button>`):'').join(''):noneP();
   $('trList').innerHTML=tr.length?tr.map(x=>vrow(x.p.thumb,`<b>${esc(x.p.name)||T('untitled')}</b><br><small class="muted">${dt(x.t)}</small>`,`<button data-tr="${x.t}">${T('trashRes')}</button>`)).join(''):noneP()}
 function verImg(v){const c=document.createElement('canvas');c.width=v.cols;c.height=v.rows;const x=c.getContext('2d'),im=x.createImageData(v.cols,v.rows);
@@ -2315,7 +2337,7 @@ async function importFile(e){const f=e.target.files[0];e.target.value='';if(!f)r
       if(saveStock()){renderStock();renderNeed()}else{const o=JSON.parse(bak);Object.keys(stock).forEach(k=>delete stock[k]);Object.assign(stock,o)}}
     else if(ns&&!Object.keys(ns.items).length&&Object.keys(stock.items).length&&confirm(T('stEmptyQ'))){const bak=JSON.stringify(stock);stock.items={};stock.res={};
       if(saveStock()){renderStock();renderNeed()}else{const o=JSON.parse(bak);Object.keys(stock).forEach(k=>delete stock[k]);Object.assign(stock,o)}}
-    if(cal&&confirm(T('calImpQ'))){const bak=JSON.stringify(calib);for(const k of['w','h','waste','bpg','pg','price','src','sqTN','sqTL','sqTM','fitW','fitE','fitC'])if(cal[k]!==undefined&&(typeof cal[k]==='string'||typeof cal[k]==='number'))calib[k]=cal[k];
+    if(cal&&confirm(T('calImpQ'))){const bak=JSON.stringify(calib);for(const k of['w','h','waste','bpg','pg','price','src','sqTN','sqTL','sqTM','fitW','fitE','fitC','prThread','prClasp','prPack','prOther','prHours','prRate','prMargin'])if(cal[k]!==undefined&&(typeof cal[k]==='string'||typeof cal[k]==='number'))calib[k]=cal[k];
       try{localStorage.setItem(CK,JSON.stringify(calib));syncBead();if(grid)renderAll()}catch(er){Object.keys(calib).forEach(k=>delete calib[k]);Object.assign(calib,JSON.parse(bak));alert(T('saveFull'))}}
   }catch(err){alert(T('impErr'))}}
 $('bkImp').onchange=importFile;$('bkExp2').onclick=()=>$('bkExp').click();$('stImp').onchange=importFile;

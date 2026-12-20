@@ -29,7 +29,7 @@ Durumlar: Bekliyor · İncelendi · Doğrulandı · Düzeltildi · Otomatik test
 | 22 | İndirme başarısı | Düzeltildi | "İndirme başlatıldı, kontrol edin" bildirimi; geri okuma doğrulaması yok |
 | 23 | Aynı tarih farklı içerik | Otomatik test geçti | `projSig`; sürüm kaydında not |
 | 24 | Fiyat kapsamı | İncelendi | Fiyatsız kodlar tahmini (grup ortancası) ve "est" işaretli; tarih/kaynak gösterimi geliştirilmedi. Yeni fiyat toplanmadı. |
-| 25 | Maliyet ondalığı, işçilik | Bekliyor | |
+| 25 | Maliyet ondalığı, işçilik | Otomatik test geçti | Gram 3 ondalık (<1 g); "Ürün maliyeti ve satış fiyatı": ip, kilit, ambalaj, diğer, işçilik, kâr; yedeğe girer |
 | 26 | Renk doğruluğu | Fiziksel doğrulama gerekiyor | Fiziksel numune onayı ayrı kaydı yok |
 | 27 | Kart / stüdyo rengi | Düzeltildi | Kart katalog yüklenince stüdyodaki katalog renkleriyle yeniden çizilir |
 | 28 | Semboller | Doğrulandı (mevcut test) | 60 renk benzersiz sembol testi geçiyor; A4/gri baskı fiziksel kontrol gerekir |
@@ -52,3 +52,4 @@ Durumlar: Bekliyor · İncelendi · Doğrulandı · Düzeltildi · Otomatik test
 - E3 · CI zaman bütçesi yavaş makinede yetmiyordu (v57'nin ilk iki gönderimi bu yüzden yayınlanmadı; canlı v56'da güvenle kaldı). Bütçe 9.000.000, 3 deneme.
 - E4 · Kaydet testindeki 400 ms sabit bekleme yavaş makinede kırılıyordu; koşul beklemesine çevrildi.
 - E5 · Claude yerleşik tarayıcı panelinde Service Worker kaydı hiç çalışmıyor (v56 ile de aynı); uygulama hatası değil, gerçek Chrome'da çalışıyor.
+- E6 · Yedek listesi dil değişince eski dilde kalabiliyordu (renderSafe yarışı); sıra numarasıyla düzeltildi.
