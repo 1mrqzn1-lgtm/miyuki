@@ -487,6 +487,10 @@ async function full16(w,$,E){const msgs=[];w.confirm=m=>{msgs.push(String(m));re
   msgs.length=0;const file=new w.File([JSON.stringify({miyuki:1,projects:[],stock:{items:{},res:{},log:[]},calib:{w:'1.7',h:'1.35'}})],'y.json',{type:'application/json'});
   await w.importFile({target:{files:[file],value:''}});
   ok('21 Yedek özeti gösteriliyor, kalibrasyon yükleniyor, boş stok için soru soruluyor',msgs.some(m=>m.includes('kalibrasyon'))&&msgs.some(m=>m.includes('stok boş'))&&E('calib.w')==='1.7'&&E("Object.keys(stock.items).length")===0,msgs.join(' | '));
+  // 38 üretime kaldığı yerden devam
+  E("storeProjects([{v:PV,id:'p57r',name:'Yarim',date:Date.now()+9e9,cols:3,rows:2,stitch:'brick',cells:[0,0,0,0,0,0],pal:[[0,0,0]],db:['DB-0010'],done:[0],bd:[],cur:1,sk:0,hist:[]}].concat(loadProjects()));grid=null;curId=null");
+  E("view('asst')");ok('38 Üretim sekmesi yarım projeyi kaldığı sıradan açıyor',E('curId')==='p57r'&&E('grid&&grid.cur')===1&&E('asOpen')===true,String(E('curId')));
+  E("storeProjects(loadProjects().filter(x=>x.id!=='p57r'))");
   // 20 günlük kopya: yerel gün
   await w.autoSnap();{const ks=((await E('idbKeys()'))||[]).map(String),d=E('localDay()');ok('20 Günlük kopya yerel güne göre ve stok dahil',ks.includes('snap-'+d)&&/^\d{4}-\d\d-\d\d$/.test(d),d)}
   E(`Object.keys(stock).forEach(k=>delete stock[k]);Object.assign(stock,${stBak});saveStock();Object.keys(calib).forEach(k=>delete calib[k]);Object.assign(calib,${calBak});localStorage.setItem(CK,JSON.stringify(calib));syncBead()`);
@@ -564,6 +568,10 @@ async function full10(w,$,E){w.confirm=()=>true;w.detectFaces=async()=>{};
   E("calib.w=1.6;calib.h=1.3;syncBead();renderAll()");
   {const sw=await(await fetch('../sw.js',{cache:'no-store'})).text(),v=E('APP_VER');ok('Sürüm: Ayarlar sürümü = sw.js önbellek adı, 512 simge önbellekte',sw.includes(`'miyuki-${v}'`)&&sw.includes('icon-512.png')&&$('verInfo').textContent.includes(v),v+' | '+$('verInfo').textContent);
    E('window.__noReload=1');const r=await w.verCheck();ok('Sürüm: güncelleme kontrolü canlı dosyayı okuyor',r==='latest',r)}
+  ok('35 Marka yazımı Türkçe büyük harfte MİYUKİ olmuyor (lang=en)',w.document.querySelectorAll('small[lang="en"],p.eyebrow[lang="en"]').length===2);
+  {const al=[],a0=w.alert;w.alert=m=>al.push(String(m));const g0=E('grid');E("loadImg('data:image/png;base64,AAAA')");await wait(400);w.alert=a0;ok('32 Bozuk fotoğraf: hata mesajı, açık tasarım korunuyor',al.some(m=>m.includes('açılamadı'))&&E('grid')===g0,al.join('|'))}
+  E("asOpen=true;renderAsst()");{const l=$('asBeads').firstElementChild&&$('asBeads').firstElementChild.getAttribute('aria-label');ok('37 Üretim boncuk düğmeleri sırayı, kodu ve durumu söylüyor',/boncuk, .+, (örüldü|bekliyor)/.test(l||''),l)}E("asOpen=false;renderAsst()");
+  E("fitUI('bracelet',124.8,{h:1.3})");ok('Bileklik uyumu: hedef 15,8 cm, 3,3 cm eksik, ~26 sıra',/15\.8/.test($('fitOut').textContent)&&/3\.3 cm eksik/.test($('fitOut').textContent)&&/26 sıra/.test($('fitOut').textContent),$('fitOut').textContent);
   // 4) Türkçe dizgiler
   E("applyLang('en');go('set')");await wait(300);E("applyLang('tr')");await wait(500);
   ok('Türkçe ayarlar: yedek yaşı ve “Henüz yok” Türkçe (dil değişince yenileniyor)',/Henüz yedek/.test($('bkAge').textContent)&&!/You have not/.test($('bkAge').textContent)&&!/None yet/.test($('abList').textContent+$('trList').textContent),$('bkAge').textContent+'|'+$('abList').textContent);
