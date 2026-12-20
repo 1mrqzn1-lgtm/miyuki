@@ -1,30 +1,54 @@
 # Miyuki Studio görev listesi (denetim 01-40)
 
 Durumlar: Bekliyor · İncelendi · Doğrulandı · Düzeltildi · Otomatik test geçti · Canlı test geçti · Fiziksel doğrulama gerekiyor · Geçerli değil · Engellendi.
-Satır numaraları v56 index.html'e göredir. Testler: `tests/index.html?full=1` (yerelde `bash tools/test-yerel.sh`).
+"Otomatik test geçti" = `tests/index.html?full=1` yerelde ve GitHub Actions'ta geçti. Test adları denetim numarasıyla başlar ("01 ...", "11 ...").
 
-| No | Konu | Durum | Kod / değişiklik | Test |
-|---|---|---|---|---|
-| 01 | Bileklik 3D çevre ekseni | Otomatik test geçti | `beads3D` artık `wrapAxis` (uzun kenar ya da kayıtlı `grid.axis`) ile sarıyor; 3D kutusunda "Sarım ekseni" seçimi; metin "merkez çapı" + iç çap uyarısı | "01 Yatay peyote bileklik" 124,8 mm / 39,7 mm; "01 Sarım ekseni elle dikey" |
-| 02 | Yatay 6 bileklik | Otomatik test geçti | Teknikten bağımsız, kart ölçüsünden eksen (`wrapAxis`) | "02 Dikey loom ekseni dikey kalır" |
-| 03 | Form/stüdyo ölçü farkı, tek sıra kayma | Otomatik test geçti | Tek `finSize` (kayma yalnız rows>1 brick / cols>1 peyote), `jtHint` finSize kullanıyor, `motifSize` dolu desen ölçüsü bilgi satırında | "03" üç test |
-| 04 | Kapasite / gerçek tepe | Otomatik test geçti | `calcData.pk`, metin "sıra kapasitesi" + "en kalabalık sırada" (ekran ve PDF) | "04" |
-| 05 | Boşluklar birleşiyordu | Otomatik test geçti | `lineRuns` boşlukları koruyor; asistan "2× · 1 boş · 2×" ve uyarı | "05" |
-| 06 | Biten sıraya yeni boncuk | Otomatik test geçti | `syncDone`: değişen/eklenen hücre biten sırayı tek tek işaretlere çevirir | "06" (4/5 örneği sentetik desende 4/6) |
-| 07 | Geri al bd/cur/sk | Otomatik test geçti | `snap/restore` bd, cur, sk, axis taşıyor; `flip` işaretleri aynalıyor | "07" |
-| 08 | Kopya ilerlemeyle | Düzeltildi | Kopyalarken "yeni üretim mi?" sorusu; Tamam = sıfır ilerleme | Otomatik test yok (sonraki adım) |
-| 09 | Kalibrasyon her yerde | Otomatik test geçti | `beadMM`, `syncBead`: kalibrasyon BEAD'e uygulanıyor (kart, stüdyo, 3D, PDF, PNG, hesap) | "09" |
-| 10 | Çift küpe | Bekliyor | | |
-| 11 | Fazla rezerv | Düzeltildi | `stRes` kullanılabilir kadar ayırıyor, eksik bildiriliyor | Otomatik test sonraki adım |
-| 12 | Silinen projenin rezervi | Düzeltildi | Silmede `stock.res[id]` kaldırılıyor (geri yüklemede yeniden ayırma elle) | Otomatik test sonraki adım |
-| 13 | Kayıt hatasında rezerv | Düzeltildi | `stRes`, `stUnres`, `stockAdd` kayıt başarısızsa geri alıyor | Otomatik test sonraki adım |
-| 14 | Kodsuz renk düşümü | Düzeltildi | Onayda uyarı, günlükte "kısmi" notu | Otomatik test sonraki adım |
-| 15-23 | Stok/kayıt diğer | Bekliyor | | |
-| 24-31 | Katalog, satış, dosya | Bekliyor | | |
-| 32-33 | Fotoğraf | Bekliyor | | |
-| 34 | Çevrimdışı açılış | Düzeltildi | sw.js: 6 sn zaman sınırı, 500 yanıtında önbellek, icon-512 önbellekte, navigasyonda index yedeği | "Sürüm: ... 512 simge önbellekte" |
-| 35-40 | Dil, arayüz, erişilebilirlik, performans, bakım | Bekliyor | | |
+| No | Konu | Durum | Yapılan değişiklik (index.html) |
+|---|---|---|---|
+| 01 | Bileklik 3D çevre ekseni | Canlı test geçti | `wrapAxis`, `beads3D` uzun kenardan sarar; "Sarım ekseni" seçimi; metin merkez çapı + iç çap uyarısı. Canlıda Altın geometri: 12.5 cm, ~40 mm. Fiziksel doğrulama gerekiyor (iç çap). |
+| 02 | 6 yatay bileklik | Otomatik test geçti | Teknikten bağımsız eksen; kısa motif tekrar seçimi yerine "Bileklik uyumu" aracı (tekrar önerisi) |
+| 03 | Form/stüdyo ölçüsü, tek sıra kayma | Otomatik test geçti | Tek `finSize`, form `finSize` kullanıyor, `motifSize` dolu desen ölçüsü |
+| 04 | Kapasite / gerçek tepe | Otomatik test geçti | `calcData.pk`, ekran ve PDF metni |
+| 05 | Boşluklar | Otomatik test geçti | `lineRuns`, asistan "2× · 1 boş · 2×" + uyarı |
+| 06 | Biten sıraya yeni boncuk | Otomatik test geçti | `syncDone` (renk değişimi de) |
+| 07 | Geri al / çevir | Otomatik test geçti | `snap/restore` bd,cur,sk,axis; `flip` işaretleri aynalar |
+| 08 | Kopya | Otomatik test geçti | Kopyada "yeni üretim mi?" sorusu |
+| 09 | Kalibrasyon | Otomatik test geçti | `beadMM`, `syncBead` (kart, stüdyo, 3D, PDF, PNG, hesap) |
+| 10 | Çift küpe | Kısmen: PNG otomatik test geçti | PNG lejantı tek/çift + özet satırı. İkinci küpe için ayrı üretim takibi ve aynalama YAPILMADI. |
+| 11 | Fazla rezerv | Otomatik test geçti | `stRes` en çok kullanılabilir kadar |
+| 12 | Silmede rezerv | Otomatik test geçti | Silmede `stock.res[id]` kaldırılır; çöpten dönüşte otomatik yeniden ayrılmaz (elle "Ayır", sınır denetimli) |
+| 13 | Kayıt hatasında rezerv | Otomatik test geçti | stRes/stUnres/stockAdd geri alma |
+| 14 | Kodsuz renk | Otomatik test geçti | Onay uyarısı, günlükte "kısmi" |
+| 15 | Tek adetlik yakın renk | Düzeltildi (otomatik test yok) | Stokla eşleştir önce yeterli stoklu en yakın rengi seçer, yoksa eksik bildirir. Renk farkı yan yana gösterimi yok. |
+| 16 | Karşılaştırma önbelleği | Düzeltildi (otomatik test yok) | Anahtar: fotoğraf kimliği, stok, rezerv, kalibrasyon, proje |
+| 17 | Aynı DB birleşimi | Düzeltildi (otomatik test yok) | Karşılaştırmada ihtiyaç DB koduna göre toplanır (`needs()` zaten birleşikti) |
+| 18 | İki sekme | Bekliyor | Proje bazında revizyon denetimi yapılmadı |
+| 19 | Çöp/sürüm yazım sonucu | Düzeltildi | Kalıcı yazım bitmeden kurtarma kaydı silinmez, başarı bildirilmez (mevcut çöp testleri geçti; yazma hatası simülasyonu yok) |
+| 20 | Yalnız stok + yerel gün | Otomatik test geçti | `localDay`, stok varsa da kopya |
+| 21 | Yedek kapsamı | Otomatik test geçti | Yedekte kalibrasyon/kişisel fiyat/bileklik ayarları; içe aktarma özeti; boş stok için seçim |
+| 22 | İndirme başarısı | Düzeltildi | "İndirme başlatıldı, kontrol edin" bildirimi; geri okuma doğrulaması yok |
+| 23 | Aynı tarih farklı içerik | Otomatik test geçti | `projSig`; sürüm kaydında not |
+| 24 | Fiyat kapsamı | İncelendi | Fiyatsız kodlar tahmini (grup ortancası) ve "est" işaretli; tarih/kaynak gösterimi geliştirilmedi. Yeni fiyat toplanmadı. |
+| 25 | Maliyet ondalığı, işçilik | Bekliyor | |
+| 26 | Renk doğruluğu | Fiziksel doğrulama gerekiyor | Fiziksel numune onayı ayrı kaydı yok |
+| 27 | Kart / stüdyo rengi | Düzeltildi | Kart katalog yüklenince stüdyodaki katalog renkleriyle yeniden çizilir |
+| 28 | Semboller | Doğrulandı (mevcut test) | 60 renk benzersiz sembol testi geçiyor; A4/gri baskı fiziksel kontrol gerekir |
+| 29 | PDF | Doğrulandı (mevcut testler) | Satış PDF taslak/onay testleri geçiyor; gerçek baskı yapılmadı |
+| 30 | Satış ZIP | İncelendi | Mevcut testler paketi üretiyor; ikas'a yükleme yapılmadı |
+| 31 | PNG | Otomatik test geçti | Boş dosya denetimi, nesne URL serbest bırakma. Bölünmüş çıktı yok. |
+| 32 | Fotoğraf yükleme | Otomatik test geçti | Hata mesajı, seçici sıfırlama, URL serbest bırakma, tasarım korunur. Gerçek HEIC denenmedi. |
+| 33 | Karakter ayırma ağ | Bekliyor | |
+| 34 | Çevrimdışı açılış | Canlı test geçti | sw.js zaman sınırı, 500'de önbellek, icon-512; gerçek Chrome'da v57 SW aktif, eski önbellek silindi |
+| 35 | Dil / marka | Canlı test geçti (marka) | MİYUKİ sorunu `lang="en"`; 7 dilde eksik ek sözlük çevirileri BEKLİYOR |
+| 36 | Bilgisayarda PNG ipucu | Düzeltildi | İndirme sonrası "İndirilenler" ipucu; üst şerit daraltılmadı |
+| 37 | Erişilebilirlik | Kısmen | Üretim boncuk düğmeleri sıra/kod/durum söylüyor; klavyeyle çizim yok |
+| 38 | Devam etme | Otomatik test geçti | Üretim sekmesi yarım son projeyi kaldığı sıradan açar |
+| 39 | Performans | Bekliyor | |
+| 40 | Bakım | Kısmen | Ölçü hesapları tek fonksiyonlarda toplandı; modüllere ayrılmadı |
 
 ## Ek bulgular
-- E1 · Loom boncuk yönü: kod loom'u brick gibi 1,6 mm genişlik × 1,3 mm boy sayıyor. Kaynaklardaki "Delica loom ~16 sıra/inç" bilgisi loom'da sıra boyunun 1,6 mm (kareleme ile aynı) olabileceğini gösteriyor. Değiştirilmedi: ölçüler bütün loom desenlerinde değişeceği için fiziksel numune ölçümü gerekiyor. Durum: Fiziksel doğrulama gerekiyor.
-- E2 · Yayın: CI tüm depoyu yayınlıyordu; artık yalnız uygulama dosyaları ve testler yayınlanıyor.
+- E1 · Loom boncuk yönü: loom 1,6 × 1,3 mm (brick ile aynı) hesaplanıyor; kaynaklarda Delica loom için ~16 sıra/inç (sıra boyu ~1,6 mm) bilgisi var. Değiştirilmedi: tüm loom desen ölçüleri değişir. Fiziksel numune gerekiyor.
+- E2 · CI tüm depoyu yayınlıyordu; artık yalnız uygulama + testler.
+- E3 · CI zaman bütçesi yavaş makinede yetmiyordu (v57'nin ilk iki gönderimi bu yüzden yayınlanmadı; canlı v56'da güvenle kaldı). Bütçe 9.000.000, 3 deneme.
+- E4 · Kaydet testindeki 400 ms sabit bekleme yavaş makinede kırılıyordu; koşul beklemesine çevrildi.
+- E5 · Claude yerleşik tarayıcı panelinde Service Worker kaydı hiç çalışmıyor (v56 ile de aynı); uygulama hatası değil, gerçek Chrome'da çalışıyor.

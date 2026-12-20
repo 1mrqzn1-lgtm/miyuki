@@ -568,6 +568,7 @@ async function full10(w,$,E){w.confirm=()=>true;w.detectFaces=async()=>{};
   E("calib.w=1.6;calib.h=1.3;syncBead();renderAll()");
   {const sw=await(await fetch('../sw.js',{cache:'no-store'})).text(),v=E('APP_VER');ok('Sürüm: Ayarlar sürümü = sw.js önbellek adı, 512 simge önbellekte',sw.includes(`'miyuki-${v}'`)&&sw.includes('icon-512.png')&&$('verInfo').textContent.includes(v),v+' | '+$('verInfo').textContent);
    E('window.__noReload=1');const r=await w.verCheck();ok('Sürüm: güncelleme kontrolü canlı dosyayı okuyor',r==='latest',r)}
+  {const r=E("(()=>{const A={id:'m',date:5,cols:2,rows:1,stitch:'brick',pal:[[0,0,0]],cells:[0,0],hist:[]},B={...A,pal:[[9,9,9]],notes:'x'};return mergeList([A],[B])[1]})()");ok('23 Aynı tarih ve hücrede farklı palet/not ayrı sürüm sayılıyor',r===1,r)}
   ok('35 Marka yazımı Türkçe büyük harfte MİYUKİ olmuyor (lang=en)',w.document.querySelectorAll('small[lang="en"],p.eyebrow[lang="en"]').length===2);
   {const al=[],a0=w.alert;w.alert=m=>al.push(String(m));const g0=E('grid');E("loadImg('data:image/png;base64,AAAA')");await wait(400);w.alert=a0;ok('32 Bozuk fotoğraf: hata mesajı, açık tasarım korunuyor',al.some(m=>m.includes('açılamadı'))&&E('grid')===g0,al.join('|'))}
   E("asOpen=true;renderAsst()");{const l=$('asBeads').firstElementChild&&$('asBeads').firstElementChild.getAttribute('aria-label');ok('37 Üretim boncuk düğmeleri sırayı, kodu ve durumu söylüyor',/boncuk, .+, (örüldü|bekliyor)/.test(l||''),l)}E("asOpen=false;renderAsst()");

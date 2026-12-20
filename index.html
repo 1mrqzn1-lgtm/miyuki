@@ -2179,10 +2179,12 @@ async function autoSnap(){const k='snap-'+localDay(),ks=((await idbKeys())||[]).
   ks.filter(x=>x.startsWith('snap-')).sort().slice(0,-7).forEach(idbDel)}
 async function toTrash(p){await window.idbReady;if(!IDB.db||!p)return false;const tr=(await idbGet('trash'))||[];tr.push({t:Date.now(),p});return await idbPut('trash',tr.slice(-20))!==undefined}
 // birleştirme: hiçbir proje silinmez; aynı proje farklıysa gelen sürüm kullanılır, şimdiki hâli Geçmiş'e eklenir
+// Proje imzası: aynı tarih ve hücrelerde palet, kod, not, ad veya üretim durumu farklıysa da 'farklı' sayılır (denetim 23)
+const projSig=o=>JSON.stringify([Array.from(o.cells||[]),o.pal,o.db||[],o.notes||'',o.name||'',o.done||[],o.bd||[],o.jt||'',o.cols,o.rows,o.stitch]);
 function mergeList(a,inc,safe){a=a.slice();let n=0;for(const p0 of inc){const p=migrate(JSON.parse(JSON.stringify(p0))),i=a.findIndex(x=>x.id===p.id);if(i<0){a.push(p);n++;continue}
-    const c=a[i];if(c.date===p.date&&String(c.cells)===String(p.cells))continue;
+    const c=a[i];if(c.date===p.date&&projSig(c)===projSig(p))continue;
     // güvenli kip (dosyadan içe aktarma): dosyadaki sürüm daha ESKİYSE telefondaki güncel proje kalır, eski sürüm yalnız Geçmiş'e eklenir
-    if(safe&&p.date<c.date){if(String(c.cells)!==String(p.cells)){a[i]={...c,hist:(c.hist||[]).concat([verOf(p)]).slice(-HN)};n++}continue}
+    if(safe&&p.date<c.date){if(projSig(c)!==projSig(p)){a[i]={...c,hist:(c.hist||[]).concat([verOf(p)]).slice(-HN)};n++}continue}
     p.hist=(c.hist||[]).concat(p.hist||[],[verOf(c)]).slice(-HN);a[i]=p;n++}
   a.sort((x,y)=>y.date-x.date);return[a,n]}
 // Yedek dosyasındaki proje: yapısı doğrulanır, değerler sınırlanır. Bozuk proje null döner (içe aktarılmaz, mevcut projelere dokunulmaz).
@@ -2248,7 +2250,7 @@ function regenOk(){if(!grid||!src||!hist.length)return true;if(!confirm(T('regen
   clearTimeout(saveT);saveProj();const a=loadProjects(),p=a.find(x=>x.id===curId);if(p){p.hist=(p.hist||[]).concat([verOf(p)]).slice(-HN);storeProjects(a);toast(T('verKept'))}return true}
 const rle=c=>{const o=[];for(let i=0;i<c.length;){let j=i;while(j<c.length&&c[j]===c[i])j++;o.push(c[i]+'*'+(j-i));i=j}return o.join(',')};
 const unrle=t=>t?t.split(',').flatMap(x=>{const[v,n]=x.split('*');return Array(+n).fill(+v)}):[];
-const verOf=o=>({date:o.date,cols:o.cols,rows:o.rows,stitch:o.stitch,jt:o.jt||'',pal:o.pal,db:o.db||[],cells:rle(Array.from(o.cells))});
+const verOf=o=>({date:o.date,cols:o.cols,rows:o.rows,stitch:o.stitch,jt:o.jt||'',pal:o.pal,db:o.db||[],notes:o.notes||'',cells:rle(Array.from(o.cells))});
 const esc=t=>String(t||'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 function renderProjects(){const a=loadProjects(),fs=[...new Set(a.map(p=>p.folder||''))].filter(Boolean).sort(),f=$('projFolder'),cur=f.dataset.v??'*';
   const fv=a.some(p=>p.fav);// "★" = yalnız favoriler
@@ -3415,7 +3417,8 @@ function dzList(){const o=[];for(const d of DZ){const m=dzDims(d);o.push({id:d.i
   OLDD.forEach(([s,jt,f,k],i)=>{const[cols,rows]=jtDims(jt,'brick'),cells=shapeCells(s,cols,rows,'brick','Ada',f),acc=jt==='tassel'?'tassel':jt;o.push({id:'old'+i,own:0,old:i,name:T(k),acc,stitch:'brick',lvl:1,feat:0,col:['love','symbol','letter','geo'][i],cols,rows,cells,rgb:DEFPAL,n:new Set(Array.from(cells).filter(v=>v>=0)).size})});return o}
 function dzCard(d){const fs=finSize({cols:d.cols,rows:d.rows,stitch:d.stitch},{}),tech=stName(d.stitch);
   return`<button class="pre dz" data-d="${d.id}" aria-label="${esc(d.name)}"><canvas width="240" height="150"></canvas><b>${esc(d.name)}</b><small>${tech} · ${fs.W.toFixed(1)} × ${fs.H.toFixed(1)} cm · ${tn('nCol',d.n)}</small><small>${tn(ACCN[d.acc]||'aAny')} · ${tn(LVN[d.lvl])}</small></button>`}
-function dzPaint(box,list){box.querySelectorAll('.dz').forEach(b=>{const d=list.find(x=>x.id===b.dataset.d);if(d)dzDraw(b.querySelector('canvas'),d.cells,d.cols,d.rows,d.stitch,d.rgb)})}
+// Kart önce özgün renkle, katalog yüklenince stüdyoda açılacak katalog renkleriyle çizilir (denetim 27)
+function dzPaint(box,list){box.querySelectorAll('.dz').forEach(b=>{const d=list.find(x=>x.id===b.dataset.d);if(!d)return;const cv=b.querySelector('canvas');dzDraw(cv,d.cells,d.cols,d.rows,d.stitch,d.rgb);const z=d.own&&DZ.find(x=>x.id===d.id);if(z)dzPal(z).then(p=>{if(cv.isConnected){dzDraw(cv,d.cells,d.cols,d.rows,d.stitch,p.map(x=>x.rgb));cv.dataset.cat='1'}}).catch(()=>{})})}
 function dzRender(){const all=dzList(),feat=all.filter(d=>d.feat).slice(0,4);$('presets').innerHTML=feat.map(dzCard).join('');dzPaint($('presets'),feat);
   const fa=$('fAcc').value,ft=$('fTech').value,fl=$('fLvl').value,fc=$('fCol').value,sh=all.filter(d=>(!fa||d.acc===fa)&&(!ft||d.stitch===ft)&&(!fl||String(d.lvl)===fl)&&(!fc||d.col===fc));$('desCount').textContent=tn('nShow',sh.length,all.length);$('fReset').hidden=!(fa||ft||fl||fc);[...$('accChips').children].forEach(b=>b.setAttribute('aria-pressed',(b.dataset.a||'')===fa));[...$('colChips').children].forEach(b=>b.setAttribute('aria-pressed',(b.dataset.c||'')===fc));$('seasonRow').innerHTML=['winter','xmas'].map(k=>`<button type="button" data-s="${k}">${tn('colN')[k]} (${all.filter(d=>d.col===k).length})</button>`).join('');
   $('desGrid').innerHTML=sh.length?sh.map(dzCard).join(''):'<p class="muted">'+tn('noRes')+'</p>';dzPaint($('desGrid'),sh);$('allDesBtn').textContent=tn('allDes')+' ('+all.length+')'}
