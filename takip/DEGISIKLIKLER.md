@@ -1,5 +1,11 @@
 # Değişiklikler
 
+## v61 (2026-12-25)
+- "Yeni moda" koleksiyonu: 36 özgün desen (16 küpe, 2 kolye ucu, 14 bileklik, 1 anahtarlık, 3 ayraç). Mevcut 57 desen değişmedi; toplam 93.
+- Kaynak: `tools/desen` (motor.js + kupe/bileklik/diger.js -> uret.js -> ekle.py, resimler ciz.py). index.html'deki DZ6 bloğunu elle düzenlemeyin, yeniden üretin.
+- Dayanak: moda eğilimleri araştırması. "En çok satan" iddiası doğrulanamadı. Desenler fiziksel olarak örülmedi.
+- Kartlar: yeni desenlerde dik ve büyük resim, bileklikler telefonda tam genişlik; kapalı liste çizilmiyor.
+
 ## v57 (2026-12-20)
 - Ölçü: tek hesap (`finSize`, `beadMM`, `motifSize`, `wrapAxis`, `syncBead`). Kalibrasyon bütün ekranlara uygulanıyor.
 - 3D: bileklik/yüzük uzun kenardan sarılıyor, eksen seçilebilir, merkez çapı metni.

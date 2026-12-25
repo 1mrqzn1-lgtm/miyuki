@@ -14,3 +14,4 @@ Veri: localStorage/IndexedDB biçimi değişmedi; geri dönüşte kullanıcı ve
 | v57 a5 | 4a35281 | geçti | yayında; canlı kabul: maliyet paneli (Papatya küpe 387,24 TL / 542,14 TL), kapasite/tepe metni |
 | v58 | 499c57b | geçti | yayında; canlı sw miyuki-v58, APP_VER v58 doğrulandı |
 | v59 | c3c448a | geçti (Edge yerel 704/704 da) | yayında; canlı sw miyuki-v59; Papatya küpe: 2. küpeden 1. küpeye geçince boş 1. sıra atlandı ("Sıra 2 / 36"); tuvalde ok tuşu "Sıra 1, boncuk 2: boş" okuyor |
+| v60 | 459a497 | geçti | yayında; canlı sw miyuki-v60 |
