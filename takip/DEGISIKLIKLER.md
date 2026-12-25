@@ -33,3 +33,9 @@
 - Ayarlar: telefonda Genel / Sürüm / Yedekler / Silinenler sekmeleri, bilgisayarda yan yana kartlar.
 - Stok sayfasında özet kutucukları, üretimde ilerleme çubuğu. Yeni metinler 9 dilde.
 - Çift kimlik düzeltildi: Ayarlar sürüm kartı artık `appVerCard`.
+
+## v62 (2026-12-25)
+- 50 yeni özgün desen (t37-t86): 14 mitoloji, 17 Türk motifi, 8 ayçiçeği, 10 özgün anime tarzı, 1 renk geçişi. Toplam 143 desen.
+- Yeni koleksiyonlar: Mitoloji, Ayçiçeği, Anime tarzı. Türk motifleri Anadolu koleksiyonunda. En yeni paket listede önce geliyor (trend:2).
+- Kaynak: tools/desen/hepsi2.js; ekle.py artık iki paketi birlikte yazar. Önceki 36 desen birebir aynı.
+- Bilinen karakterler çizilmedi. Desenler fiziksel olarak örülmedi; satış verisi doğrulanmadı.

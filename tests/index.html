@@ -790,7 +790,7 @@ async function full13(w,$,E){w.confirm=()=>true;w.detectFaces=async()=>{};
   E("pdfO.paper='A4';pdfO.col='color';saleSel={};saleVer={};saleOv=null;saleNameBy={};saleShownKey=null;stock.items={};storeProjects([])");
   const se=E("DZ.filter(d=>d.season).map(d=>({id:d.id,key:d.key,acc:d.acc,col:d.col,st:d.stitch}))");
   ok('12 özgün sezon deseni: 6 Kış + 6 Noel/Yılbaşı, genel 20 desen ayrı ve korunuyor',se.length===12&&se.filter(d=>d.col==='winter').length===6&&se.filter(d=>d.col==='xmas').length===6&&E("DZ.slice(6).filter(d=>!d.alt&&!d.season&&!d.fam&&!d.trend).length")===20,String(se.length));
-  ok('Sezon desenlerinin kimlikleri benzersiz ve genel desenlerle çakışmıyor',new Set(E('dzList().map(d=>d.id)')).size===E('dzList().length')&&E('dzList().length')===93&&E('dzList().filter(d=>!d.trend).length')===57);
+  ok('Sezon desenlerinin kimlikleri benzersiz ve genel desenlerle çakışmıyor',new Set(E('dzList().map(d=>d.id)')).size===E('dzList().length')&&E('dzList().length')===143&&E('dzList().filter(d=>!d.trend).length')===57);
   ok('Sezon türleri: küpe, bileklik (peyote + tezgâh), dar ayraç, anahtarlık, kolye ucu, düz ağaç süsü',['earring','bracelet','bookmark','keychain','pendant','ornament'].every(a=>se.some(d=>d.acc===a))&&se.filter(d=>d.acc==='bookmark').length===2&&se.filter(d=>d.acc==='ornament').length===2&&se.some(d=>d.st==='peyote'&&d.acc==='bracelet')&&se.some(d=>d.st==='loom'&&d.acc==='bracelet'));
   ok('Dar ayraçlar gerçekten dar (en fazla 20 sütun)',E("DZ.filter(d=>d.season&&d.acc==='bookmark').every(d=>d.cols<=20)"));
   const tpl=new Set();
@@ -816,11 +816,11 @@ async function full13(w,$,E){w.confirm=()=>true;w.detectFaces=async()=>{};
     const np=await w.makePDFfile();ok(`Normal PDF (${k}) üretiliyor`,np.n>=3);
   }
   w.view('home');E('renderHome()');await wait(30);$('allDes').hidden=false;E('dzRender()');
-  ok('Ana sayfada Yeni moda (36), Kış (6) ve Noel/Yılbaşı (6) koleksiyon düğmeleri ayrı',/\(36\)/.test($('seasonRow').textContent)&&[...$('seasonRow').querySelectorAll('button')].map(b=>b.textContent).join().match(/\(6\)/g)?.length===2&&$('seasonRow').querySelectorAll('button').length===3,$('seasonRow').textContent);
+  ok('Ana sayfada Yeni moda (86), Kış (6) ve Noel/Yılbaşı (6) koleksiyon düğmeleri ayrı',/\(86\)/.test($('seasonRow').textContent)&&[...$('seasonRow').querySelectorAll('button')].map(b=>b.textContent).join().match(/\(6\)/g)?.length===2&&$('seasonRow').querySelectorAll('button').length===3,$('seasonRow').textContent);
   $('seasonRow').querySelector('[data-s=winter]').click();ok('Kış düğmesi: yalnız 6 kış kartı',$('desGrid').querySelectorAll('.dz').length===6&&$('fCol').value==='winter');
   $('seasonRow').querySelector('[data-s=xmas]').click();ok('Noel düğmesi: yalnız 6 Noel kartı',$('desGrid').querySelectorAll('.dz').length===6&&$('fCol').value==='xmas');
   $('colChips').querySelector('[data-c=winter]').click();$('accChips').querySelector('[data-a=bookmark]').click();ok('Telefon süzgeci: Kış + ayraç = 1 kart, düğmeler basılı görünür',$('desGrid').querySelectorAll('.dz').length===1&&$('colChips').querySelector('[aria-pressed=true]').dataset.c==='winter');
-  $('fReset').click();ok('Süzgeç sıfırlanınca genel liste dönüyor (93 kart)',$('desGrid').querySelectorAll('.dz').length===93);
+  $('fReset').click();ok('Süzgeç sıfırlanınca genel liste dönüyor (143 kart)',$('desGrid').querySelectorAll('.dz').length===143);
   ok('Koleksiyon çipleri dokunmaya uygun (44 px) ve sezon düğmeleri',[...$('colChips').children,...$('seasonRow').children].every(b=>b.getBoundingClientRect().height>=43));
   E(`storeProjects(JSON.parse(${JSON.stringify(keepP)}))`);E('curId=null');
 }
@@ -869,17 +869,17 @@ async function full15(w,$,E){w.confirm=()=>true;w.detectFaces=async()=>{};
   E(`storeProjects(JSON.parse(${JSON.stringify(keepP)}))`);E('curId=null');
 }
 
-// Yeni moda koleksiyonu: 36 özgün desen
+// Yeni moda koleksiyonu: 86 özgün desen
 async function full17(w,$,E){w.confirm=()=>true;w.detectFaces=async()=>{};
   const f0=w.fetch;w.fetch=(u,...a)=>f0.call(w,String(u)==='delica-db.json'?'../delica-db.json':u,...a);await w.loadDB().catch(()=>null);w.fetch=f0;
   const wait=ms=>new Promise(r=>setTimeout(r,ms)),keepP=E('JSON.stringify(loadProjects())');
   const tr=E("DZ.filter(d=>d.trend).map(d=>({id:d.id,key:d.key,acc:d.acc,name:NT.tr.d[d.key],en:NT.en.d[d.key]}))");
-  ok('Yeni moda: 36 desen, anahtarlar t1..t36, kimlikler benzersiz',tr.length===36&&new Set(tr.map(d=>d.id)).size===36&&tr.every((d,i)=>d.key==='t'+(i+1)&&/^ay-.*-v1$/.test(d.id)),String(tr.length));
+  ok('Yeni moda: 86 desen, anahtarlar t1..t86, kimlikler benzersiz',tr.length===86&&new Set(tr.map(d=>d.id)).size===86&&tr.every((d,i)=>d.key==='t'+(i+1)&&/^ay-.*-v1$/.test(d.id)),String(tr.length));
   ok('Yeni moda: Türkçe ve İngilizce adlar dolu, bütün desenler arasında benzersiz',tr.every(d=>d.name&&d.en)&&E("new Set(DZ.map(d=>NT.tr.d[d.key])).size===DZ.length&&new Set(DZ.map(d=>NT.en.d[d.key])).size===DZ.length"));
   ok('Yeni moda: küpe, bileklik, kolye ucu, anahtarlık ve ayraç var',['earring','bracelet','pendant','keychain','bookmark'].every(a=>tr.some(d=>d.acc===a)));
   const bad=await E(`(async()=>{const o=[];for(const d of DZ.filter(d=>d.trend)){const g=await dzGrid(d),u=new Set(Array.from(g.cells).filter(v=>v>=0)),e=[];if(g.cells.length!==g.cols*g.rows||!Number.isInteger(g.rows))e.push('ölçü');if(pieceInfo(g).n!==1)e.push('parça '+pieceInfo(g).n);if(u.size!==g.pal.length||Math.max(...u)>=g.pal.length)e.push('palet');if(new Set(g.db).size!==g.db.length||!g.db.every(c=>/^DB-\\d{4}/.test(c)))e.push('kod');if(d.hex.some((h,i)=>unhex(h).join()!==g.pal[i].join()))e.push('renk');if(!g.cells.slice(0,g.cols).some(v=>v>=0)||!g.cells.slice(-g.cols).some(v=>v>=0))e.push('boş sıra');if(e.length)o.push(d.id+': '+e.join(' '))}return o})()`);
-  ok('Yeni moda: 36 desenin hepsi tek parça, hücre sayısı tam, kodlar gerçek ve benzersiz, kart rengi = katalog rengi',bad.length===0,bad.join(' | '));
-  for(const id of tr.filter(d=>FULL||['t8','t17','t20','t33','t35'].includes(d.key)).map(d=>d.id)){
+  ok('Yeni moda: 86 desenin hepsi tek parça, hücre sayısı tam, kodlar gerçek ve benzersiz, kart rengi = katalog rengi',bad.length===0,bad.join(' | '));
+  for(const id of tr.filter(d=>FULL||['t8','t17','t33','t35','t40','t47','t60','t63','t82'].includes(d.key)).map(d=>d.id)){
     await E(`dzOpen('${id}')`);await wait(25);
     const g=E(`({tpl:grid.tpl,n:grid.cells.reduce((a,v)=>a+(v>=0),0),tot:calcData(grid,calib).tot,mul:JT[grid.jt].pair?2:1,f:finSize(grid,calib)})`),card=E(`(()=>{const d=dzList().find(x=>x.id==='${id}'),f=finSize({cols:d.cols,rows:d.rows,stitch:d.stitch},{});return f.W.toFixed(1)+'x'+f.H.toFixed(1)})()`);
     ok(`${id}: açılıyor, malzeme sayısı ve kart ölçüsü doğru`,g.tpl===id&&g.tot===g.n*g.mul&&card===g.f.W.toFixed(1)+'x'+g.f.H.toFixed(1),JSON.stringify([g.tot,g.n,card]));
@@ -889,8 +889,10 @@ async function full17(w,$,E){w.confirm=()=>true;w.detectFaces=async()=>{};
     ok(`${id}: satış PDF tam, taslak değil, dolu hücre kaybı/tekrarı yok`,sp.n>=3&&I.draft===false&&I.pieces===1&&cov[0]===0&&cov[1]===0,JSON.stringify([sp.n,I.draft,I.pieces,cov]));
     E(`storeProjects(JSON.parse(${JSON.stringify(keepP)}))`);E('curId=null')}
   w.view('home');E('renderHome()');await wait(30);$('allDes').hidden=true;$('seasonRow').querySelector('[data-s=trend]').click();
-  ok('Yeni moda düğmesi: yalnız 36 yeni kart, liste açılıyor',$('desGrid').querySelectorAll('.dz').length===36&&!$('allDes').hidden&&$('fCol').value==='trend',$('desCount').textContent);
-  $('fReset').click();ok('Bütün tasarımlarda yeni moda önce geliyor',[...$('desGrid').querySelectorAll('.dz')].slice(0,36).every(b=>/-t-v1$/.test(b.dataset.d))&&$('desGrid').querySelectorAll('.dz').length===93);
+  ok('Yeni moda düğmesi: yalnız 86 yeni kart, liste açılıyor',$('desGrid').querySelectorAll('.dz').length===86&&!$('allDes').hidden&&$('fCol').value==='trend',$('desCount').textContent);
+  for(const[c,n]of[['myth',14],['sun',8],['anime',10]]){$('fCol').value=c;$('fCol').dispatchEvent(new w.Event('change'));ok('Koleksiyon süzgeci '+c+': '+n+' kart ve adı var',$('desGrid').querySelectorAll('.dz').length===n&&!!E(`NT.tr.colN.${c}&&NT.en.colN.${c}`),$('desCount').textContent)}
+  ok('Anadolu koleksiyonunda 17 yeni Türk motifi',E("DZ.filter(d=>d.trend===2&&d.col==='anatolia').length")===17);
+  $('fReset').click();ok('Bütün tasarımlarda yeni moda önce geliyor',[...$('desGrid').querySelectorAll('.dz')].slice(0,86).every(b=>/-t-v1$/.test(b.dataset.d))&&$('desGrid').querySelectorAll('.dz').length===143);
   $('allDes').hidden=true;E(`storeProjects(JSON.parse(${JSON.stringify(keepP)}))`);E('curId=null');
 }
 
