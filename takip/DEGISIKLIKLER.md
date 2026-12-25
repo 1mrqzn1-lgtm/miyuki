@@ -46,3 +46,8 @@
 
 ## v64 (2026-12-25)
 - Askı ve bağlantı yerleri güçlendirildi: Dokuz Kuyruklu Tilki, Gök Kurt, Kurbağa Prens, Tezhip Şemsesi. Kimlikler aynı; kayıtlı projeler kendi hücrelerini korur.
+
+## v65 (2026-12-25)
+- Eski 57 desen saglam.js ile ölçüldü. Kalınlaştırılanlar: Papatya, Altın-siyah püskül, Mini ayçiçeği, Lavanta, Yaprak, Minik Çam, Yalıçapkını. Kimlik ve boyutlar aynı; kayıtlı projeler kendi hücrelerini korur.
+- Hızlı "İsimli bileklik" şablonunda harfler birbirine bağlı değildi; arka plan beyaz boncukla doldu. Boş tuvalde elle seçilen "yazı" şekli değişmedi.
+- "Mevcut altı desen v48 ile aynı" testinde yalnız Papatya'nın özeti bilerek yenilendi.

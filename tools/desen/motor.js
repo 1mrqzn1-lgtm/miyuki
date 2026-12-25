@@ -1,5 +1,5 @@
 // Desen motoru: şekiller mm uzayında çizilir, her boncuk merkezinden örneklenir (kayma doğru hesaplanır).
-const BEAD={brick:[1.6,1.3],loom:[1.6,1.3],peyote:[1.3,1.6]};
+const BEAD={brick:[1.6,1.3],loom:[1.6,1.3],peyote:[1.3,1.6],square:[1.3,1.6]};
 class D{constructor(st,C,R,bg=-1){this.st=st;this.C=C;this.R=R;[this.w,this.h]=BEAD[st];this.c=new Int16Array(C*R).fill(bg);this.W=C*this.w;this.H=R*this.h;this.cx=this.W/2;this.cy=this.H/2}
  at(i){const r=Math.floor(i/this.C),q=i%this.C;return[(q+.5+(this.st==='brick'&&r%2?.5:0))*this.w,(r+.5+(this.st==='peyote'&&q%2?.5:0))*this.h,r,q]}
  f(pred,v,on){for(let i=0;i<this.c.length;i++){const[x,y,r,q]=this.at(i);if(on!==undefined&&!(Array.isArray(on)?on.includes(this.c[i]):this.c[i]===on))continue;if(pred(x,y,r,q)){const k=typeof v==='function'?v(x,y,r,q,this.c[i]):v;if(k!==null&&k!==undefined)this.c[i]=k}}return this}
