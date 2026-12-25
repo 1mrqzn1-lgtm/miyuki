@@ -39,3 +39,7 @@
 - Yeni koleksiyonlar: Mitoloji, Ayçiçeği, Anime tarzı. Türk motifleri Anadolu koleksiyonunda. En yeni paket listede önce geliyor (trend:2).
 - Kaynak: tools/desen/hepsi2.js; ekle.py artık iki paketi birlikte yazar. Önceki 36 desen birebir aynı.
 - Bilinen karakterler çizilmedi. Desenler fiziksel olarak örülmedi; satış verisi doğrulanmadı.
+
+## v63 (2026-12-25)
+- İnce yerler kalınlaştırıldı: Biber Oyası (3 boncuk sap), Medusa Bakışı (yılanların arkası dolu), Ay Büyücüsü (kalın asa ve askı), Minik Ejderha (kalın kuyruk ve askı bağı). Kimlikler aynı; kayıtlı projeler kendi hücrelerini korur.
+- Yeni denetim: tools/desen/saglam.js (1 ya da 2 boncuk kopunca ayrılan parçayı ölçer; fiziksel dayanım testi değildir).

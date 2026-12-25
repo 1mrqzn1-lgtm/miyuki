@@ -16,3 +16,4 @@ Veri: localStorage/IndexedDB biçimi değişmedi; geri dönüşte kullanıcı ve
 | v59 | c3c448a | geçti (Edge yerel 704/704 da) | yayında; canlı sw miyuki-v59; Papatya küpe: 2. küpeden 1. küpeye geçince boş 1. sıra atlandı ("Sıra 2 / 36"); tuvalde ok tuşu "Sıra 1, boncuk 2: boş" okuyor |
 | v60 | 459a497 | geçti | yayında; canlı sw miyuki-v60 |
 | v61 | 7ac86a1 | geçti (yerel 826/826) | yayında; canlı sw miyuki-v61, dosya depoyla aynı; 93 desen, Yeni moda 36 kart |
+| v62 | ccfb3a4 | geçti (yerel 980/980) | yayında; canlı sw miyuki-v62, dosya depoyla aynı; 143 desen |

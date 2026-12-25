@@ -106,8 +106,8 @@ add('tarakli-ebru','Taraklı Ebru','Ayraç','bookmark','anatolia',2,'brick',31,1
  d.f(m,(X,Y)=>{const g=12.2,k=(X-c)/g,f=A(k-Math.round(k))*2,s=0;let t=mod(Y+s-13*Math.pow(1-f,1.7)+2*S(Y/17+X*.1),top);for(const[v,w]of D){if(t<w)return v;t-=w}return 0});cer(d,m,3.3,2);cer(d,m,1.7,0)});
 
 add('biber-oyasi','Biber Oyası','Saçaklı küpe','earring','anatolia',1,'brick',27,66,['#d32f27','#2f8a4a','#8fcf6a','#f4e9d2','#f08a5a'],d=>{const c=d.cx;d.f((X,Y)=>A(X-c)<=20.8&&Y>=0&&Y<=5,(X,Y,r,q)=>r%2?3:1);
- for(let k=-3;k<=3;k++){const X=c+k*6.6;d.f((x,y)=>A(x-X)+0<=3.6-(y-5)*.42&&y>5&&y<=13,(x,y)=>A(x-X)<=3.6-(y-5)*.42-1.6?3:1)}
+ for(let k=-3;k<=3;k++){const X=c+k*6.4;d.f((x,y)=>A(x-X)<=3.7&&y>5&&y<=14-A(x-X)*.9,(x,y)=>A(x-X)<=2.6-(y-5)*.32?3:1)}
  const Z=[22,32,20,40,20,32,22];
- for(let k=-3;k<=3;k++){const X=c+k*6.6,y=Z[k+3];d.f((x,z)=>A(x-X)<.95&&z>9&&z<y+2,(x,z,r)=>mod(r,6)===0?3:1);for(const t of[15,25,33])if(t<y-3){d.f((x,z)=>A(x-X)/2.6+A(z-t)/3<=1,2)}
+ for(let k=-3;k<=3;k++){const X=c+k*6.4,y=Z[k+3];d.f((x,z)=>x-X>-2.6&&x-X<2.2&&z>9&&z<y+2,(x,z,r)=>mod(r,6)===0?3:1);for(const t of[15,25,33])if(t<y-3){d.f((x,z)=>A(x-X)/2.4+A(z-t)/3.4<=1,2)}
   d.f((x,z)=>HY((x-X)/3.1,(z-y-2)/2.6)<=1,1);const l=k?21:26;d.f((x,z)=>{const t=(z-y-2)/l;return t>=0&&t<=1&&A(x-X-Math.pow(t,2)*1.6*(k<0?-1:k?1:0))<=2.9*Math.pow(1-t,.55)*Math.min(1,.8+t*2)},(x,z)=>x<X-.6&&z>y+4&&z<y+l*.55?4:0)}});
 module.exports={L};
