@@ -43,3 +43,6 @@
 ## v63 (2026-12-25)
 - İnce yerler kalınlaştırıldı: Biber Oyası (3 boncuk sap), Medusa Bakışı (yılanların arkası dolu), Ay Büyücüsü (kalın asa ve askı), Minik Ejderha (kalın kuyruk ve askı bağı). Kimlikler aynı; kayıtlı projeler kendi hücrelerini korur.
 - Yeni denetim: tools/desen/saglam.js (1 ya da 2 boncuk kopunca ayrılan parçayı ölçer; fiziksel dayanım testi değildir).
+
+## v64 (2026-12-25)
+- Askı ve bağlantı yerleri güçlendirildi: Dokuz Kuyruklu Tilki, Gök Kurt, Kurbağa Prens, Tezhip Şemsesi. Kimlikler aynı; kayıtlı projeler kendi hücrelerini korur.

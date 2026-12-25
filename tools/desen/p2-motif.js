@@ -95,7 +95,7 @@ add('sekiz-kose-cini','Sekiz Köşe Çini','Geniş bileklik','bracelet','anatoli
  kenar(d,4,[5,5,0],4)});
 
 add('tezhip-semsesi','Tezhip Şemsesi','Kolye ucu','pendant','anatolia',2,'brick',33,80,['#142a55','#e2b34a','#f8eed6','#b32d2d','#1fa3a8','#7fb7a0'],d=>{const c=d.cx,y=51,ro=(X,Y)=>{const u=(X-c)/25,v=(Y-y)/33;return HY(u,v)/(1+.055*A(K(Math.atan2(v,u)*9)))},m=(X,Y)=>ro(X,Y)<=.985;
- for(const s of[1,-1]){d.ln([[c,y+s*30],[c,y+s*38]],1.8,1);d.f((X,Y)=>HY((X-c)/7.6,(Y-y-s*42)/8)<=1,1);d.f((X,Y)=>HY((X-c)/5.8,(Y-y-s*42)/6.2)<=1,0);d.f((X,Y)=>A(X-c)/3.4+A(Y-y-s*42)/4.4<=1,3);d.f((X,Y)=>A(X-c)/1.5+A(Y-y-s*42)/1.8<=1,2)}
+ for(const s of[1,-1]){d.f((X,Y)=>A(X-c)<=5&&(Y-y)*s>29&&(Y-y)*s<39,1);d.f((X,Y)=>HY((X-c)/7.6,(Y-y-s*42)/8)<=1,1);d.f((X,Y)=>HY((X-c)/5.8,(Y-y-s*42)/6.2)<=1,0);d.f((X,Y)=>A(X-c)/3.4+A(Y-y-s*42)/4.4<=1,3);d.f((X,Y)=>A(X-c)/1.5+A(Y-y-s*42)/1.8<=1,2)}
  d.f(m,1);d.f((X,Y)=>ro(X,Y)<=.91,0);d.f((X,Y)=>ro(X,Y)<=.82&&ro(X,Y)>.77,4);
  for(const s of[1,-1]){d.cur([[c,y+s*4],[c-9,y+s*8],[c-14,y+s*3],[c-10,y-s*1]],1.1,1);d.cur([[c,y+s*24],[c-8,y+s*20],[c-9.6,y+s*13],[c-4.6,y+s*11]],1.7,1,.8);d.leaf(c-9,y+s*17,s*.0+PI-s*-.7,6.4,1.7,2,.8);d.el(c-14,y+s*4,1.7,1.6,3)}
  d.mir();for(const s of[1,-1]){d.leaf(c,y+s*11,s*PI/2,12,3.4,2,.9);d.leaf(c,y+s*11.6,s*PI/2,8,1.7,3,.9)}

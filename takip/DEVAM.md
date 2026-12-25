@@ -7,7 +7,7 @@
 - Eski yerel klasörler (miyuki-satis-duzelt, miyuki-sekil-koru, miyuki-duzeltme...) v49-v53 dönemine ait; v56 bunları kapsıyor, dokunulmadı.
 
 ## Durum (2026-12-20 sonu)
-- Son yayın: v63 (2026-12-25, dört desen sağlamlaştırıldı, toplam 143 desen). Commit ve CI: CANLI-YAYIN.md.
+- Son yayın: v64 (2026-12-25, sekiz desen sağlamlaştırıldı, toplam 143 desen). Commit ve CI: CANLI-YAYIN.md.
 - Tamamlanan: MIYUKI-GOREVLER.md'de "Otomatik test geçti / Canlı test geçti / Doğrulandı" olan maddeler.
 - Devam eden: yok (yarım iş bırakılmadı).
 

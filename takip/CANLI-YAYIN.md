@@ -17,3 +17,4 @@ Veri: localStorage/IndexedDB biçimi değişmedi; geri dönüşte kullanıcı ve
 | v60 | 459a497 | geçti | yayında; canlı sw miyuki-v60 |
 | v61 | 7ac86a1 | geçti (yerel 826/826) | yayında; canlı sw miyuki-v61, dosya depoyla aynı; 93 desen, Yeni moda 36 kart |
 | v62 | ccfb3a4 | geçti (yerel 980/980) | yayında; canlı sw miyuki-v62, dosya depoyla aynı; 143 desen |
+| v63 | d5535a2 | geçti (yerel 980/980) | yayında; canlı sw miyuki-v63, dosya depoyla aynı; dört desen sağlamlaştırıldı |
