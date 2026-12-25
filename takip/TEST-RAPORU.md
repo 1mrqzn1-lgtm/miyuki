@@ -19,6 +19,7 @@ Komut: `bash tools/test-yerel.sh` (Windows, Chrome başsız, `tests/index.html?f
 | 2026-12-20 | v59 | yerel Edge (msedge başsız) | 704/704 |
 | 2026-12-20 | v59 | yerel | 704/704 (iki sekme, ikinci küpe başlangıcı, klavyeyle çizim testleri dahil) |
 | 2026-12-20 | v59 + 15/17 testleri | yerel | 706/706 |
+| 2026-12-25 | v60 (yeni düzen, 6 yeni test) | yerel | 712/712 |
 
 ## Canlı kabul (https://1mrqzn1-lgtm.github.io/miyuki/, v57 / 3ec58ad)
 - Ayarlar: "Sürüm v57 · yayın 20.12.2026" ve yenilikler görünüyor (Claude tarayıcı paneli).

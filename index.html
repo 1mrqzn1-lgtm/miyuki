@@ -316,6 +316,17 @@ input[type=range]{accent-color:var(--champ)}
 #seasonRow button{min-height:44px;padding:0 16px;border-radius:22px}
 .chips button[aria-pressed=true]{background:#bf9a57;color:#1b1710;border-color:#bf9a57;font-weight:700}
 .dzf{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.dzf select{min-height:44px;width:100%;min-width:0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:0 0 12px}
+.tile{display:block;text-align:left;border:1px solid var(--line);background:var(--soft);border-radius:14px;padding:10px 12px;min-height:0;font:inherit;color:inherit;cursor:pointer}
+.tile small{display:block;color:var(--mut);font-size:.78rem;line-height:1.3}.tile b{display:block;font-size:1.25rem;font-weight:600;margin:2px 0;font-variant-numeric:tabular-nums}
+.tile.bad{background:var(--rosel);border-color:var(--rose)}.tile.bad b{color:color-mix(in srgb,var(--rose) 65%,var(--fg))}
+.subtabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 12px;padding:2px}.subtabs::-webkit-scrollbar{display:none}
+.subtabs button{flex:0 0 auto;min-height:36px;padding:6px 14px;border-radius:999px;font-size:.86rem}
+.subtabs button[aria-selected=true]{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+.subhide{display:none!important}
+#calcBox>summary,#priceBox>summary,#needBox>summary{display:none}
+.pbar{height:8px;border-radius:99px;background:var(--soft);overflow:hidden;margin:4px 0 6px}.pbar i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
+@media (min-width:1000px){#matTabs{flex-wrap:wrap}#matTabs button{padding:6px 11px}#setTabs{display:none}#vSet .subhide{display:block!important}.setgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}.setgrid>.card{margin:0}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 #cv:focus-visible{outline:2px solid #d0021b;outline-offset:2px}
 </style>
@@ -384,6 +395,7 @@ input[type=range]{accent-color:var(--champ)}
 
   <section class="screen" id="vStock" hidden>
     <header class="phead"><h1 data-i18n="stockH">Boncuk stoğum</h1></header>
+    <div id="stockSum" class="tiles"></div>
     <section class="card" id="stockCard">
     <details id="stockBox"><summary><b data-i18n="stockH">Boncuk stoğum</b></summary>
       <p class="muted" data-i18n="stockTip">Elindeki boncukları DB koduyla adet olarak yaz. Stok bu telefonda saklanır.</p>
@@ -403,7 +415,9 @@ input[type=range]{accent-color:var(--champ)}
 
   <section class="screen" id="vSet" hidden>
     <header class="phead"><h1 data-i18n="navSet">Ayarlar</h1></header>
-    <section class="card" id="setsCard">
+    <div class="subtabs" id="setTabs" role="tablist"><button data-s="gen" role="tab" data-i18n="subGen"></button><button data-s="ver" role="tab" data-i18n="subVer"></button><button data-s="ab" role="tab" data-i18n="subAb"></button><button data-s="tr" role="tab" data-i18n="subTr"></button></div>
+    <div class="setgrid">
+    <section class="card" id="setsCard" data-sub="gen">
       <div class="row"><label for="lang" style="margin:0" data-i18n="langL">Dil</label><select id="lang" aria-label="Dil / Language" style="font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)"></select></div>
     
       <div class="row" style="margin-top:12px"><label for="theme" style="margin:0" data-i18n="themeL">Görünüm</label><select id="theme"><option value="" data-i18n="thAuto"></option><option value="light" data-i18n="thLight"></option><option value="dark" data-i18n="thDark"></option></select></div>
@@ -411,11 +425,12 @@ input[type=range]{accent-color:var(--champ)}
       <div class="row"><button id="bkExp2" class="primary" data-i18n="backup"></button><label class="btn" for="bkImp" style="margin:0"><span data-i18n="restore"></span></label></div>
       <p id="bkAge" class="muted" style="margin-top:10px"></p>
     </section>
-    <section class="card" id="verCard"><h2 data-i18n="verH">Uygulama sürümü</h2><p id="verInfo"></p>
+    <section class="card" id="appVerCard" data-sub="ver"><h2 data-i18n="verH">Uygulama sürümü</h2><p id="verInfo"></p>
       <details><summary data-i18n="verNewsH">Yenilikler</summary><ul id="verNews" class="muted" style="margin:6px 0;padding-left:18px"></ul></details>
       <div class="row" style="margin-top:8px"><button id="verChk" data-i18n="verChk">Güncellemeleri kontrol et</button></div><p id="verMsg" class="muted" role="status"></p></section>
-    <section class="card"><h2 data-i18n="abH"></h2><p class="muted" data-i18n="abTip"></p><div id="abList" class="vlist"></div></section>
-    <section class="card"><h2 data-i18n="trashH"></h2><p class="muted" data-i18n="trashTip"></p><div id="trList" class="vlist"></div></section>
+    <section class="card" data-sub="ab"><h2 data-i18n="abH"></h2><p class="muted" data-i18n="abTip"></p><div id="abList" class="vlist"></div></section>
+    <section class="card" data-sub="tr"><h2 data-i18n="trashH"></h2><p class="muted" data-i18n="trashTip"></p><div id="trList" class="vlist"></div></section>
+    </div>
   </section>
 
   <section class="screen" id="vStudio" hidden>
@@ -512,16 +527,18 @@ input[type=range]{accent-color:var(--champ)}
     </section>
 
     <section class="card panel" id="calcCard">
+      <div id="matSum" class="tiles" role="group"></div>
+      <div class="subtabs" id="matTabs" role="tablist"><button data-s="col" role="tab" data-i18n="subCol"></button><button data-s="price" role="tab" data-i18n="subPrice"></button><button data-s="stock" role="tab" data-i18n="subStock"></button><button data-s="set" role="tab" data-i18n="subSet"></button></div>
       <details id="calcBox"><summary><b data-i18n="calcH">Boncuk ve maliyet hesabı</b></summary>
-        <p class="muted" data-i18n="calcTip">Kendi boncuğunu ölçüp yaz; ölçü ve fiyat bu telefonda saklanır.</p>
+        <div data-sub="set"><p class="muted" data-i18n="calcTip">Kendi boncuğunu ölçüp yaz; ölçü ve fiyat bu telefonda saklanır.</p>
         <div class="row"><label style="margin:0"><span data-i18n="beadMm">Boncuk eni / boyu (mm)</span><br><input id="cW" class="ni" type="number" step="0.01" min="0.5" max="5" inputmode="decimal"> <input id="cH" class="ni" type="number" step="0.01" min="0.5" max="5" inputmode="decimal"></label>
         <label style="margin:0"><span data-i18n="waste">Fire payı (%)</span><br><input id="cWaste" class="ni" type="number" min="0" max="100" inputmode="numeric"></label>
         <label style="margin:0"><span data-i18n="bpgL">Gramdaki boncuk</span><br><input id="cBpg" class="ni" type="number" min="50" max="400" inputmode="numeric"></label></div>
         <div class="row seg" id="cSrc" style="margin-top:12px"><button data-v="tr" aria-pressed="true" data-i18n="srcTr">Türkiye fiyatı</button><button data-v="own" aria-pressed="false" data-i18n="srcOwn">Kendi fiyatım</button></div>
         <div class="row" id="ownBox" style="margin-top:8px"><label style="margin:0"><span data-i18n="pgL">Paket (gram)</span><br><input id="cPg" class="ni" type="number" step="0.1" min="0.5" inputmode="decimal"></label>
-        <label style="margin:0"><span data-i18n="packPrice">Paket fiyatı</span><br><input id="cPrice" class="ni" type="number" step="0.01" min="0" inputmode="decimal"></label></div>
-        <div id="calcOut"></div>
-        <details id="priceBox" style="margin-top:12px"><summary data-i18n="prH">Ürün maliyeti ve satış fiyatı</summary>
+        <label style="margin:0"><span data-i18n="packPrice">Paket fiyatı</span><br><input id="cPrice" class="ni" type="number" step="0.01" min="0" inputmode="decimal"></label></div></div>
+        <div id="calcOut" data-sub="col"></div>
+        <details id="priceBox" data-sub="price" style="margin-top:12px"><summary data-i18n="prH">Ürün maliyeti ve satış fiyatı</summary>
           <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:8px">
             <label style="margin:0"><span data-i18n="prThread">İp (TL)</span><br><input id="prThread" class="ni" type="number" step="0.01" min="0" inputmode="decimal"></label>
             <label style="margin:0"><span data-i18n="prClasp">Kilit ve aparat (TL)</span><br><input id="prClasp" class="ni" type="number" step="0.01" min="0" inputmode="decimal"></label>
@@ -531,11 +548,11 @@ input[type=range]{accent-color:var(--champ)}
             <label style="margin:0"><span data-i18n="prRate">Saatlik ücret (TL)</span><br><input id="prRate" class="ni" type="number" step="1" min="0" inputmode="decimal"></label>
             <label style="margin:0"><span data-i18n="prMargin">Kâr oranı (%)</span><br><input id="prMargin" class="ni" type="number" step="1" min="0" max="500" inputmode="numeric"></label>
           </div><div id="prOut" style="margin-top:8px"></div></details>
-        <div id="sqCalc" hidden style="margin-top:12px"><h3 data-i18n="sqThrH"></h3><p class="muted" data-i18n="sqPass"></p><div class="row"><label style="margin:0"><span data-i18n="sqTNL"></span><br><input id="sqTN" class="ni" type="number" min="1" inputmode="numeric"></label><label style="margin:0"><span data-i18n="sqTLL"></span><br><input id="sqTL" class="ni" type="number" min="1" inputmode="decimal"></label><label style="margin:0"><span data-i18n="sqTML"></span><br><input id="sqTM" class="ni" type="number" min="1" inputmode="numeric"></label></div><div id="sqCalcOut"></div></div>
+        <div id="sqCalc" data-sub="col" hidden style="margin-top:12px"><h3 data-i18n="sqThrH"></h3><p class="muted" data-i18n="sqPass"></p><div class="row"><label style="margin:0"><span data-i18n="sqTNL"></span><br><input id="sqTN" class="ni" type="number" min="1" inputmode="numeric"></label><label style="margin:0"><span data-i18n="sqTLL"></span><br><input id="sqTL" class="ni" type="number" min="1" inputmode="decimal"></label><label style="margin:0"><span data-i18n="sqTML"></span><br><input id="sqTM" class="ni" type="number" min="1" inputmode="numeric"></label></div><div id="sqCalcOut"></div></div>
       </details>
     </section>
 
-    <section class="card panel" id="needCard">
+    <section class="card panel" id="needCard" data-sub="stock">
       <details id="needBox"><summary><b data-i18n="needH">Bu tasarım için stok</b></summary>
         <div id="needOut" style="margin-top:6px"></div>
         <div class="row" style="margin-top:8px"><button id="stMatch" data-i18n="stMatch">Stoktaki renklerle eşleştir</button><button id="stRes" data-i18n="stRes">Bu projeye ayır</button><button id="stUnres" data-i18n="stUnres">Ayırmayı kaldır</button><button id="stDed" data-i18n="stDed">Stoktan düş</button></div>
@@ -545,7 +562,7 @@ input[type=range]{accent-color:var(--champ)}
 
 
     <section class="card panel" id="asstCard">
-      <h2 data-i18n="asstH">Üretim asistanı</h2><p id="asProg" class="muted"></p><button id="asPiece" type="button" hidden></button>
+      <h2 data-i18n="asstH">Üretim asistanı</h2><div class="pbar" aria-hidden="true"><i id="asBar"></i></div><p id="asProg" class="muted"></p><button id="asPiece" type="button" hidden></button>
       <div class="row"><button id="asStart" class="primary" data-i18n="asStart">Üretime başla</button></div>
       <div id="asPanel" hidden><p class="muted" data-i18n="asTip"></p><p style="margin:6px 0"><b id="asRow"></b></p>
         <p id="sqDirT" class="sqdir" hidden></p><p id="sqColH" class="muted" data-i18n="sqColL" hidden style="margin:4px 0"></p>
@@ -1099,6 +1116,15 @@ it:{prH:'Costo e prezzo di vendita',prThread:'Filo (TRY)',prClasp:'Chiusura e mi
 ru:{prH:'Себестоимость и цена продажи',prThread:'Нить (TRY)',prClasp:'Замок и фурнитура (TRY)',prPack:'Упаковка (TRY)',prOther:'Прочие расходы (TRY)',prHours:'Работа (часы)',prRate:'Ставка в час (TRY)',prMargin:'Наценка (%)',prLine:(b,l,t,s)=>`Бисер (использованный) ${b} + работа ${l} + прочее = итого ${t}. Рекомендуемая цена: <b>${s}</b>`,prEst:'Некоторые цены бисера оценочные.',tabSuf:'другая вкладка',tabConf:'Этот проект изменён в другой вкладке. Изменения здесь будут сохранены отдельной копией.',asPiece:(a,b,p)=>`Серьга ${a} · перейти к серьге ${b} (${p}%)`,fitOut:(t,l,d,n,r)=>`Нужная длина ${t} см, схема ${l} см. ${d>0?`Не хватает ${d} см: добавьте около ${n} рядов/столбцов или повторите схему ${r} раз.`:d<0?`Лишние ${-d} см: уберите около ${n} рядов/столбцов.`:'Длина подходит.'} Это оценка; проверьте на образце.`},
 ar:{prH:'التكلفة وسعر البيع',prThread:'الخيط (TRY)',prClasp:'القفل والملحقات (TRY)',prPack:'التغليف (TRY)',prOther:'تكاليف أخرى (TRY)',prHours:'العمل (ساعات)',prRate:'أجر الساعة (TRY)',prMargin:'هامش الربح (%)',prLine:(b,l,t,s)=>`الخرز (المستخدم) ${b} + العمل ${l} + بنود أخرى = التكلفة الكلية ${t}. سعر البيع المقترح: <b>${s}</b>`,prEst:'بعض أسعار الخرز تقديرية.',tabSuf:'علامة تبويب أخرى',tabConf:'تغيّر هذا المشروع في علامة تبويب أخرى. ستُحفظ التغييرات هنا كنسخة منفصلة.',asPiece:(a,b,p)=>`القرط ${a} · الانتقال إلى القرط ${b} (${p}%)`,fitOut:(t,l,d,n,r)=>`الطول المطلوب ${t} سم، النقش ${l} سم. ${d>0?`ينقص ${d} سم: أضف نحو ${n} صفوف/أعمدة أو كرر النقش ${r} مرات.`:d<0?`يزيد ${-d} سم: احذف نحو ${n} صفوف/أعمدة.`:'الطول مناسب.'} تقدير؛ تحقق بعينة.`}};
 for(const l in NEWTX)Object.assign(I18N[l],NEWTX[l]);
+const NEWT11={subCol:['Renkler','Colors','Colores','Cores','Couleurs','Farben','Colori','Цвета','الألوان'],subPrice:['Fiyat','Price','Precio','Preço','Prix','Preis','Prezzo','Цена','السعر'],subStock:['Stok','Stock','Stock','Estoque','Stock','Bestand','Scorte','Запас','المخزون'],subSet:['Ölçü ayarı','Size settings','Medidas','Medidas','Mesures','Maße','Misure','Размеры','المقاسات'],
+subGen:['Genel','General','General','Geral','Général','Allgemein','Generale','Общие','عام'],subVer:['Sürüm','Version','Versión','Versão','Version','Version','Versione','Версия','الإصدار'],subAb:['Yedekler','Backups','Copias','Cópias','Sauvegardes','Sicherungen','Backup','Копии','النسخ'],subTr:['Silinenler','Deleted','Borrados','Excluídos','Supprimés','Gelöscht','Eliminati','Удалённые','المحذوفات'],
+tlBead:['Boncuk (fire dahil)','Beads (with spare)','Cuentas (con extra)','Contas (com extra)','Perles (avec marge)','Perlen (mit Reserve)','Perline (con scorta)','Бисер (с запасом)','الخرز (مع الاحتياط)'],tlBeadS:[(n,g)=>`${n} renk · ${g} g`,(n,g)=>`${n} colors · ${g} g`,(n,g)=>`${n} colores · ${g} g`,(n,g)=>`${n} cores · ${g} g`,(n,g)=>`${n} couleurs · ${g} g`,(n,g)=>`${n} Farben · ${g} g`,(n,g)=>`${n} colori · ${g} g`,(n,g)=>`${n} цв. · ${g} г`,(n,g)=>`${n} ألوان · ${g} غ`],
+tlSize:['Ölçü','Size','Medida','Medida','Taille','Größe','Misura','Размер','المقاس'],tlCost:['Boncuk maliyeti','Bead cost','Coste de cuentas','Custo das contas','Coût des perles','Perlenkosten','Costo perline','Стоимость бисера','تكلفة الخرز'],
+tlSale:[v=>`Satış: ${v}`,v=>`Sale: ${v}`,v=>`Venta: ${v}`,v=>`Venda: ${v}`,v=>`Vente : ${v}`,v=>`Verkauf: ${v}`,v=>`Vendita: ${v}`,v=>`Продажа: ${v}`,v=>`البيع: ${v}`],tlNoPrice:['Paket fiyatı girilmedi','No pack price','Sin precio','Sem preço','Pas de prix','Kein Preis','Nessun prezzo','Нет цены','لا سعر'],
+tlStock:['Stok','Stock','Stock','Estoque','Stock','Bestand','Scorte','Запас','المخزون'],tlShort:[n=>`${n} renk eksik`,n=>`${n} short`,n=>`faltan ${n}`,n=>`faltam ${n}`,n=>`${n} manquantes`,n=>`${n} fehlen`,n=>`mancano ${n}`,n=>`не хватает ${n}`,n=>`ينقص ${n}`],tlShortS:['Ayrıntı için dokun','Tap for details','Toca para ver','Toque para ver','Touchez pour voir','Für Details tippen','Tocca per dettagli','Нажмите для деталей','المس للتفاصيل'],
+tlOk:['Yeterli','Enough','Suficiente','Suficiente','Suffisant','Ausreichend','Sufficiente','Хватает','كافٍ'],tlOkS:['Bütün renkler stokta','All colors in stock','Todo en stock','Tudo em estoque','Tout en stock','Alles vorrätig','Tutto disponibile','Всё в наличии','كل الألوان متوفرة'],
+tlCodes:['Renk kodu','Color codes','Códigos','Códigos','Codes','Codes','Codici','Коды','الرموز'],tlQty:['Toplam adet','Total pcs','Total uds.','Total un.','Total','Gesamt','Totale','Всего шт.','المجموع'],tlRes:['Projelere ayrılan','Reserved','Reservadas','Reservadas','Réservées','Reserviert','Riservate','Зарезервировано','محجوز'],tlFree:['Kullanılabilir','Available','Disponibles','Disponíveis','Disponibles','Verfügbar','Disponibili','Доступно','متاح']};
+['tr','en','es','pt','fr','de','it','ru','ar'].forEach((l,i)=>{for(const k in NEWT11)I18N[l][k]=NEWT11[k][i]});
 const NEWT10={kcPos:[(r,q,c)=>`Sıra ${r}, boncuk ${q}: ${c}`,(r,q,c)=>`Row ${r}, bead ${q}: ${c}`,(r,q,c)=>`Fila ${r}, cuenta ${q}: ${c}`,(r,q,c)=>`Fileira ${r}, conta ${q}: ${c}`,(r,q,c)=>`Rang ${r}, perle ${q} : ${c}`,(r,q,c)=>`Reihe ${r}, Perle ${q}: ${c}`,(r,q,c)=>`Fila ${r}, perlina ${q}: ${c}`,(r,q,c)=>`Ряд ${r}, бисерина ${q}: ${c}`,(r,q,c)=>`الصف ${r}، الخرزة ${q}: ${c}`],
 kcEmpty:['boş','empty','vacía','vazia','vide','leer','vuota','пусто','فارغة']};
 ['tr','en','es','pt','fr','de','it','ru','ar'].forEach((l,i)=>{for(const k in NEWT10)I18N[l][k]=NEWT10[k][i]});
@@ -1575,7 +1601,9 @@ $('stMatch').onclick=()=>{if(!grid)return;loadDB().then(()=>{const L=DB.filter(x
   runMatch((c,j)=>{const l=rgb2lab(c),need=kw[j]||0,ok=L.filter(x=>avail(x.code,curId)>=need),pool=ok.length?ok:L,best=pool.reduce((b,x)=>d2(x.lab,l)<d2(b.lab,l)?x:b);
     if(!ok.length)short.push(`${best.code}: ${T('needRow',need,avail(best.code,curId),need-avail(best.code,curId))}`);return best});
   if(short.length)alert(T('missH',short.join(', ')))})};
-function renderStock(){if(!$('stockBox').open)return;loadDB().then(()=>{const ks=Object.keys(stock.items).sort();
+function stockTiles(){const ks=Object.keys(stock.items),tot=ks.reduce((a,k)=>a+(+stock.items[k]||0),0),res=Object.values(stock.res).reduce((a,m)=>a+Object.values(m).reduce((x,y)=>x+(+y||0),0),0);
+  $('stockSum').innerHTML=[['tlCodes',ks.length],['tlQty',tot],['tlRes',res],['tlFree',Math.max(0,tot-res)]].map(([k,v])=>`<div class="tile"><small>${T(k)}</small><b>${v.toLocaleString(L)}</b></div>`).join('')}
+function renderStock(){stockTiles();if(!$('stockBox').open)return;loadDB().then(()=>{const ks=Object.keys(stock.items).sort();
   $('stList').innerHTML=ks.map(k=>{const x=findDB(k),r=reservedBy(k,null);return`<div style="margin:3px 0"><button class="dbsw" data-stpick="${k}"><span class="dot" style="background:${x?hex(x.rgb):'#fff'}"></span>${k}</button>${x?'':` <small class="est">${T('codeBad')}</small>`} ${stock.items[k]} ${T('pcs')}${r?' · '+T('resBy',r):''} <button data-stdel="${k}">${T('del')}</button></div>`}).join('');
   $('stLog').innerHTML=stock.log.slice(0,40).map(e=>`<div>${new Date(e.t).toLocaleDateString(L)} · ${e.code} · ${e.d>0?'+':''}${e.d}${e.note?' · '+esc(e.note):''}</div>`).join('')})}
 $('stockBox').ontoggle=renderStock;
@@ -1596,7 +1624,7 @@ function progOf(g){const br=g.stitch!=='peyote',cols=g.cols,dn=new Set(g.done||[
 function swapPiece(){const a=grid.alt||{done:[],bd:[],cur:0,sk:0};grid.alt={done:grid.done||[],bd:grid.bd||[],cur:grid.cur||0,sk:grid.sk||0};Object.assign(grid,{done:a.done||[],bd:a.bd||[],cur:a.cur||0,sk:a.sk||0});grid.pi=grid.pi?0:1;grid._ref=null;{const n=grid.stitch!=='peyote'?grid.rows:grid.cols;let a=grid.cur||0;while(a<n-1&&((grid.done||[]).includes(a)||!lineCells(a).length))a++;grid.cur=a}}// yeni parçada boş/biten sıralar atlanır
 $('asPiece').onclick=()=>{if(!grid)return;swapPiece();renderAll();autosave()};
 function renderAsst(){if(!grid)return;{const pair=!!(JT[grid.jt]&&JT[grid.jt].pair),ap=$('asPiece');ap.hidden=!pair||!asOpen;if(pair){const o=grid.alt?progOf({...grid,done:grid.alt.done,bd:grid.alt.bd}).p:0;ap.textContent=T('asPiece',(grid.pi||0)+1,(grid.pi?1:2),o)}}const br=grid.stitch!=='peyote',n=br?grid.rows:grid.cols,pr=progOf(grid);grid.cur=Math.max(0,Math.min(n-1,grid.cur||0));
-  $('asProg').textContent=T('asProg',pr.p,pr.d,pr.t);$('asStart').textContent=T(pr.d?'asCont':'asStart');$('asStart').hidden=asOpen;$('asPanel').hidden=!asOpen;
+  $('asProg').textContent=T('asProg',pr.p,pr.d,pr.t);$('asBar').style.width=Math.min(100,+pr.p||0)+'%';$('asStart').textContent=T(pr.d?'asCont':'asStart');$('asStart').hidden=asOpen;$('asPanel').hidden=!asOpen;
   const bx=$('rowBox');bx.hidden=!asOpen;sqUI();if(!asOpen)return;
   if(pr.t&&pr.d===pr.t){$('asRow').textContent=T('asFin')}else $('asRow').textContent=T('asRow',T(br?'row':'col'),grid.cur+1,n);
   const cells=grid.stitch==='square'&&sqDir(grid,grid.cur)<0?lineCells(grid.cur).reverse():lineCells(grid.cur),bd=new Set(grid.bd||[]),dn=(grid.done||[]).includes(grid.cur);
@@ -1860,7 +1888,12 @@ function renderCalc(){if(!$('calcBox').open||!grid)return;sqCalcUI();const own=c
     (own&&!(+calib.price)?'':`<div class="ctot"><div><small>${T('cBuy')}</small><b>${money(c.cost)}</b><small>${T('cPacks',c.packs,c.cols[0]?c.cols[0].pg:5)}</small></div><div><small>${T('cUse')}</small><b>${money(c.use)}</b><small>${T('cUseD')}</small></div></div>`)+
     `<div class="crows">`+c.cols.map(x=>`<div class="crow"><span class="dot" style="background:${hex(grid.pal[x.j])}"></span><div><b>${x.j+1}${dbOf(x.j)?' · '+dbOf(x.j):''}</b><small>${x.kw} ${T('pcs')} · ${ng(x.gr)} g · ${x.packs} × ${x.pg} g</small>`+
       (own?'':`<small class="${x.s==='shop'?'':'est'}">${x.s==='shop'?x.shops.map(([p,s])=>s+' '+tl(p)).join(' · '):T(x.s==='nocode'?'noCodeT':'estT')}</small>`+(dbOf(x.j)?`<small>${shopLinks(dbOf(x.j))}</small>`:''))+`</div><b>${own&&!(+calib.price)?'':money(x.cost)}</b></div>`).join('')+`</div>`+
-    (own?'':`<p class="muted" style="margin-top:10px">${T('trNote',new Date(TRP.d.retrieved).toLocaleDateString(L))}${est?' '+T('estNote'):''}</p>`);prRender(c,est&&!own)}
+    (own?'':`<p class="muted" style="margin-top:10px">${T('trNote',new Date(TRP.d.retrieved).toLocaleDateString(L))}${est?' '+T('estNote'):''}</p>`);prRender(c,est&&!own);matTiles(c,own,money)}
+// Malzeme özeti: en önemli dört bilgi kutucukta; kutucuğa dokununca ilgili alt sekme açılır
+function matTiles(c,own,money){const sh=shortList(curId),r=prCost(c.use,calib),noP=own&&!(+calib.price);
+  const t=(k,big,sm,cls,go)=>`<button type="button" class="tile ${cls}" data-gs="${go}"><small>${T(k)}</small><b>${big}</b><small>${sm}</small></button>`;
+  $('matSum').innerHTML=t('tlBead',c.tw.toLocaleString(L),T('tlBeadS',c.cols.length,ng(c.gr)),'','col')+t('tlSize',nf(+c.W)+' cm','× '+nf(+c.H)+' cm','','set')+
+    t('tlCost',noP?'—':money(c.use),noP?T('tlNoPrice'):T('tlSale',money(r.sale)),'','price')+t('tlStock',sh.length?T('tlShort',sh.length):T('tlOk'),T(sh.length?'tlShortS':'tlOkS'),sh.length?'bad':'ok','stock')}
 // Ürün fiyatı: boncuk tüketimi + ip + kilit/aparat + ambalaj + diğer + işçilik; önerilen fiyat = maliyet × (1 + kâr). Ayarlar kalibrasyonla saklanır ve yedeğe girer.
 const PRK=['prThread','prClasp','prPack','prOther','prHours','prRate','prMargin'];
 function prCost(beads,p){const n=k=>Math.max(0,+p[k]||0),lab=n('prHours')*n('prRate'),tot=beads+n('prThread')+n('prClasp')+n('prPack')+n('prOther')+lab;return{beads,lab,tot,sale:tot*(1+n('prMargin')/100)}}
@@ -2713,7 +2746,7 @@ async function makePDFfile(onProg,sale){if(!windowGrid())return null;if(!sale)aw
   const filename=sale?`${sale.name.slice(0,25)}-${sale.meta.code}-v${sale.meta.version}-${lang}${draft?'-draft':''}`:curName||'atelier-yasmin';
   return{blob:doc.finish(),n:doc.count,draft,name:filename.replace(/[\\/:*?"<>|\u0000-\u001f]+/g,'-').slice(0,80)+'.pdf'}}
 // SATIŞ PDF'si: yalnız uygulamada tanımlı/doğrulanmış bilgiler yazılır (yön yalnız kareleme için; diğer tekniklerde çalışma yönü uydurulmaz)
-const SALE_PDF_RELEASE='v59';
+const SALE_PDF_RELEASE='v60';
 const SALE_T={tr:{sum:'Satış PDF’si',nameL:'Ürün adı',photoL:'Bitmiş iş fotoğrafı (isteğe bağlı)',go:'Satış PDF’si oluştur',note:'Normal PDF’ten ayrıdır. Renkli, sembollü A4 şema ve gerçek boncuk kodları kullanılır.',
  oneBead:'her kare tek boncuk, tek renk',startH:'Başlangıç noktası ve sıra yönü',recipeH:'Kısa yapım tarifi',noCode:'Tire (—) kesinleşmemiş kodu gösterir. Kod uydurulmadı. Şemadaki renk numarası geçerlidir.',
  stBrick:'Şablonun ilk dolu 2 sırası aşağıda büyütülmüş, numaralı yakın plan olarak gösterilir. Sıralar yukarıdan aşağı, boncuklar soldan sağa numaralanır. Bu yalnızca şema gösterimidir: örmeye giriş noktası ve çalışma yönü bu uygulamada fiziksel olarak doğrulanmadığı için yazılmamıştır.',
@@ -3119,6 +3152,11 @@ function showTab(id){[...$('ptabs').children].forEach(b=>b.setAttribute('aria-se
   $('sheetT').textContent=id?$('ptabs').querySelector(`[data-p="${id}"]`).textContent:'';
   const sh=!!id&&!wide.matches&&document.body.dataset.v==='studio';if(sh&&!document.body.classList.contains('sheet'))history.pushState({sheet:1},'',location.hash);document.body.classList.toggle('sheet',sh);$('sheetBg').hidden=!sh;v3Req();if(id==='verCard')renderVer()}
 $('ptabs').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;if(!wide.matches&&b.getAttribute('aria-selected')==='true')$('sheetX').click();else showTab(b.dataset.p)};
+// Alt sekmeler: uzun paneller bölümlere ayrılır, aynı anda biri görünür (Malzeme paneli, Ayarlar sayfası)
+const SUBS={matTabs:()=>$('app'),setTabs:()=>$('vSet')};
+function subGo(id,k){$(id).querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-selected',b.dataset.s===k));SUBS[id]().querySelectorAll('[data-sub]').forEach(e=>e.classList.toggle('subhide',e.dataset.sub!==k));$(id).dataset.cur=k;if(k==='stock')renderNeed()}
+Object.keys(SUBS).forEach(id=>{$(id).onclick=e=>{const b=e.target.closest('[data-s]');if(b)subGo(id,b.dataset.s)};subGo(id,$(id).querySelector('[data-s]').dataset.s)});
+$('matSum').onclick=e=>{const b=e.target.closest('[data-gs]');if(b)subGo('matTabs',b.dataset.gs)};
 $('sheetX').onclick=$('sheetBg').onclick=()=>{if(history.state&&history.state.sheet)history.back();else showTab(wide.matches?'palCard':null)};
 wide.addEventListener('change',()=>showTab(wide.matches?'palCard':null));
 $('exportB').onclick=()=>showTab('saveCard');
@@ -3561,8 +3599,8 @@ addEventListener('appinstalled',()=>{$('install').hidden=true});
 view(location.hash.slice(1)||'home');
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // Sürüm bilgisi (Ayarlar). APP_VER sw.js içindeki önbellek adıyla aynı olmalı (testler denetler).
-const APP_VER='v59',APP_DATE='2026-12-20',APP_NEWS={tr:['v59: Aynı uygulama iki sekmede açıkken diğer sekmenin kaydı ezilmiyor; çakışmada ayrı kopya kaydediliyor.','v58: Malzeme bölümünde ürün maliyeti ve önerilen satış fiyatı (ip, kilit, ambalaj, işçilik, kâr).','v58: Çift küpede ikinci küpenin üretimi ayrı izleniyor.','v58: Karakter ayırma internet gelince yeniden denenebiliyor.','Bileklik 3D çevresi artık şablonun uzun kenarından hesaplanıyor; sarım ekseni elle seçilebiliyor.','Yeni tasarım formu, kart, stüdyo, malzeme, 3D ve PDF aynı ölçü hesabını ve kalibrasyonu kullanıyor.','Üretim asistanı boşlukları ayrı gösteriyor; biten sıraya eklenen boncuk örülmüş sayılmıyor.','Geri al ve çevir üretim işaretlerini koruyor; kopya yeni üretim olarak başlatılabiliyor.','Stok ayırma kullanılabilir miktarı aşmıyor; silinen projenin rezervi serbest kalıyor.','Ayarlarda sürüm bilgisi ve güncelleme kontrolü; çevrimdışı açılış daha dayanıklı.'],
-  en:['v59: With two tabs open, saves from the other tab are no longer overwritten; a conflict is saved as a separate copy.','v58: Product cost and suggested sale price in Materials (thread, clasp, packaging, labour, profit).','v58: The second earring of a pair is tracked separately in production.','v58: Character separation can be retried when back online.','Bracelet 3D circumference now uses the long side of the pattern; wrap axis can be chosen.','New design form, cards, studio, materials, 3D and PDF share one size calculation and calibration.','Production assistant shows gaps; a bead added to a finished row is not counted as done.','Undo and flip keep production marks; a copy can start as a new production.','Stock reservations never exceed what is available; deleting a project releases its reservation.','Version info and update check in Settings; sturdier offline start.']};
+const APP_VER='v60',APP_DATE='2026-12-25',APP_NEWS={tr:['v60: Yeni düzen: Malzeme panelinin üstünde boncuk, ölçü, maliyet ve stok kutucukları; ayrıntılar Renkler, Fiyat, Stok ve Ölçü ayarı sekmelerinde. Ayarlar sekmelere bölündü, stok sayfasında özet, üretimde ilerleme çubuğu.','v59: Aynı uygulama iki sekmede açıkken diğer sekmenin kaydı ezilmiyor; çakışmada ayrı kopya kaydediliyor.','v58: Malzeme bölümünde ürün maliyeti ve önerilen satış fiyatı (ip, kilit, ambalaj, işçilik, kâr).','v58: Çift küpede ikinci küpenin üretimi ayrı izleniyor.','v58: Karakter ayırma internet gelince yeniden denenebiliyor.','Bileklik 3D çevresi artık şablonun uzun kenarından hesaplanıyor; sarım ekseni elle seçilebiliyor.','Yeni tasarım formu, kart, stüdyo, malzeme, 3D ve PDF aynı ölçü hesabını ve kalibrasyonu kullanıyor.','Üretim asistanı boşlukları ayrı gösteriyor; biten sıraya eklenen boncuk örülmüş sayılmıyor.','Geri al ve çevir üretim işaretlerini koruyor; kopya yeni üretim olarak başlatılabiliyor.','Stok ayırma kullanılabilir miktarı aşmıyor; silinen projenin rezervi serbest kalıyor.','Ayarlarda sürüm bilgisi ve güncelleme kontrolü; çevrimdışı açılış daha dayanıklı.'],
+  en:['v60: New layout: bead, size, cost and stock tiles on top of Materials; details in Colors, Price, Stock and Size tabs. Settings split into tabs, stock summary, production progress bar.','v59: With two tabs open, saves from the other tab are no longer overwritten; a conflict is saved as a separate copy.','v58: Product cost and suggested sale price in Materials (thread, clasp, packaging, labour, profit).','v58: The second earring of a pair is tracked separately in production.','v58: Character separation can be retried when back online.','Bracelet 3D circumference now uses the long side of the pattern; wrap axis can be chosen.','New design form, cards, studio, materials, 3D and PDF share one size calculation and calibration.','Production assistant shows gaps; a bead added to a finished row is not counted as done.','Undo and flip keep production marks; a copy can start as a new production.','Stock reservations never exceed what is available; deleting a project releases its reservation.','Version info and update check in Settings; sturdier offline start.']};
 function verUI(){$('verInfo').textContent=T('verInfo',APP_VER,new Date(APP_DATE).toLocaleDateString(L),navigator.onLine?T('verOn'):T('verOff'),navigator.serviceWorker&&navigator.serviceWorker.controller?T('verSwOn'):T('verSwOff'));
   $('verNews').innerHTML=(APP_NEWS[L]||APP_NEWS.en).map(x=>`<li>${esc(x)}</li>`).join('')}
 async function verCheck(){$('verMsg').textContent='...';let live=null;try{const r=await fetch('sw.js?t='+Date.now(),{cache:'no-store'});const m=r.ok&&(await r.text()).match(/miyuki-(v\d+)/);live=m&&m[1]}catch(e){}

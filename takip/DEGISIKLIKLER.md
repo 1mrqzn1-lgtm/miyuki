@@ -21,3 +21,9 @@
 - İkinci küpeye geçince boş/biten sıralar atlanır.
 - Tasarım tuvalinde klavyeyle çizim (oklar, Boşluk/Enter, Delete) ve ekran okuyucu konumu.
 - Fiyat paneli, bileklik uyumu, sekme ve çift küpe metinleri İspanyolca, Portekizce, Fransızca, Almanca, İtalyanca, Rusça, Arapça.
+
+## v60 (2026-12-25)
+- Yeni düzen: Malzeme panelinde dört özet kutucuğu (boncuk, ölçü, maliyet, stok) ve Renkler / Fiyat / Stok / Ölçü ayarı alt sekmeleri. Hesaplama kodu değişmedi.
+- Ayarlar: telefonda Genel / Sürüm / Yedekler / Silinenler sekmeleri, bilgisayarda yan yana kartlar.
+- Stok sayfasında özet kutucukları, üretimde ilerleme çubuğu. Yeni metinler 9 dilde.
+- Çift kimlik düzeltildi: Ayarlar sürüm kartı artık `appVerCard`.

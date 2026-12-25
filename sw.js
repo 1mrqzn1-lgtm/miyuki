@@ -1,6 +1,6 @@
 // Uygulama internetsiz de açılsın: önce ağ (zaman sınırlı), olmazsa ya da sunucu hata verirse önbellek.
 // Karakter ayırma dosyaları (CDN, Google) ilk kullanımda önbelleğe girer. Sürüm adı index.html APP_VER ile aynı olmalı.
-const C = 'miyuki-v59';
+const C = 'miyuki-v60';
 const CORE = ['./', 'index.html', 'sale-package.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'tr-prices.json', 'delica-db.json'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(CORE.map(path => new Request(path, {cache:'reload'}))))); });
 // Eski sürümlerin önbelleği silinir: telefonda yer kaplamasın, internetsizken eski dosya açılmasın

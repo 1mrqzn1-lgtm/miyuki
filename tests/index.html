@@ -501,6 +501,19 @@ async function full16(w,$,E){const msgs=[];w.confirm=m=>{msgs.push(String(m));re
    E(`grid.pal=[[1,1,1],[2,2,2]];grid.db=['${P[1]}','${P[1]}'];grid.cells=Int16Array.from({length:20},(_,i)=>i%2)`);const n=E('needs()'),kw=E('calcData(grid,calib).cols.reduce((a,x)=>a+x.kw,0)');
    ok('17 Aynı DB kodlu iki renk ihtiyaçta tek satırda toplanıyor',Object.keys(n.m).length===1&&n.m[P[1]]===kw,JSON.stringify(n));
    E(`(()=>{const o=JSON.parse(${JSON.stringify(s0)});Object.keys(stock).forEach(k=>delete stock[k]);Object.assign(stock,o);saveStock();[grid,curId]=window.__g15;renderAll()})()`);w.confirm=c0;w.alert=a0}
+  // v60 düzeni: özet kutucukları ve alt sekmeler
+  {E("view('studio');showTab('calcCard');renderCalc()");for(let k=0;k<60&&$('matSum').children.length!==4;k++)await wait(50);
+   const c=E('calcData(grid,calib,calcPP())'),big=[...$('matSum').querySelectorAll('b')].map(x=>x.textContent);
+   ok('Düzen: Malzeme özetinde 4 kutucuk var, boncuk sayısı hesapla aynı',big.length===4&&big[0].replace(/\D/g,'')===String(c.tw),JSON.stringify([big,c.tw]));
+   const secs=['calcOut','priceBox','needCard'],vis=()=>secs.filter(id=>!$(id).classList.contains('subhide')).join();
+   const seen={};['col','price','stock','set'].forEach(k=>{$('matTabs').querySelector(`[data-s="${k}"]`).click();seen[k]=vis()+'|'+!$('cW').closest('[data-sub]').classList.contains('subhide')});
+   ok('Düzen: her alt sekmede yalnız kendi bölümü açık',seen.col==='calcOut|false'&&seen.price==='priceBox|false'&&seen.stock==='needCard|false'&&seen.set==='|true',JSON.stringify(seen));
+   $('matSum').querySelector('[data-gs="stock"]').click();ok('Düzen: stok kutucuğu Stok sekmesini açıyor',vis()==='needCard'&&$('matTabs').querySelector('[data-s="stock"]').getAttribute('aria-selected')==='true');
+   E("subGo('matTabs','col')");
+   const v0=['gen','ver','ab','tr'].map(k=>{$('setTabs').querySelector(`[data-s="${k}"]`).click();return [...$('vSet').querySelectorAll('[data-sub]')].filter(e=>!e.classList.contains('subhide')).map(e=>e.dataset.sub).join()});
+   ok('Düzen: Ayarlar sekmeleri birer bölüm gösteriyor',v0.join('|')==='gen|ver|ab|tr',v0.join('|'));E("subGo('setTabs','gen')");
+   E('stockTiles()');ok('Düzen: stok özetindeki toplam, stok listesiyle aynı',$('stockSum').children.length===4&&$('stockSum').querySelectorAll('b')[1].textContent.replace(/\D/g,'')===String(E('Object.values(stock.items).reduce((a,x)=>a+x,0)')));
+   const ids=[...w.document.querySelectorAll('[id]')].map(e=>e.id),dup=ids.filter((x,i)=>ids.indexOf(x)!==i);ok('Düzen: aynı kimliği taşıyan iki öğe yok',!dup.length,dup.join())}
   // 38 üretime kaldığı yerden devam
   E("storeProjects([{v:PV,id:'p57r',name:'Yarim',date:Date.now()+9e9,cols:3,rows:2,stitch:'brick',cells:[0,0,0,0,0,0],pal:[[0,0,0]],db:['DB-0010'],done:[0],bd:[],cur:1,sk:0,hist:[]}].concat(loadProjects()));grid=null;curId=null");
   E("view('asst')");ok('38 Üretim sekmesi yarım projeyi kaldığı sıradan açıyor',E('curId')==='p57r'&&E('grid&&grid.cur')===1&&E('asOpen')===true,String(E('curId')));

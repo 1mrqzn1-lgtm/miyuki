@@ -33,6 +33,10 @@ Bağımsız inceleme için özet. Kişisel veri, anahtar veya parola içermez.
 - `NEWTX` (es, pt, fr, de, it, ru, ar): fiyat paneli, sekme, çift küpe, bileklik uyumu metinleri. `NEWT10`: klavye metinleri.
 - `tools/test-yerel.sh`: `BR=<tarayıcı yolu>` ile başka Chromium tarayıcıda çalışır (Edge denendi).
 
+## v60 düzeni
+- Alt sekmeler: `SUBS`, `subGo(barId,key)`; bölümler `data-sub` taşır, gizlenen `.subhide` alır. Malzeme (`#matTabs`), Ayarlar (`#setTabs`, 1000 px üstünde hepsi görünür).
+- `matTiles()` (renderCalc sonunda, `#matSum`), `stockTiles()` (`#stockSum`), `#asBar` ilerleme çubuğu. Metinler `NEWT11`.
+
 ## Açık işler (Codex için)
 1. 10: aynalı ikinci küpe çıktısı (asimetrik desenler için) yok.
 2. 26: fiziksel numune onayı kaydı yok.
